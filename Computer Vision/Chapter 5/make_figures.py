@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Redraw the thirteen generated figures in visual-guide.html and re-embed them.
+"""Draw the thirteen generated figures for the Chapter 5 slides, into slides/images/.
 
-Only numpy and Pillow are needed. Every picture that shows a convolution, a
-pooling result or a mask is computed here rather than drawn by hand, so changing
-a number below changes the picture.
+Only numpy and Pillow are needed. Every picture that shows a convolution, a pooling
+result or a mask is computed here rather than drawn by hand, so changing a number
+below changes the picture.
 
-    python3 make_figures.py            # redraw and update visual-guide.html
-    python3 make_figures.py --keep     # also leave the PNG/JPEG files on disk
+    python3 make_figures.py
 """
 import base64, io, math, os, re, sys
 import numpy as np
@@ -14,7 +13,6 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CV = os.path.dirname(HERE)
-GUIDE = os.path.join(HERE, "visual-guide.html")
 
 SERIF   = "/usr/share/fonts/opentype/stix-word/STIX-Regular.otf"
 SERIF_B = "/usr/share/fonts/opentype/stix-word/STIX-Bold.otf"
@@ -116,10 +114,8 @@ def coins(max_side=300):
 
 
 def capybara(max_side=300):
-    """The photo already embedded in the Chapter 4 guide, decoded back out of it."""
-    src = open(os.path.join(CV, "Chapter 4", "visual-guide.html"), encoding="utf-8").read()
-    b64 = re.search(r'--im-photo:url\(data:image/\w+;base64,([^)]+)\)', src).group(1)
-    im = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB")
+    """The capybara photo from Chapter 4, session 1."""
+    im = Image.open(os.path.join(CV, "Chapter 4", "session 1", "images", "nature.jpg")).convert("RGB")
     im.thumbnail((max_side, max_side))
     return im
 
@@ -765,24 +761,17 @@ def encode(im, how):
     return "jpeg", buf.getvalue()
 
 
-def main(keep=False):
-    html = open(GUIDE, encoding="utf-8").read()
+def main(out_dir=os.path.join(HERE, "slides", "images")):
+    os.makedirs(out_dir, exist_ok=True)
     total = 0
     for name, build, how in FIGURES:
-        im = build().out()
-        mime, raw = encode(im, how)
+        mime, raw = encode(build().out(), how)
+        path = os.path.join(out_dir, name[3:] + (".png" if mime == "png" else ".jpg"))
+        open(path, "wb").write(raw)
         total += len(raw)
-        if keep:
-            open(os.path.join(HERE, name + "." + how), "wb").write(raw)
-        uri = "url(data:image/%s;base64,%s)" % (mime, base64.b64encode(raw).decode())
-        html, n = re.subn(r"--%s:url\(data:image/\w+;base64,[^)]+\)" % re.escape(name),
-                          lambda _m, u=uri, k=name: "--%s:%s" % (k, u), html, count=1)
-        assert n == 1, "%s is not declared in visual-guide.html" % name
-        print("  %-14s %s  %6.1f KB" % (name, mime, len(raw) / 1024))
-    open(GUIDE, "w", encoding="utf-8").write(html)
-    print("updated visual-guide.html — %.0f KB of figures, file now %.0f KB"
-          % (total / 1024, len(html.encode()) / 1024))
+        print("  %-16s %6.1f KB" % (os.path.basename(path), len(raw) / 1024))
+    print("wrote %d figures, %.0f KB, to %s" % (len(FIGURES), total / 1024, out_dir))
 
 
 if __name__ == "__main__":
-    main(keep="--keep" in sys.argv)
+    main()

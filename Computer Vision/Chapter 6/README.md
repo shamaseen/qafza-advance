@@ -15,6 +15,9 @@ We take a *segmentation* dataset — masks and nothing else — and derive the r
 
 Nothing is annotated twice.
 
+**Slides:** `slides/chapter_6.html` walks through the ideas with animations -- boxes from
+masks, IoU, non-max suppression, Dice and the API -- and has a whiteboard (press `d`).
+
 ## Run in order
 
 | | notebook | what it does |

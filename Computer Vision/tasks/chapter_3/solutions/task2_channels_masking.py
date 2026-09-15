@@ -80,7 +80,7 @@ cv2.imshow("darker", cv2.subtract(image, M))
 cv2.waitKey(0)
 
 # cv2.add saturates: 200 + 100 -> 255. NumPy wraps around: 200 + 100 -> 44.
-print("cv2.add:", cv2.add(np.uint8([200]), np.uint8([100]))[0][0])
+print("cv2.add:", cv2.add(np.uint8([[200]]), np.uint8([[100]]))[0][0])
 print("numpy  :", (np.uint8([200]) + np.uint8([100]))[0])
 
 # ------------------- 3. Circular mask -------------------

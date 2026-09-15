@@ -1,0 +1,339 @@
+"""Chapter 5 slides:  python3 build.py   (needs OpenCV, NumPy, Pillow)
+
+Draws the figures with ../make_figures.py, adds the step-by-step animations made here,
+and writes the deck with the shared shell from ../../slides_kit. skip.jpg and seg.jpg are
+kept as they were drawn for the earlier chapter guide.
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+C5 = os.path.dirname(HERE)
+CV = os.path.dirname(C5)
+sys.path.insert(0, os.path.join(CV, "slides_kit"))
+sys.path.insert(0, C5)
+
+import math
+import numpy as np
+import cv2
+import draw as D
+from draw import Frame, INK, QUIET, RULE, FAINT, WHITE, MARK, FLAG, GREEN
+import deck
+import make_figures as MF
+
+OUT = os.path.join(HERE, "images")
+os.makedirs(OUT, exist_ok=True)
+W = 960
+MF.main(OUT)
+
+
+def load(*parts):
+    img = cv2.imread(os.path.join(CV, *parts))
+    assert img is not None, parts
+    return img
+
+
+def blend(a, b, t):
+    t = max(0.0, min(1.0, t))
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3))
+
+
+def frame(title, h=440):
+    f = Frame(W, h)
+    f.text(24, 22, title, 22, "bold")
+    return f
+
+
+coins = load("Chapter 4", "coins.jpg")
+elon = load("Chapter 3", "session 2", "images", "elon.jpg")
+
+# ---------------------------------------------------------------- kernels.png
+eg = cv2.cvtColor(elon, cv2.COLOR_BGR2GRAY)
+KERNELS = [("edge", np.array([[-1, -1, -1], [-1, 8, -1], [-1, -1, -1]], float), 0, ["-1"] * 4 + ["8"] + ["-1"] * 4),
+           ("sharpen", np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]], float), 0, None),
+           ("emboss", np.array([[-2, -1, 0], [-1, 1, 1], [0, 1, 2]], float), 128, None),
+           ("blur", np.full((3, 3), 1 / 9), 0, ["1/9"] * 9)]
+f = frame("A filter is chapter 4's kernel -- in a CNN, the numbers are learned", 400)
+for k, (name, K, delta, labels) in enumerate(KERNELS):
+    x = 24 + k * 232
+    f.image(cv2.filter2D(eg, -1, K, delta=delta), x, 64, 180, 180)
+    f.text(x + 90, 262, name + (" (+128 so negatives show)" if delta else ""), 13, "monob", INK, anchor="ma")
+    txt = labels or [("%g" % v) for v in K.ravel()]
+    f.grid(K, x + 39, 282, 34, lambda r, c, v: WHITE, lambda r, c, v, t=txt: (t[r * 3 + c], INK), px=12)
+f.im.save(os.path.join(OUT, "kernels.png"), optimize=True)
+
+# ----------------------------------------------------------- pool_shrink.png
+def maxpool(a):
+    h, w = a.shape[0] // 2 * 2, a.shape[1] // 2 * 2
+    return a[:h, :w].reshape(h // 2, 2, w // 2, 2).max(axis=(1, 3))
+
+
+p112 = cv2.resize(eg, (112, 112), interpolation=cv2.INTER_AREA)
+steps = [p112, maxpool(p112)]
+steps += [maxpool(steps[-1]), maxpool(maxpool(steps[-1]))]
+f = frame("Pool three times: 112 -> 56 -> 28 -> 14, and it is still a face", 300)
+for k, im in enumerate(steps):
+    x = 24 + k * 232
+    f.image(im, x, 64, 190, 190, nearest=True)
+    f.text(x + 95, 272, "%d x %d" % im.shape + ("" if k == 0 else "  (MaxPooling2D)"), 13, "monob", INK, anchor="ma")
+f.im.save(os.path.join(OUT, "pool_shrink.png"), optimize=True)
+
+# ------------------------------------------------------------------- conv.gif
+g = cv2.cvtColor(coins, cv2.COLOR_BGR2GRAY)
+score = cv2.boxFilter(np.abs(cv2.Sobel(g, cv2.CV_32F, 0, 1)), -1, (7, 7))
+score[:12], score[-12:], score[:, :12], score[:, -12:] = 0, 0, 0, 0
+cy, cx = np.unravel_index(int(score.argmax()), score.shape)
+P = g[cy - 3:cy + 4, cx - 3:cx + 4].astype(int)
+K = np.array([[-1, -1, -1], [0, 0, 0], [1, 1, 1]])
+BIAS = 10
+sums = np.array([[(P[r:r + 3, c:c + 3] * K).sum() for c in range(5)] for r in range(5)])
+ref = cv2.filter2D(P.astype(np.float32), -1, K.astype(np.float32), borderType=cv2.BORDER_CONSTANT)[1:-1, 1:-1]
+assert np.allclose(sums, ref)
+fmap = np.maximum(0, sums + BIAS)
+top = max(np.abs(sums).max(), 1)
+frames = []
+stops = [(r, c) for r in range(5) for c in range(5)]
+for k in range(len(stops) + 8):
+    r, c = stops[min(k, 24)]
+    f = frame("One stop of a convolution: multiply, add, bias, ReLU")
+    f.text(24, 74, "input (real pixels)", 13.5, "serif", QUIET)
+    f.grid(P, 24, 100, 40, lambda rr, cc, v: D.gray_fill(v), lambda rr, cc, v: (str(int(v)), D.on_gray(v)), px=12, line=(150, 160, 166))
+    f.rect(24 + c * 40, 100 + r * 40, 24 + (c + 3) * 40, 100 + (r + 3) * 40, outline=FLAG, w=3)
+    f.text(336, 74, "weights", 13.5, "serif", QUIET)
+    f.grid(K, 336, 100, 30, lambda rr, cc, v: blend(WHITE, FLAG, .5) if v > 0 else (blend(WHITE, MARK, .5) if v < 0 else WHITE),
+           lambda rr, cc, v: (str(int(v)), INK), px=12)
+    prod = P[r:r + 3, c:c + 3] * K
+    f.text(446, 74, "input x weights", 13.5, "serif", QUIET)
+    f.grid(prod, 446, 100, 40, lambda rr, cc, v: WHITE, lambda rr, cc, v: (str(int(v)), INK), px=11)
+    s = int(sums[r, c])
+    f.text(336, 246, "add them:    %d" % s, 15, "mono", INK)
+    f.text(336, 272, "+ bias:      %d" % (s + BIAS), 15, "mono", INK)
+    f.text(336, 298, "ReLU:        %d" % fmap[r, c], 15, "monob", FLAG if fmap[r, c] else QUIET)
+    f.text(336, 330, "ReLU keeps positives,", 14, "serif", QUIET)
+    f.text(336, 350, "turns negatives into 0", 14, "serif", QUIET)
+    f.text(640, 74, "feature map", 13.5, "serif", QUIET)
+    done = np.full((5, 5), -1)
+    for rr, cc in stops[:min(k, 24) + 1]:
+        done[rr, cc] = fmap[rr, cc]
+    f.grid(done, 640, 100, 52, lambda rr, cc, v: FAINT if v < 0 else blend(WHITE, MARK, v / max(fmap.max(), 1)),
+           lambda rr, cc, v: None if v < 0 else (str(int(v)), INK), px=13, line=(170, 180, 186))
+    f.rect(640 + c * 52, 100 + r * 52, 640 + (c + 1) * 52, 100 + (r + 1) * 52, outline=FLAG, w=2.5)
+    f.text(24, 410, "These nine weights find a dark-above, bright-below edge. In a CNN nobody writes them: training picks them.", 14.5, "serif", INK)
+    frames.append(f)
+D.save_gif(frames, os.path.join(OUT, "conv.gif"), ms=320)
+
+# ------------------------------------------------------------- stride_pad.gif
+PANELS = [("strides=1, padding=\"valid\"", 1, 0), ("strides=2, padding=\"valid\"", 2, 0), ("strides=1, padding=\"same\"", 1, 1)]
+CELL, OCELL = 20, 16
+frames = []
+F = 25
+for fi in range(F + 8):
+    prog = min(fi, F - 1) / (F - 1)
+    f = frame("strides and padding: how many stops the window makes", 440)
+    for k, (label, s, pad) in enumerate(PANELS):
+        N = 7 + 2 * pad
+        pos = list(range(0, N - 3 + 1, s))
+        n_out = len(pos)
+        stops_ = [(a, b) for a in pos for b in pos]
+        idx = int(round(prog * (len(stops_) - 1)))
+        x0 = 24 + k * 312 + (280 - N * CELL) / 2
+        f.text(24 + k * 312, 64, label, 12.5, "monob", INK)
+        for r in range(N):
+            for c in range(N):
+                is_pad = pad and (r in (0, N - 1) or c in (0, N - 1))
+                f.rect(x0 + c * CELL, 84 + r * CELL, x0 + (c + 1) * CELL, 84 + (r + 1) * CELL,
+                       fill=(236, 240, 242) if is_pad else WHITE, outline=RULE, w=0.6)
+                if is_pad:
+                    f.text(x0 + (c + .5) * CELL, 84 + (r + .5) * CELL, "0", 9, "mono", QUIET, anchor="mm")
+        a, b = stops_[idx]
+        f.rect(x0 + b * CELL, 84 + a * CELL, x0 + (b + 3) * CELL, 84 + (a + 3) * CELL, outline=FLAG, w=2.5)
+        ox = 24 + k * 312 + (280 - n_out * OCELL) / 2
+        f.text(24 + k * 312, 284, "output: %d x %d" % (n_out, n_out), 13, "monob", MARK)
+        for j, (aa, bb) in enumerate(stops_):
+            rr, cc = pos.index(aa), pos.index(bb)
+            f.rect(ox + cc * OCELL, 300 + rr * OCELL, ox + (cc + 1) * OCELL, 300 + (rr + 1) * OCELL,
+                   fill=blend(WHITE, MARK, .55) if j <= idx else WHITE, outline=RULE, w=0.6)
+    frames.append(f)
+D.save_gif(frames, os.path.join(OUT, "stride_pad.gif"), ms=190)
+
+# ------------------------------------------------------------------- pool.gif
+rng = np.random.default_rng(4)
+X = rng.integers(0, 10, (6, 6))
+out = X.reshape(3, 2, 3, 2).max(axis=(1, 3))
+frames = []
+pstops = [(r, c) for r in range(3) for c in range(3)]
+for k in range(len(pstops) + 6):
+    r, c = pstops[min(k, 8)]
+    blk = X[2 * r:2 * r + 2, 2 * c:2 * c + 2]
+    f = frame("Max pooling: keep the biggest number in every 2 x 2 block", 420)
+    f.grid(X, 24, 80, 50, lambda rr, cc, v: blend(WHITE, MARK, v / 12), lambda rr, cc, v: (str(int(v)), INK), px=16)
+    f.rect(24 + 2 * c * 50, 80 + 2 * r * 50, 24 + (2 * c + 2) * 50, 80 + (2 * r + 2) * 50, outline=FLAG, w=3)
+    f.text(360, 110, "the block:  %s" % "  ".join(str(int(v)) for v in blk.ravel()), 16, "mono", INK)
+    f.text(360, 146, "max = %d" % blk.max(), 22, "monob", FLAG)
+    f.text(360, 180, "(an average would give %.2f)" % blk.mean(), 14, "serif", QUIET)
+    done = np.full((3, 3), -1)
+    for rr, cc in pstops[:min(k, 8) + 1]:
+        done[rr, cc] = out[rr, cc]
+    f.grid(done, 700, 110, 64, lambda rr, cc, v: FAINT if v < 0 else blend(WHITE, MARK, v / 12),
+           lambda rr, cc, v: None if v < 0 else (str(int(v)), INK), px=18, line=(170, 180, 186))
+    f.rect(700 + c * 64, 110 + r * 64, 700 + (c + 1) * 64, 110 + (r + 1) * 64, outline=FLAG, w=2.5)
+    f.text(700, 84, "6 x 6  ->  3 x 3", 13.5, "monob", INK)
+    for n_, line in enumerate(["No weights to learn:", "MaxPooling2D(pool_size=2) just picks,",
+                               "so three numbers in every four", "are thrown away."]):
+        f.text(360, 250 + n_ * 24, line, 15, "serif", INK)
+    frames.append(f)
+D.save_gif(frames, os.path.join(OUT, "pool.gif"), ms=650)
+
+# ------------------------------------------------------------- receptive.gif
+rows = [(9, 330, "input pixels"), (7, 230, "conv layer 1"), (5, 130, "conv layer 2")]
+cell, gap = 44, 5
+xs = {n: [(W - (n * cell + (n - 1) * gap)) / 2 + i * (cell + gap) for i in range(n)] for n, _, _ in rows}
+LIT = [({}, "Every neuron is wired to a 3-wide window of the layer below."),
+       ({5: {2}}, "Take one neuron at the top..."),
+       ({5: {2}, 7: {2, 3, 4}}, "...it reads three neurons in layer 1..."),
+       ({5: {2}, 7: {2, 3, 4}, 9: {2, 3, 4, 5, 6}}, "...and they read five pixels. Two layers deep, it sees a 5-wide patch.")]
+frames = []
+for lit, note in LIT:
+    f = frame("Stacked windows see further", 440)
+    for n, y, lab in rows:
+        for i, x in enumerate(xs[n]):
+            on = i in lit.get(n, ())
+            f.rect(x, y, x + cell, y + 34, fill=blend(WHITE, MARK, .3) if on else WHITE, outline=MARK if on else RULE, w=1.4 if on else 1, r=3)
+        f.text(xs[n][0] - 14, y + 17, lab, 14, "serif", QUIET, anchor="rm")
+    for n_top, n_bot in ((5, 7), (7, 9)):
+        y_top = [y for n, y, _ in rows if n == n_top][0]
+        y_bot = [y for n, y, _ in rows if n == n_bot][0]
+        for i in lit.get(n_top, ()):
+            if n_bot in lit:
+                for j in range(i, i + 3):
+                    f.arrow(xs[n_bot][j] + cell / 2, y_bot, xs[n_top][i] + cell / 2, y_top + 36, MARK, 1.3, 5)
+    f.text(24, 400, note, 17, "serif", INK)
+    frames.append(f)
+frames.append(frames[-1])
+D.save_gif(frames, os.path.join(OUT, "receptive.gif"), ms=1700)
+
+# ---------------------------------------------------------------- fmaps.gif
+cg = MF.coins()
+
+
+def oriented(theta, n):
+    k = np.zeros((n, n))
+    c, band = (n - 1) / 2, max(1.0, n / 10)
+    for r in range(n):
+        for col in range(n):
+            d = -(col - c) * math.sin(theta) + (r - c) * math.cos(theta)
+            if abs(d) < band:
+                k[r, col] = 2.0
+            elif abs(d) < 3 * band:
+                k[r, col] = -1.0
+    return k - k.sum() / k.size
+
+
+BANK = [(oriented(math.radians(a), n), n, a) for n in (5, 13) for a in (0, 45, 90, 135)]
+maps = [MF.stretch(np.abs(MF.conv2d(cg, k))) for k, _, _ in BANK]
+MH = 290 * cg.shape[0] / cg.shape[1]
+frames = []
+for i, (k, n, a) in enumerate(BANK):
+    f = frame("A layer holds many filters: one feature map each", 440)
+    f.image(cg, 24, 74, 290, MH)
+    f.text(169, 74 + MH + 16, "input", 13.5, "serif", QUIET, anchor="ma")
+    lo, hi = k.min(), k.max()
+    f.grid(k, 340, 90, 130 / n, lambda r, c, v: D.gray_fill(24 + (v - lo) / (hi - lo) * 226))
+    f.text(405, 234, "filter %d of 8" % (i + 1), 13.5, "monob", INK, anchor="ma")
+    f.image(maps[i], 496, 74, 290, MH)
+    f.text(641, 74 + MH + 16, "its feature map", 13.5, "serif", QUIET, anchor="ma")
+    f.text(800, 100, "a %d x %d line" % (n, n), 15, "bold", INK)
+    f.text(800, 126, "detector,", 15, "serif", INK)
+    f.text(800, 150, "at %d degrees" % a, 15, "serif", INK)
+    for j in range(8):
+        x = 24 + j * 114
+        if j <= i:
+            f.image(maps[j], x, 330, 104, 104 * cg.shape[0] / cg.shape[1], border=FLAG if j == i else RULE)
+        else:
+            f.rect(x, 330, x + 104, 330 + 104 * cg.shape[0] / cg.shape[1], fill=FAINT, outline=RULE)
+    frames.append(f)
+frames += [frames[-1]] * 2
+D.save_gif(frames, os.path.join(OUT, "fmaps.gif"), ms=1400)
+
+# ----------------------------------------------------------------------- deck
+SPEC_STYLE = "<style>.spec td{padding:4px 14px 4px 0!important;font-size:15px}.spec th{font-size:14px}</style>"
+
+
+def spec(part, heading, rows_, after, style=False):
+    head = "<tr><th>layer</th><th>type</th><th>maps</th><th>size</th><th>kernel</th><th>stride</th></tr>"
+    body = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % v for v in row) for row in rows_)
+    return ('<section class="slide" data-part="%d">%s\n  <h2>%s</h2>\n  <table class="t spec">%s%s</table>\n'
+            '  <p style="margin-top:12px;font-size:17px">%s</p>\n</section>' % (part, SPEC_STYLE if style else "", heading, head, body, after))
+
+
+X_ = "&times;"
+LENET = [("Out", "fully connected", "&ndash;", "10", "&ndash;", "&ndash;"), ("F6", "fully connected", "&ndash;", "84", "&ndash;", "&ndash;"),
+         ("C5", "convolution", "120", "1" + X_ + "1", "5" + X_ + "5", "1"), ("S4", "avg pooling", "16", "5" + X_ + "5", "2" + X_ + "2", "2"),
+         ("C3", "convolution", "16", "10" + X_ + "10", "5" + X_ + "5", "1"), ("S2", "avg pooling", "6", "14" + X_ + "14", "2" + X_ + "2", "2"),
+         ("C1", "convolution", "6", "28" + X_ + "28", "5" + X_ + "5", "1"), ("In", "input", "1", "32" + X_ + "32", "&ndash;", "&ndash;")]
+ALEX = [("Out", "fully connected", "&ndash;", "1,000", "&ndash;", "&ndash;"), ("F9", "fully connected", "&ndash;", "4,096", "&ndash;", "&ndash;"),
+        ("F8", "fully connected", "&ndash;", "4,096", "&ndash;", "&ndash;"), ("C7", "convolution", "256", "13" + X_ + "13", "3" + X_ + "3", "1"),
+        ("C6", "convolution", "384", "13" + X_ + "13", "3" + X_ + "3", "1"), ("C5", "convolution", "384", "13" + X_ + "13", "3" + X_ + "3", "1"),
+        ("S4", "max pooling", "256", "13" + X_ + "13", "3" + X_ + "3", "2"), ("C3", "convolution", "256", "27" + X_ + "27", "5" + X_ + "5", "1"),
+        ("S2", "max pooling", "96", "27" + X_ + "27", "3" + X_ + "3", "2"), ("C1", "convolution", "96", "55" + X_ + "55", "11" + X_ + "11", "4"),
+        ("In", "input", "3 (RGB)", "227" + X_ + "227", "&ndash;", "&ndash;")]
+slides = [
+    deck.title("Qafza advanced course, Computer Vision chapter 5", "Deep Computer Vision with CNNs",
+               "Filters that learn, pooling, the architectures that won ImageNet, and what comes after classification."),
+    deck.toc("Five parts", [(1, "Why CNNs.", "A dense layer cannot afford a photo."),
+                            (2, "Convolution.", "Windows, weights, strides, padding, feature maps."),
+                            (3, "Pooling.", "Throwing detail away on purpose."),
+                            (4, "The architectures.", "LeNet to SENet."),
+                            (5, "Beyond classification.", "Segmentation, and borrowing a trained model.")],
+             "Press a number to jump to a part. <b>d</b> draws on any slide; <b>b</b> opens a blank whiteboard."),
+    deck.table(1, "A dense layer cannot afford a photograph", ("layer", "weights to learn"),
+               [("Dense(1000) on 100 &times; 100", "<b>10,001,000</b> &mdash; 10,000 inputs times 1,000 units, plus 1,000 biases"),
+                ("Dense(64) on 224 &times; 224", "<b>3,211,328</b>"),
+                ("Dense(64) on 28 &times; 28", "<b>50,240</b>"),
+                ("Conv2D(64, 7) on any size", "<b>3,200</b> &mdash; the same 7 &times; 7 window reused at every position")],
+               "And a dense layer learns <b>this pixel</b>, not <b>this pattern</b>: an eye in one corner teaches it nothing about an eye in the middle."),
+    deck.pic(1, "receptive.gif", "Each neuron reads only a small window of the layer below. Stack the layers and the window grows: 3 &times; 3, then 5 &times; 5, then 7 &times; 7."),
+    deck.pic(2, "kernels.png", "A convolution filter is chapter 4's kernel. The difference: a CNN is not told these nine numbers &mdash; it <b>learns</b> them."),
+    deck.pic(2, "conv.gif", "At every stop the window multiplies, adds, adds a bias and applies ReLU. Each stop fills one cell of the <b>feature map</b>."),
+    deck.table(2, "What Conv2D asks you for", ("argument", "what it decides"),
+               [("filters", "how many feature maps come out: <b>32</b>, <b>64</b>, <b>128</b> are usual"),
+                ("kernel_size", "the window: <code>3</code> means <b>3 &times; 3</b>"),
+                ("strides", "how far the window jumps; <b>1</b> by default, <b>2</b> halves the output"),
+                ("padding", "<b>\"valid\"</b> (default) shrinks the output; <b>\"same\"</b> pads with zeros and keeps the size"),
+                ("activation", "applied to every number that comes out &mdash; usually <code>\"relu\"</code>")],
+               "Output size: <code>ceil((in &minus; kernel + 1) / strides)</code> with \"valid\", <code>ceil(in / strides)</code> with \"same\"."),
+    deck.pic(2, "stride_pad.gif", "<b>strides</b> sets how far the window jumps; <b>padding=\"same\"</b> adds a ring of zeros so the edge pixels get a full turn."),
+    deck.pic(2, "padding.png", "With a 6-wide window jumping 5, <code>\"valid\"</code> never looks at the last 2 pixels; <code>\"same\"</code> pads so every pixel counts."),
+    deck.pic(2, "fmap.jpg", "A filter's weights are a small picture; its output is a map of <b>where that picture was found</b>."),
+    deck.pic(2, "fmaps.gif", "A layer holds dozens of filters. Each makes one feature map, and the stack of maps is the layer's <b>depth</b>."),
+    deck.table(2, "Cheap in weights, expensive in memory", ("Conv2D(200, 5, padding=\"same\") on 150 &times; 100 RGB", "how much"),
+               [("weights", "(5 &times; 5 &times; 3 + 1) &times; 200 = <b>15,200</b>"),
+                ("multiplications", "200 &times; 150 &times; 100 &times; 75 = <b>225 million</b> for one image"),
+                ("the output it holds", "200 &times; 150 &times; 100 &times; 4 bytes = <b>12 MB</b>"),
+                ("a batch of 100", "<b>1.2 GB</b>, for this one layer")],
+               "Training keeps every layer's output for the backward pass. Out of memory? Cut the <b>batch size</b> first."),
+    deck.pic(3, "pool.gif", "Max pooling keeps the biggest number in each 2 &times; 2 block. There is nothing to learn &mdash; and the picture halves."),
+    deck.pic(3, "pool_shrink.png", "Halve it three times and the face is still a face: fewer numbers to carry, and less room to overfit."),
+    deck.table(3, "What MaxPooling2D asks you for", ("argument", "what it decides"),
+               [("pool_size=2", "the block to take the maximum of: 2 &times; 2"),
+                ("strides", "defaults to pool_size, so blocks do not overlap and the picture halves"),
+                ("padding", "\"valid\" by default: an odd leftover row or column is dropped"),
+                ("GlobalAveragePooling2D", "one number per feature map &mdash; what modern networks use instead of Flatten")]),
+    deck.pic(3, "invar.png", "Move a shape one pixel and max pooling gives exactly the same answer. Move it a whole block, and the answer moves one cell."),
+    deck.pic(3, "equi.jpg", "Classification wants the answer to stay still. Segmentation wants the mask to <b>move with</b> the object."),
+    deck.pic(4, "ilsvrc.png", "ImageNet's error fell from 28% to 2.25% in eight years. From 2012 on, every winner is a CNN."),
+    spec(4, "LeNet-5, 1998: handwritten digits", LENET, "Read it bottom-up. The size keeps falling because there is no padding. tanh throughout &mdash; ReLU had not arrived.", style=True),
+    spec(4, "AlexNet, 2012: the one that won", ALEX, "16.4% error against the runner-up's 26%, using dropout and data augmentation. <b>VGG</b> (2014) went further with nothing but 3 &times; 3 filters."),
+    deck.pic(4, "aug.jpg", "AlexNet's other trick: make more training pictures by shifting, flipping, rotating and relighting the ones you already have."),
+    deck.pic(4, "inception.png", "GoogLeNet runs several window sizes side by side. The 1 &times; 1 layers shrink the depth first, so the big windows stay cheap."),
+    deck.pic(4, "skip.jpg", "Stack plain layers and the gradient fades before it reaches the start. A <b>skip connection</b> gives it a road home."),
+    deck.pic(4, "residual.png", "A residual unit: two convolutions, and a wire that adds the input straight to the output."),
+    deck.pic(4, "separable.png", "Xception splits one convolution into space first, then depth &mdash; 8.6 times fewer weights for the same output."),
+    deck.pic(4, "senet.png", "SENet adds a tiny side network that learns which feature maps matter right now, and turns the rest down."),
+    deck.pic(5, "seg.jpg", "Semantic segmentation labels every pixel &ldquo;coin&rdquo;; instance segmentation says <b>which</b> coin &mdash; so it can count."),
+    deck.text(5, "You will rarely train from scratch",
+              ["A network trained on a million photos has already learned edges, textures and shapes in its early layers, and none of that is specific to its thousand classes.",
+               "Keep those layers, replace the classifier, and train only the replacement: that is <b>transfer learning</b>.",
+               "Freeze first and train the new head. Only then unfreeze the top of the base, at a learning rate <b>10 to 100 times lower</b> &mdash; or the fresh head's large gradients wreck the features you borrowed."]),
+]
+deck.build(os.path.join(HERE, "chapter_5.html"), "Chapter 5, Deep Computer Vision with CNNs", slides, parts=5)

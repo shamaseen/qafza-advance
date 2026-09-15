@@ -5,8 +5,8 @@ Open either file in a browser.
 
 | deck | covers | slides |
 |---|---|---|
-| `sessions_1_2.html` | morphology, blurring, colour spaces, thresholding, adaptive threshold | 26 |
-| `sessions_3_4.html` | Sobel and Scharr, magnitude and orientation, the five steps inside Canny, auto_canny | 13 |
+| `sessions_1_2.html` | morphology, blurring and sharpening, colour spaces, thresholding, adaptive threshold | 27 |
+| `sessions_3_4.html` | Sobel and Scharr, magnitude and orientation, the five steps inside Canny, auto_canny, findContours | 14 |
 
 Every picture was made by running the same OpenCV call the session script runs, on the
 session's own images. Where a slide takes a function apart — the steps inside `cv2.Canny`,
@@ -48,5 +48,6 @@ python3 group_threshold.py  # threshold flags, Otsu, adaptive
 python3 group_edges.py      # Sobel, orientation, Canny, auto_canny
 ```
 
-The fonts are STIX and DejaVu Sans Mono from the system; on another machine, change the
-paths at the top of `draw.py`.
+The drawing helpers are shared with the other chapters, in `../../slides_kit/draw.py`. The
+fonts are STIX and DejaVu Sans Mono from the system; on another machine, change the paths
+at the top of that file.

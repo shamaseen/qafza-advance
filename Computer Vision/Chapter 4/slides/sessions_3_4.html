@@ -123,7 +123,7 @@ body.grid #bar{display:none}
     <a href="#3"><i>1</i><span><b>Sobel and Scharr.</b> Measuring how fast brightness changes. <code>01_opencv_sobel_scharr.py</code></span></a>
     <a href="#6"><i>2</i><span><b>Magnitude and orientation.</b> How strong an edge is, and which way it faces. <code>02_opencv_magnitude_orientation.py</code></span></a>
     <a href="#8"><i>3</i><span><b>Inside Canny.</b> Blur, gradient, thin, two thresholds, hysteresis. <code>01_opencv_canny.py</code></span></a>
-    <a href="#11"><i>4</i><span><b>Choosing the thresholds.</b> Wide, mid, tight &mdash; and letting the image decide. <code>02_auto_canny.py</code></span></a>
+    <a href="#11"><i>4</i><span><b>Thresholds, then contours.</b> Wide, mid, tight, letting the image decide &mdash; and findContours. <code>02_auto_canny.py</code></span></a>
   </nav>
   <p style="margin-top:18px">An <b>edge</b> is simply a place where the brightness changes quickly.
   Everything in these two sessions is a way of measuring that change.</p>
@@ -207,6 +207,19 @@ body.grid #bar{display:none}
   <img src="images/auto_canny.png" alt="auto_canny compared with fixed thresholds">
   <p class="say">Fixed thresholds that suit a bright photo fail on a dark one. <code>auto_canny</code> sets them
   <b>33% either side of the image&rsquo;s median</b>, so each image gets its own.</p>
+</section>
+
+<section class="slide" data-part="4">
+  <h2>Finding contours: two decisions</h2>
+  <table class="t">
+    <tr><th>you write</th><th>what you get back, measured on the Canny edges of coins.jpg</th></tr>
+    <tr><td>cv2.RETR_EXTERNAL</td><td>only the <b>outermost</b> outline of each shape: <b>12</b> contours, one per coin</td></tr>
+    <tr><td>cv2.RETR_LIST</td><td><b>every</b> outline, inner and outer, with no idea which holds which: <b>216</b></td></tr>
+    <tr><td>cv2.RETR_TREE</td><td>the same 216 plus the <b>nesting</b>: only 12 have no parent, so a hole can be told from a shape</td></tr>
+    <tr><td>cv2.CHAIN_APPROX_NONE</td><td>every boundary pixel: <b>3,998</b> points for those 12 outlines</td></tr>
+    <tr><td>cv2.CHAIN_APPROX_SIMPLE</td><td>straight runs cut down to their ends: <b>1,941</b> points. A rectangle drops from 356 points to <b>4</b></td></tr>
+  </table>
+  <p style="margin-top:14px">For counting objects, <code>RETR_EXTERNAL</code> with <code>CHAIN_APPROX_SIMPLE</code> is almost always what you want. In OpenCV 4 it returns two values: <code>contours, hierarchy</code>.</p>
 </section>
 
 <section class="slide" data-part="4">

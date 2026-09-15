@@ -1,5 +1,5 @@
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "slides_kit"))
 import numpy as np, cv2
 from PIL import Image
 import draw as D
@@ -179,8 +179,24 @@ for k, n in enumerate(notes):
     f.text(24 + k * 184 + 86, 218, n, 12.5, "serif", QUIET, anchor="ma")
 f.im.save(os.path.join(OUT, "blur_compare.png"), optimize=True)
 
+# ---------------------------------------------------------------- C6 sharpen
+SHARP = np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]])
+crop = nature[100:340, 60:420]
+sharp = cv2.filter2D(crop, -1, SHARP)
+f = Frame(W, 340)
+f.text(24, 22, "Sharpen: the same window, with numbers that exaggerate", 22, "bold")
+f.image(crop, 24, 64, 360, 240)
+f.text(204, 316, "the original", 13, "serif", QUIET, anchor="ma")
+f.grid(SHARP, 420, 110, 40, lambda r, c, v: (255, 238, 228) if v > 0 else ((226, 236, 250) if v < 0 else WHITE),
+       lambda r, c, v: (str(int(v)), INK), px=15)
+f.text(480, 252, "centre x 5,", 14, "serif", INK, anchor="ma")
+f.text(480, 272, "each neighbour -1", 14, "serif", INK, anchor="ma")
+f.image(sharp, 576, 64, 360, 240)
+f.text(756, 316, "cv2.filter2D(image, -1, kernel)", 13, "mono", INK, anchor="ma")
+f.im.save(os.path.join(OUT, "sharpen.png"), optimize=True)
+
 # ---------------------------------------------------------------- contact sheet
-names = ["average.gif", "median.gif", "gaussian_weights.png", "bilateral.png", "blur_compare.png"]
+names = ["average.gif", "median.gif", "gaussian_weights.png", "bilateral.png", "blur_compare.png", "sharpen.png"]
 thumbs = []
 for n in names:
     im = Image.open(os.path.join(OUT, n))

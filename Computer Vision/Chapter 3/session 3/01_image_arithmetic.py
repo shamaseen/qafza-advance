@@ -18,8 +18,8 @@ cv2.imshow('nature', nature)
 
 
 # ------------------- Image Arithmetic -------------------
-print(cv2.add(np.uint8([200]), np.uint8([100])))
-print(cv2.subtract(np.uint8([50]), np.uint8([100])))
+print(cv2.add(np.uint8([[200]]), np.uint8([[100]])))
+print(cv2.subtract(np.uint8([[50]]), np.uint8([[100]])))
 
 # # numpy will loop again instead of clipping
 print(np.add(np.uint8(200), np.uint8(100)))

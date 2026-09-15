@@ -122,9 +122,9 @@ body.grid #bar{display:none}
   <nav class="toc">
     <a href="#3"><i>1</i><span><b>Morphology.</b> Erode, dilate, open, close, gradient, tophat, blackhat. <code>01_morphological.py</code></span></a>
     <a href="#10"><i>2</i><span><b>Blurring.</b> Average, Gaussian, median, bilateral. <code>02_smoothing_blurring.py</code></span></a>
-    <a href="#15"><i>3</i><span><b>Colour spaces.</b> BGR, HSV, L*a*b*. <code>03_color_spaces.py</code></span></a>
-    <a href="#19"><i>4</i><span><b>Thresholding.</b> One T, five flags, and Otsu. <code>01_simple</code>, <code>02_otsu_thresholding.py</code></span></a>
-    <a href="#23"><i>5</i><span><b>Adaptive threshold.</b> A T for every neighbourhood. <code>03_adaptive_thresholding.py</code></span></a>
+    <a href="#16"><i>3</i><span><b>Colour spaces.</b> BGR, HSV, L*a*b*. <code>03_color_spaces.py</code></span></a>
+    <a href="#20"><i>4</i><span><b>Thresholding.</b> One T, five flags, and Otsu. <code>01_simple</code>, <code>02_otsu_thresholding.py</code></span></a>
+    <a href="#24"><i>5</i><span><b>Adaptive threshold.</b> A T for every neighbourhood. <code>03_adaptive_thresholding.py</code></span></a>
   </nav>
   <p style="margin-top:18px">Press a number to jump to that part. Every picture here was made by running the
   same OpenCV call the session script runs.</p>
@@ -188,6 +188,12 @@ body.grid #bar{display:none}
 <section class="slide pic" data-part="2">
   <img src="images/gaussian_weights.png" alt="box weights against Gaussian weights">
   <p class="say"><code>GaussianBlur</code> is the same average with fairer votes: <b>close neighbours count more</b> than far ones.</p>
+</section>
+
+<section class="slide pic" data-part="2">
+  <img src="images/sharpen.png" alt="a sharpening kernel">
+  <p class="say">Change the numbers and the same window <b>sharpens</b> instead: the centre counts five times and each neighbour
+  counts against it, so every difference from the neighbours gets bigger.</p>
 </section>
 
 <section class="slide pic" data-part="2">

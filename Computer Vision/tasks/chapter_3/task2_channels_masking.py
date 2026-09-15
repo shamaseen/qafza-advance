@@ -76,7 +76,7 @@ cv2.waitKey(0)
 # ------------------- 2. Arithmetic -------------------
 # TODO: brighten by 60 with cv2.add and a NumPy array of the same shape
 # TODO: darken by 60 with cv2.subtract
-# TODO: print what cv2.add(200, 100) gives and what np.uint8(200) + 100 gives
+# TODO: print what cv2.add(np.uint8([[200]]), np.uint8([[100]])) gives and what np.uint8(200) + 100 gives
 
 # ------------------- 3. A circular mask -------------------
 # TODO: make a black single-channel canvas the same height and width
