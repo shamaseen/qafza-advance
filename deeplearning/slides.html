@@ -102,6 +102,7 @@ footer{position:absolute;left:72px;right:72px;bottom:28px;display:flex;
 #help.on{display:grid}
 #help table{border-collapse:collapse}
 #help td{padding:2px 18px}
+#help tr.gap td{padding-top:14px}
 #help td:first-child{color:#7fd0e0;text-align:right}
 
 /* study mode: every slide at once, click one to open it */
@@ -125,6 +126,19 @@ body.grid #bar{display:none}
 }
 @media (prefers-reduced-motion:reduce){#bar{transition:none}}
 :focus-visible{outline:2px solid var(--mark);outline-offset:3px}
+
+/* whiteboard: draw on any slide with a mouse, pen or finger */
+#wb{position:fixed;inset:0;width:100vw;height:100vh;z-index:25;pointer-events:none;touch-action:none}
+body.drawing #wb{pointer-events:auto;cursor:crosshair}
+body.erasing #wb{cursor:cell}
+#wbar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:26;display:none;gap:6px;
+  padding:6px;border-radius:9px;background:rgba(13,21,25,.9);box-shadow:0 4px 18px rgba(0,0,0,.35)}
+body.drawing #wbar{display:flex}
+#wbar button{height:28px;min-width:28px;padding:0 9px;border-radius:7px;border:1px solid #33434d;
+  background:#1b2830;color:#e7edf0;font:12px var(--mono);cursor:pointer}
+#wbar button[data-c]{width:28px;padding:0;background:var(--c)}
+#wbar button[aria-pressed=true]{outline:2px solid #e7edf0;outline-offset:1px}
+@media print{#wb,#wbar{display:none}}
 </style>
 
 <div id="stage">
@@ -485,6 +499,19 @@ Dense(10, "softmax")</pre>
 
 <div id="bar"></div>
 <div id="hint">press ? for keys</div>
+<canvas id="wb"></canvas>
+<div id="wbar">
+  <button data-c="#e5484d" style="--c:#e5484d" title="red (1)"></button>
+  <button data-c="#f59e0b" style="--c:#f59e0b" title="orange (2)"></button>
+  <button data-c="#2f8f52" style="--c:#2f8f52" title="green (3)"></button>
+  <button data-c="#2a78d6" style="--c:#2a78d6" title="blue (4)"></button>
+  <button data-c="#16242e" style="--c:#16242e" title="ink (5)"></button>
+  <button data-t="eraser" title="eraser (e)">eraser</button>
+  <button data-a="undo" title="undo (z)">undo</button>
+  <button data-a="clear" title="clear this page (c)">clear</button>
+  <button data-a="board" title="blank whiteboard (b)">board</button>
+  <button data-a="close" title="stop drawing (Esc)">done</button>
+</div>
 <div id="help"><table>
 <tr><td>&rarr; space</td><td>next slide</td></tr>
 <tr><td>&larr;</td><td>previous</td></tr>
@@ -492,7 +519,13 @@ Dense(10, "softmax")</pre>
 <tr><td>g</td><td>see every slide at once</td></tr>
 <tr><td>f</td><td>fullscreen</td></tr>
 <tr><td>p</td><td>print, one slide per page</td></tr>
-<tr><td>?</td><td>close this</td></tr>
+<tr class="gap"><td>d</td><td>draw on the slide (again, or Esc, to stop)</td></tr>
+<tr><td>b</td><td>blank whiteboard over this slide</td></tr>
+<tr><td>1 &ndash; 5</td><td>while drawing: pick a colour</td></tr>
+<tr><td>e</td><td>eraser</td></tr>
+<tr><td>z</td><td>undo the last stroke</td></tr>
+<tr><td>c</td><td>clear this page</td></tr>
+<tr class="gap"><td>?</td><td>close this</td></tr>
 </table></div>
 
 <script>
@@ -524,7 +557,81 @@ function show(n, keepGrid) {
   document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
   if (!keepGrid) document.body.classList.remove('grid');
   history.replaceState(null, '', i ? '#' + (i + 1) : location.pathname);
+  paint();
 }
+
+/* ---- whiteboard ------------------------------------------------------------------------
+   The same keys as the free_Training decks. Strokes are stored per slide in 0..1 screen
+   coordinates, so they stay put through fullscreen and resizing. 's3' is slide 3 and 'b3'
+   is the blank board opened from slide 3. */
+// ponytail: ink lives in memory only, so a reload clears it. Key localStorage by
+// location.pathname if presenters need it to survive a refresh.
+const wb = document.getElementById('wb'), g = wb.getContext('2d'), wbar = document.getElementById('wbar');
+const COLORS = ['#e5484d', '#f59e0b', '#2f8f52', '#2a78d6', '#16242e'];
+const ink = {};
+let drawing = false, board = false, tool = 'pen', color = COLORS[0], cur = null;
+const key = () => (board ? 'b' : 's') + i;
+const pt = e => [e.clientX / innerWidth, e.clientY / innerHeight];
+
+function paint() {
+  const W = wb.width, H = wb.height;
+  g.clearRect(0, 0, W, H);
+  if (board) { g.fillStyle = '#f7f8f9'; g.fillRect(0, 0, W, H); }
+  g.lineCap = g.lineJoin = 'round';
+  for (const st of ink[key()] || []) {
+    g.strokeStyle = st.c; g.lineWidth = st.w * Math.min(W, H);
+    g.beginPath();
+    st.p.forEach(([x, y], k) => k ? g.lineTo(x * W, y * H) : g.moveTo(x * W, y * H));
+    if (st.p.length === 1) g.lineTo(st.p[0][0] * W + 0.1, st.p[0][1] * H);   // a single click is a dot
+    g.stroke();
+  }
+}
+function size() { wb.width = innerWidth * devicePixelRatio; wb.height = innerHeight * devicePixelRatio; paint(); }
+function erase([x, y]) {
+  const list = ink[key()] || [];
+  const keep = list.filter(st => !st.p.some(([a, b]) => Math.hypot((a - x) * innerWidth, (b - y) * innerHeight) < 18));
+  if (keep.length !== list.length) { ink[key()] = keep; paint(); }
+}
+function ui() {
+  document.body.classList.toggle('drawing', drawing);
+  document.body.classList.toggle('erasing', drawing && tool === 'eraser');
+  wbar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',
+    b.dataset.c ? tool === 'pen' && b.dataset.c === color
+      : b.dataset.t ? tool === 'eraser'
+      : b.dataset.a === 'board' && board));
+  paint();
+}
+const act = {
+  undo() { (ink[key()] || []).pop(); paint(); },
+  clear() { ink[key()] = []; paint(); },
+  board() { board = !board; drawing = true; ui(); },
+  close() { drawing = false; board = false; ui(); },
+};
+wb.addEventListener('pointerdown', e => {
+  wb.setPointerCapture(e.pointerId);
+  if (tool === 'eraser') { cur = 'erase'; return erase(pt(e)); }
+  cur = { c: color, w: 0.004, p: [pt(e)] };
+  (ink[key()] ||= []).push(cur);
+  paint();
+});
+wb.addEventListener('pointermove', e => {
+  if (!cur) return;
+  if (cur === 'erase') return erase(pt(e));
+  const W = wb.width, H = wb.height, [x0, y0] = cur.p[cur.p.length - 1], [x1, y1] = pt(e);
+  cur.p.push([x1, y1]);
+  g.strokeStyle = cur.c; g.lineWidth = cur.w * Math.min(W, H);
+  g.beginPath(); g.moveTo(x0 * W, y0 * H); g.lineTo(x1 * W, y1 * H); g.stroke();
+});
+wb.addEventListener('pointerup', () => cur = null);
+wb.addEventListener('pointercancel', () => cur = null);
+wbar.addEventListener('pointerdown', e => e.preventDefault());   // keep focus off it, so space still turns the page
+wbar.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.c) { color = b.dataset.c; tool = 'pen'; ui(); }
+  else if (b.dataset.t) { tool = tool === 'eraser' ? 'pen' : 'eraser'; ui(); }
+  else act[b.dataset.a]();
+});
+
 
 const NEXT = ['ArrowRight', ' ', 'PageDown', 'n', 'Enter'];
 const PREV = ['ArrowLeft', 'PageUp', 'Backspace'];
@@ -532,9 +639,23 @@ const help = document.getElementById('help');
 
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;      // arrows belong to the slider
+  if (e.ctrlKey || e.metaKey) {                 // leave browser shortcuts alone, except undo
+    if (drawing && e.key === 'z') { act.undo(); e.preventDefault(); }
+    return;
+  }
   if (e.key === '?' || e.key === '/') { help.classList.toggle('on'); return; }
   if (help.classList.contains('on')) { help.classList.remove('on'); return; }
+  if (e.key === 'd') { drawing = !drawing; board = board && drawing; tool = 'pen'; ui(); return; }
+  if (e.key === 'e') { tool = drawing && tool === 'eraser' ? 'pen' : 'eraser'; drawing = true; ui(); return; }
+  if (e.key === 'b') { act.board(); return; }
+  if (e.key === 'Escape') { act.close(); return; }
+  if (drawing) {
+    if (e.key === 'z') { act.undo(); return; }
+    if (e.key === 'c') { act.clear(); return; }
+    if (e.key >= '1' && e.key <= '5') { color = COLORS[e.key - 1]; tool = 'pen'; ui(); return; }
+  }
   if (e.key === 'g') {
+    act.close();
     document.body.classList.toggle('grid');
     if (document.body.classList.contains('grid'))
       slides.forEach(s => s.classList.add('on'));
@@ -551,6 +672,7 @@ addEventListener('keydown', e => {
 });
 
 addEventListener('click', e => {
+  if (drawing || e.target.closest('#wbar')) return;
   if (help.classList.contains('on')) { help.classList.remove('on'); return; }
   if (document.body.classList.contains('grid')) {
     const sl = e.target.closest('.slide');
@@ -595,5 +717,7 @@ function neuron(){
 N.forEach(k => el[k].addEventListener("input", neuron));
 neuron();
 
+addEventListener('resize', size);
+size();
 show(parseInt(location.hash.slice(1)) - 1 || 0);
 </script>
