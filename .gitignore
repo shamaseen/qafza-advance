@@ -15,8 +15,11 @@ tasks/**/images/
 Computer Vision/tasks/**/images/
 Computer Vision/Chapter 6/data/
 Computer Vision/Chapter 6/runs/
+Computer Vision/Chapter 6/yolo/
+Computer Vision/Chapter 6/*.pt
 *.keras
 *.h5
 *.pt
 *.pth
 emnist_training.csv
+Computer Vision/Chapter 6/index.json
