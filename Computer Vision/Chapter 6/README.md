@@ -34,7 +34,7 @@ read it before running anything.
 
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-pip install ultralytics fastapi uvicorn nest_asyncio requests opencv-python matplotlib
+pip install ultralytics fastapi uvicorn python-multipart nest_asyncio requests opencv-python matplotlib
 jupyter notebook 00_dataset_prep.ipynb
 ```
 
