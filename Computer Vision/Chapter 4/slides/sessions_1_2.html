@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 4, Sessions 1 and 2</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+  --field:#f7f8f9; --rule:#dfe5e8; --ink:#16242e; --quiet:#5a6b76;
+  --mark:#2a78d6; --flag:#eb6834;
+  --serif:"STIX Two Text",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#0d1519;color:var(--ink);font-family:var(--serif);overflow:hidden;height:100vh}
+#stage{position:absolute;inset:0;display:grid;place-items:center}
+
+.slide{display:none;width:1120px;height:630px;padding:58px 72px 64px;position:relative;
+  background:
+    linear-gradient(rgba(22,36,46,.045) 1px,transparent 1px) 0 0/100% 28px,
+    linear-gradient(90deg,rgba(22,36,46,.045) 1px,transparent 1px) 0 0/28px 100%,
+    var(--field);
+  box-shadow:0 10px 44px rgba(0,0,0,.5)}
+.slide.on{display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+
+/* a slide that is one figure: the figure carries its own title */
+.slide.pic{justify-content:flex-start;padding-top:60px}
+.slide.pic img{width:960px;max-width:100%;height:auto;max-height:452px;object-fit:contain;
+  margin:0 auto;display:block;border:0}
+.say{font-size:20px;line-height:1.5;color:var(--ink);margin:14px auto 0;max-width:62ch;text-align:center}
+.say b{font-weight:600}
+
+.axis{position:absolute;top:24px;left:72px;right:72px;height:20px;display:flex;
+  align-items:flex-start;font-family:var(--mono);font-size:12px;color:var(--quiet)}
+.axis .bar{position:absolute;left:0;right:0;top:9px;height:1px;background:var(--rule)}
+.axis span{position:relative;width:2.2em;text-align:center;padding-top:14px}
+.axis span::before{content:"";position:absolute;top:5px;left:50%;width:1px;height:5px;background:var(--rule)}
+.axis span.at{color:var(--mark);font-weight:600}
+.axis span.at::before{height:11px;top:3px;width:2px;background:var(--mark);margin-left:-1px}
+
+h1{font-size:78px;line-height:1.02;margin:0;letter-spacing:-.02em;font-weight:600;text-wrap:balance}
+h2{font-size:40px;line-height:1.1;margin:0 0 20px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+p{font-size:21px;line-height:1.6;margin:0 0 14px;color:var(--quiet);max-width:60ch}
+p b{color:var(--ink);font-weight:600}
+.lead{font-size:27px;line-height:1.5;color:var(--ink);max-width:40ch}
+.byline{font-size:17px;color:var(--quiet);margin:0 0 30px}
+code{font-family:var(--mono);font-size:.85em;background:rgba(22,36,46,.06);padding:1px 6px;border-radius:2px}
+
+.toc{margin-top:6px;border-top:1px solid var(--rule)}
+.toc a{display:flex;gap:22px;align-items:baseline;padding:12px 4px;border-bottom:1px solid var(--rule);
+  text-decoration:none;color:var(--quiet);font-size:20px}
+.toc a:hover,.toc a:focus-visible{color:var(--ink);background:rgba(42,120,214,.06)}
+.toc a i{font-family:var(--mono);font-size:15px;font-style:normal;color:var(--mark);width:1.4em}
+.toc a b{font-weight:600;color:var(--ink)}
+.toc a code{font-size:14px}
+
+table.t{border-collapse:collapse;width:100%;font-size:18px}
+table.t th{text-align:left;font-weight:600;color:var(--ink);border-bottom:1px solid var(--ink);padding:0 16px 8px 0;font-size:16px}
+table.t td{padding:9px 16px 9px 0;border-bottom:1px solid var(--rule);color:var(--quiet);vertical-align:top;line-height:1.4}
+table.t td:first-child{font-family:var(--mono);font-size:15px;color:var(--mark);white-space:nowrap}
+table.t td b{color:var(--ink);font-weight:600}
+
+footer{position:absolute;left:72px;right:72px;bottom:26px;display:flex;justify-content:space-between;
+  font-size:16px;color:var(--quiet)}
+
+#bar{position:fixed;left:0;bottom:0;height:2px;background:var(--mark);transition:width .18s;z-index:20}
+#hint{position:fixed;right:14px;bottom:10px;font-family:var(--mono);font-size:11px;color:#4a5a64;z-index:20}
+#help{position:fixed;inset:0;background:rgba(9,17,21,.94);color:#e7edf0;z-index:30;display:none;
+  place-items:center;font-family:var(--mono);font-size:15px;line-height:2}
+#help.on{display:grid}
+#help table{border-collapse:collapse}
+#help td{padding:1px 18px}
+#help td:first-child{color:#7fd0e0;text-align:right}
+#help tr.gap td{padding-top:14px}
+
+/* whiteboard: draw on any slide with a mouse, pen or finger */
+#wb{position:fixed;inset:0;width:100vw;height:100vh;z-index:25;pointer-events:none;touch-action:none}
+body.drawing #wb{pointer-events:auto;cursor:crosshair}
+body.erasing #wb{cursor:cell}
+#wbar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:26;display:none;gap:6px;
+  padding:6px;border-radius:9px;background:rgba(13,21,25,.9);box-shadow:0 4px 18px rgba(0,0,0,.35)}
+body.drawing #wbar{display:flex}
+#wbar button{height:28px;min-width:28px;padding:0 9px;border-radius:7px;border:1px solid #33434d;
+  background:#1b2830;color:#e7edf0;font:12px var(--mono);cursor:pointer}
+#wbar button[data-c]{width:28px;padding:0;background:var(--c)}
+#wbar button[aria-pressed=true]{outline:2px solid #e7edf0;outline-offset:1px}
+
+body.grid{overflow:auto}
+body.grid #stage{position:static;display:grid;grid-template-columns:repeat(auto-fill,325px);gap:14px;padding:20px;place-items:start}
+body.grid .slide{display:flex!important;transform:scale(.29)!important;transform-origin:top left;
+  margin:0 -795px -447px 0;box-shadow:none;outline:1px solid #24333c;cursor:pointer}
+body.grid .slide.on{outline:2px solid var(--mark)}
+body.grid #bar{display:none}
+
+@media (max-width:1200px){ body:not(.grid) .slide{transform:scale(.78);transform-origin:center} }
+@media (max-width:940px){ body:not(.grid) .slide{transform:scale(.58)} }
+@media print{
+  body{overflow:visible;background:#fff;height:auto}
+  #stage{position:static;display:block}
+  #bar,#hint,#help,#wb,#wbar{display:none}
+  .slide{display:flex!important;page-break-after:always;box-shadow:none;transform:none!important}
+}
+@media (prefers-reduced-motion:reduce){#bar{transition:none}}
+:focus-visible{outline:2px solid var(--mark);outline-offset:3px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="slide on">
+  <p class="byline">Qafza advanced course, Computer Vision chapter 4</p>
+  <h1>Sessions 1 and 2</h1>
+  <p class="lead" style="margin-top:22px">Morphology, blurring, colour spaces and thresholding &mdash;
+  each function shown doing its work, one step at a time.</p>
+  <footer><span>press &rarr; to start, <b>d</b> to draw, <b>b</b> for a whiteboard</span><span>? for every key</span></footer>
+</section>
+
+<section class="slide">
+  <h2>Five parts, one script each</h2>
+  <nav class="toc">
+    <a href="#3"><i>1</i><span><b>Morphology.</b> Erode, dilate, open, close, gradient, tophat, blackhat. <code>01_morphological.py</code></span></a>
+    <a href="#10"><i>2</i><span><b>Blurring.</b> Average, Gaussian, median, bilateral. <code>02_smoothing_blurring.py</code></span></a>
+    <a href="#15"><i>3</i><span><b>Colour spaces.</b> BGR, HSV, L*a*b*. <code>03_color_spaces.py</code></span></a>
+    <a href="#19"><i>4</i><span><b>Thresholding.</b> One T, five flags, and Otsu. <code>01_simple</code>, <code>02_otsu_thresholding.py</code></span></a>
+    <a href="#23"><i>5</i><span><b>Adaptive threshold.</b> A T for every neighbourhood. <code>03_adaptive_thresholding.py</code></span></a>
+  </nav>
+  <p style="margin-top:18px">Press a number to jump to that part. Every picture here was made by running the
+  same OpenCV call the session script runs.</p>
+</section>
+
+<!-- ============================== 1 morphology ============================== -->
+<section class="slide pic" data-part="1">
+  <img src="images/kernels.png" alt="the three structuring element shapes">
+  <p class="say">The <b>structuring element</b> is the shape of the window. Only the cells marked 1 are looked at.</p>
+</section>
+
+<section class="slide pic" data-part="1">
+  <img src="images/erode.gif" alt="erosion, pixel by pixel">
+  <p class="say">Erode asks every pixel: <b>is anything black near you?</b> If yes, you become black &mdash; so white shapes get thinner.</p>
+</section>
+
+<section class="slide pic" data-part="1">
+  <img src="images/dilate.gif" alt="dilation, pixel by pixel">
+  <p class="say">Dilate asks the opposite: <b>is anything white near you?</b> If yes, you become white &mdash; so white shapes get fatter.</p>
+</section>
+
+<section class="slide pic" data-part="1">
+  <img src="images/iterations.gif" alt="eroding and dilating three times">
+  <p class="say"><code>iterations=3</code> simply runs it three times. Three erosions leave 30% of the white;
+  three dilations afterwards bring it back to 99%.</p>
+</section>
+
+<section class="slide pic" data-part="1">
+  <img src="images/open_close.png" alt="opening and closing at three kernel sizes">
+  <p class="say"><b>Opening</b> = erode, then dilate: a speck too small to survive the erosion never comes back.
+  <b>Closing</b> = dilate, then erode: holes fill in, but the specks stay.</p>
+</section>
+
+<section class="slide pic" data-part="1">
+  <img src="images/gradient_hats.png" alt="morphological gradient, tophat and blackhat">
+  <p class="say">Gradient keeps only the border. Tophat and blackhat keep what opening and closing
+  threw away: small bright things, and small dark things.</p>
+</section>
+
+<section class="slide" data-part="1">
+  <h2>Which morphological operation</h2>
+  <table class="t">
+    <tr><th>you write</th><th>what it does, in one line</th></tr>
+    <tr><td>cv2.erode</td><td>keeps the <b>darkest</b> pixel under the window &mdash; white shrinks</td></tr>
+    <tr><td>cv2.dilate</td><td>keeps the <b>brightest</b> &mdash; white grows</td></tr>
+    <tr><td>cv2.MORPH_OPEN</td><td>erode then dilate &mdash; removes small white specks</td></tr>
+    <tr><td>cv2.MORPH_CLOSE</td><td>dilate then erode &mdash; fills small black holes</td></tr>
+    <tr><td>cv2.MORPH_GRADIENT</td><td>dilate minus erode &mdash; leaves an outline</td></tr>
+    <tr><td>cv2.MORPH_TOPHAT</td><td>image minus opening &mdash; small bright details</td></tr>
+    <tr><td>cv2.MORPH_BLACKHAT</td><td>closing minus image &mdash; small dark details</td></tr>
+  </table>
+</section>
+
+<!-- ============================== 2 blurring ============================== -->
+<section class="slide pic" data-part="2">
+  <img src="images/average.gif" alt="an average blur, window by window">
+  <p class="say">A blur is a sliding window that replaces each pixel with the <b>average</b> of its neighbours.
+  A bigger window gives a softer picture: the script tries 3, 9 and 15.</p>
+</section>
+
+<section class="slide pic" data-part="2">
+  <img src="images/gaussian_weights.png" alt="box weights against Gaussian weights">
+  <p class="say"><code>GaussianBlur</code> is the same average with fairer votes: <b>close neighbours count more</b> than far ones.</p>
+</section>
+
+<section class="slide pic" data-part="2">
+  <img src="images/median.gif" alt="a median blur sorting each window">
+  <p class="say"><code>medianBlur</code> sorts the neighbours and keeps the middle one. A single wrong pixel
+  can never be the middle, so it simply disappears.</p>
+</section>
+
+<section class="slide pic" data-part="2">
+  <img src="images/bilateral.png" alt="bilateral filter weights next to an edge">
+  <p class="say"><code>bilateralFilter</code> only averages pixels that are <b>close and similar in colour</b>,
+  so flat areas get smooth while edges stay sharp.</p>
+</section>
+
+<section class="slide" data-part="2">
+  <img src="images/blur_compare.png" alt="four blurs compared" style="width:960px;margin:0 auto 14px;border:0">
+  <table class="t">
+    <tr><th>you write</th><th>what the numbers mean</th></tr>
+    <tr><td>cv2.blur(image, (kX, kY))</td><td>the window's width and height</td></tr>
+    <tr><td>cv2.GaussianBlur(image, (kX, kY), 0)</td><td>the size must be <b>odd</b>; 0 lets OpenCV work out the spread from it</td></tr>
+    <tr><td>cv2.medianBlur(image, k)</td><td>one <b>odd</b> number; the window is k &times; k</td></tr>
+    <tr><td>cv2.bilateralFilter(image, d, sigmaColor, sigmaSpace)</td><td>window diameter, how different a colour may be, how far away still counts</td></tr>
+  </table>
+</section>
+
+<!-- ============================== 3 colour ============================== -->
+<section class="slide pic" data-part="3">
+  <img src="images/bgr_split.png" alt="the blue, green and red channels">
+  <p class="say"><code>cv2.split</code> gives three grayscale pictures. <b>Bright means a lot</b> of that colour.</p>
+</section>
+
+<section class="slide pic" data-part="3">
+  <img src="images/hsv.png" alt="hue, saturation and value channels">
+  <p class="say">HSV keeps the colour (H) apart from its strength (S) and its brightness (V) &mdash;
+  which is why it is the space to <b>pick a colour</b> in.</p>
+</section>
+
+<section class="slide pic" data-part="3">
+  <img src="images/hue.gif" alt="rotating the hue of a photo">
+  <p class="say">Only H changes here. The light and the shadows stay exactly where they were &mdash;
+  proof that <b>H holds the colour and nothing else</b>.</p>
+</section>
+
+<section class="slide pic" data-part="3">
+  <img src="images/lab.png" alt="the L, a and b channels">
+  <p class="say">L*a*b* keeps lightness in L* and puts colour on two axes: <b>green to red</b>, and <b>blue to yellow</b>.</p>
+</section>
+
+<!-- ============================== 4 thresholding ============================== -->
+<section class="slide pic" data-part="4">
+  <img src="images/thr_sweep.gif" alt="moving the threshold across the histogram">
+  <p class="say">Thresholding is <b>one yes-or-no question per pixel</b>. Move T and the answer changes;
+  the histogram shows how many pixels change sides.</p>
+</section>
+
+<section class="slide pic" data-part="4">
+  <img src="images/thr_types.gif" alt="the five threshold flags as T moves">
+  <p class="say">The flag decides what the answer looks like. Each graph shows what <b>every input value</b> is turned into.</p>
+</section>
+
+<section class="slide" data-part="4">
+  <h2>The flags, and what each one changes</h2>
+  <table class="t">
+    <tr><th>you write</th><th>what happens to a pixel</th></tr>
+    <tr><td>cv2.THRESH_BINARY</td><td>brighter than T becomes <b>255</b>, the rest <b>0</b></td></tr>
+    <tr><td>cv2.THRESH_BINARY_INV</td><td>the other way round &mdash; for dark things on a bright background, like ink on paper</td></tr>
+    <tr><td>cv2.THRESH_TRUNC</td><td>above T is <b>cut down to T</b>; below is untouched</td></tr>
+    <tr><td>cv2.THRESH_TOZERO</td><td>below T becomes <b>0</b>; above keeps its value</td></tr>
+    <tr><td>cv2.THRESH_TOZERO_INV</td><td>above T becomes <b>0</b>; below keeps its value</td></tr>
+    <tr><td>| cv2.THRESH_OTSU</td><td>added to any of these, OpenCV <b>picks T for you</b> &mdash; and ignores the T you passed, so pass 0</td></tr>
+  </table>
+  <p style="margin-top:14px">&ldquo;Brighter than T&rdquo; means strictly greater: a pixel exactly equal to T counts as not brighter.</p>
+</section>
+
+<section class="slide pic" data-part="4">
+  <img src="images/otsu.gif" alt="Otsu trying every threshold">
+  <p class="say">You do not guess T. Otsu tries all of them and keeps the one that separates dark from bright best &mdash;
+  on <code>coins01.png</code> that is <b>191</b>, exactly what <code>cv2.threshold</code> returns.</p>
+</section>
+
+<!-- ============================== 5 adaptive ============================== -->
+<section class="slide pic" data-part="5">
+  <img src="images/adaptive_compare.png" alt="simple, Otsu and adaptive thresholds on an unevenly lit page">
+  <p class="say">When one corner of the page is darker than another, <b>no single T works</b>:
+  the dark corner turns to solid ink and the bright corner loses its text.</p>
+</section>
+
+<section class="slide pic" data-part="5">
+  <img src="images/adaptive.gif" alt="adaptive threshold computing a local T">
+  <p class="say"><code>adaptiveThreshold</code> works out a separate T for every pixel:
+  <b>the average of its 21 &times; 21 neighbourhood, minus C</b>.</p>
+</section>
+
+<section class="slide pic" data-part="5">
+  <img src="images/adaptive_params.png" alt="blockSize and C compared">
+  <p class="say">Mean or Gaussian average, how big the neighbourhood is, and how strict to be &mdash; the three choices you make.</p>
+</section>
+
+<section class="slide" data-part="5">
+  <h2>Which tool, when</h2>
+  <table class="t">
+    <tr><th>you want to</th><th>reach for</th></tr>
+    <tr><td>remove white specks</td><td><b>cv2.MORPH_OPEN</b> with a kernel just bigger than the specks</td></tr>
+    <tr><td>fill small holes</td><td><b>cv2.MORPH_CLOSE</b></td></tr>
+    <tr><td>smooth sensor noise</td><td><b>cv2.GaussianBlur</b></td></tr>
+    <tr><td>remove salt and pepper</td><td><b>cv2.medianBlur</b></td></tr>
+    <tr><td>smooth but keep edges</td><td><b>cv2.bilateralFilter</b></td></tr>
+    <tr><td>pick out one colour</td><td>convert to <b>HSV</b>, then <b>cv2.inRange</b> on the hue</td></tr>
+    <tr><td>separate object from background</td><td><b>cv2.threshold</b> with <b>THRESH_OTSU</b></td></tr>
+    <tr><td>read a page in uneven light</td><td><b>cv2.adaptiveThreshold</b></td></tr>
+  </table>
+</section>
+
+</div>
+
+<div id="bar"></div>
+<div id="hint">press ? for keys</div>
+<canvas id="wb"></canvas>
+<div id="wbar">
+  <button data-c="#e5484d" style="--c:#e5484d" title="red (1)"></button>
+  <button data-c="#f59e0b" style="--c:#f59e0b" title="orange (2)"></button>
+  <button data-c="#2f8f52" style="--c:#2f8f52" title="green (3)"></button>
+  <button data-c="#2a78d6" style="--c:#2a78d6" title="blue (4)"></button>
+  <button data-c="#16242e" style="--c:#16242e" title="ink (5)"></button>
+  <button data-t="eraser" title="eraser (e)">eraser</button>
+  <button data-a="undo" title="undo (z)">undo</button>
+  <button data-a="clear" title="clear this page (c)">clear</button>
+  <button data-a="board" title="blank whiteboard (b)">board</button>
+  <button data-a="close" title="stop drawing (Esc)">done</button>
+</div>
+<div id="help"><table>
+<tr><td>&rarr; space</td><td>next slide</td></tr>
+<tr><td>&larr;</td><td>previous</td></tr>
+<tr><td>1 &ndash; 5</td><td>jump to that part</td></tr>
+<tr><td>g</td><td>see every slide at once</td></tr>
+<tr><td>f</td><td>fullscreen</td></tr>
+<tr><td>p</td><td>print, one slide per page</td></tr>
+<tr class="gap"><td>d</td><td>draw on the slide (again, or Esc, to stop)</td></tr>
+<tr><td>b</td><td>blank whiteboard over this slide</td></tr>
+<tr><td>1 &ndash; 5</td><td>while drawing: pick a colour</td></tr>
+<tr><td>e</td><td>eraser</td></tr>
+<tr><td>z</td><td>undo the last stroke</td></tr>
+<tr><td>c</td><td>clear this page</td></tr>
+<tr class="gap"><td>?</td><td>close this</td></tr>
+</table></div>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const PARTS = 5;
+
+// the axis rule, built from each slide's own part number
+slides.forEach(sl => {
+  const part = sl.dataset.part;
+  if (part === undefined) return;
+  const axis = document.createElement('div');
+  axis.className = 'axis';
+  axis.innerHTML = '<div class="bar"></div>' + Array.from({length: PARTS}, (_, n) =>
+    '<span' + (String(n + 1) === part ? ' class="at"' : '') + '>' + (n + 1) + '</span>').join('');
+  sl.prepend(axis);
+});
+const firstOfPart = {};
+slides.forEach((sl, k) => { const p = sl.dataset.part; if (p && !(p in firstOfPart)) firstOfPart[p] = k; });
+
+let i = 0;
+function show(n, keepGrid) {
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
+  if (!keepGrid) document.body.classList.remove('grid');
+  history.replaceState(null, '', i ? '#' + (i + 1) : location.pathname);
+  paint();
+}
+
+/* ---- whiteboard ------------------------------------------------------------------------
+   The same keys as the free_Training decks. Strokes are stored per slide in 0..1 screen
+   coordinates, so they stay put through fullscreen and resizing. 's3' is slide 3 and 'b3'
+   is the blank board opened from slide 3. */
+// ponytail: ink lives in memory only, so a reload clears it. Key localStorage by
+// location.pathname if presenters need it to survive a refresh.
+const wb = document.getElementById('wb'), g = wb.getContext('2d'), wbar = document.getElementById('wbar');
+const COLORS = ['#e5484d', '#f59e0b', '#2f8f52', '#2a78d6', '#16242e'];
+const ink = {};
+let drawing = false, board = false, tool = 'pen', color = COLORS[0], cur = null;
+const key = () => (board ? 'b' : 's') + i;
+const pt = e => [e.clientX / innerWidth, e.clientY / innerHeight];
+
+function paint() {
+  const W = wb.width, H = wb.height;
+  g.clearRect(0, 0, W, H);
+  if (board) { g.fillStyle = '#f7f8f9'; g.fillRect(0, 0, W, H); }
+  g.lineCap = g.lineJoin = 'round';
+  for (const st of ink[key()] || []) {
+    g.strokeStyle = st.c; g.lineWidth = st.w * Math.min(W, H);
+    g.beginPath();
+    st.p.forEach(([x, y], k) => k ? g.lineTo(x * W, y * H) : g.moveTo(x * W, y * H));
+    if (st.p.length === 1) g.lineTo(st.p[0][0] * W + 0.1, st.p[0][1] * H);   // a single click is a dot
+    g.stroke();
+  }
+}
+function size() { wb.width = innerWidth * devicePixelRatio; wb.height = innerHeight * devicePixelRatio; paint(); }
+function erase([x, y]) {
+  const list = ink[key()] || [];
+  const keep = list.filter(st => !st.p.some(([a, b]) => Math.hypot((a - x) * innerWidth, (b - y) * innerHeight) < 18));
+  if (keep.length !== list.length) { ink[key()] = keep; paint(); }
+}
+function ui() {
+  document.body.classList.toggle('drawing', drawing);
+  document.body.classList.toggle('erasing', drawing && tool === 'eraser');
+  wbar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',
+    b.dataset.c ? tool === 'pen' && b.dataset.c === color
+      : b.dataset.t ? tool === 'eraser'
+      : b.dataset.a === 'board' && board));
+  paint();
+}
+const act = {
+  undo() { (ink[key()] || []).pop(); paint(); },
+  clear() { ink[key()] = []; paint(); },
+  board() { board = !board; drawing = true; ui(); },
+  close() { drawing = false; board = false; ui(); },
+};
+wb.addEventListener('pointerdown', e => {
+  wb.setPointerCapture(e.pointerId);
+  if (tool === 'eraser') { cur = 'erase'; return erase(pt(e)); }
+  cur = { c: color, w: 0.004, p: [pt(e)] };
+  (ink[key()] ||= []).push(cur);
+  paint();
+});
+wb.addEventListener('pointermove', e => {
+  if (!cur) return;
+  if (cur === 'erase') return erase(pt(e));
+  const W = wb.width, H = wb.height, [x0, y0] = cur.p[cur.p.length - 1], [x1, y1] = pt(e);
+  cur.p.push([x1, y1]);
+  g.strokeStyle = cur.c; g.lineWidth = cur.w * Math.min(W, H);
+  g.beginPath(); g.moveTo(x0 * W, y0 * H); g.lineTo(x1 * W, y1 * H); g.stroke();
+});
+wb.addEventListener('pointerup', () => cur = null);
+wb.addEventListener('pointercancel', () => cur = null);
+wbar.addEventListener('pointerdown', e => e.preventDefault());   // keep focus off it, so space still turns the page
+wbar.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.c) { color = b.dataset.c; tool = 'pen'; ui(); }
+  else if (b.dataset.t) { tool = tool === 'eraser' ? 'pen' : 'eraser'; ui(); }
+  else act[b.dataset.a]();
+});
+
+/* ---- keyboard ------------------------------------------------------------------------- */
+const help = document.getElementById('help');
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey) {                   // leave browser shortcuts alone, except undo
+    if (drawing && e.key === 'z') { act.undo(); e.preventDefault(); }
+    return;
+  }
+  const k = e.key;
+  if (k === '?' || k === '/') { help.classList.toggle('on'); return; }
+  if (help.classList.contains('on')) { help.classList.remove('on'); return; }
+  if (k === 'd') { drawing = !drawing; board = board && drawing; tool = 'pen'; ui(); return; }
+  if (k === 'e') { tool = drawing && tool === 'eraser' ? 'pen' : 'eraser'; drawing = true; ui(); return; }
+  if (k === 'b') { act.board(); return; }
+  if (k === 'Escape') { act.close(); return; }
+  if (drawing) {
+    if (k === 'z') { act.undo(); return; }
+    if (k === 'c') { act.clear(); return; }
+    if (k >= '1' && k <= '5') { color = COLORS[k - 1]; tool = 'pen'; ui(); return; }
+  }
+  if (k === 'g') {
+    act.close();
+    document.body.classList.toggle('grid');
+    if (document.body.classList.contains('grid')) slides.forEach(s => s.classList.add('on'));
+    else show(i);
+    return;
+  }
+  if (firstOfPart[k] !== undefined) { show(firstOfPart[k]); return; }
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { show(i + 1); e.preventDefault(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') show(i - 1);
+  else if (k === 'Home') show(0);
+  else if (k === 'End') show(slides.length - 1);
+  else if (k === 'f') document.documentElement.requestFullscreen?.();
+  else if (k === 'p') print();
+});
+
+addEventListener('click', e => {
+  if (drawing || e.target.closest('#wbar')) return;
+  if (help.classList.contains('on')) { help.classList.remove('on'); return; }
+  if (document.body.classList.contains('grid')) {
+    const sl = e.target.closest('.slide');
+    if (sl) show(slides.indexOf(sl));
+    return;
+  }
+  const link = e.target.closest('a');
+  if (link) {
+    if (link.hash && link.hash.length > 1) { show(parseInt(link.hash.slice(1)) - 1); e.preventDefault(); }
+    return;
+  }
+  show(i + 1);
+});
+
+addEventListener('resize', size);
+size();
+show(parseInt(location.hash.slice(1)) - 1 || 0);
+</script>
+</body>
+</html>

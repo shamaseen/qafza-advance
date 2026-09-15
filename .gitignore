@@ -1,0 +1,22 @@
+# OS and editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# things the scripts and notebooks produce when they run
+output/
+tasks/**/images/
+Computer Vision/tasks/**/images/
+Computer Vision/Chapter 6/data/
+Computer Vision/Chapter 6/runs/
+*.keras
+*.h5
+*.pt
+*.pth
+emnist_training.csv

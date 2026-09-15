@@ -1,0 +1,599 @@
+<title>How a Network Learns</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+  --field:#f7f8f9;          /* the plotting surface */
+  --rule:#dfe5e8;           /* hairlines and graph paper */
+  --ink:#16242e;            /* a true slate, not a tinted black */
+  --quiet:#5a6b76;
+  --mark:#2a78d6;           /* the same blue as series 1 in every chart */
+  --flag:#eb6834;           /* only where something is failing */
+  --serif:"STIX Two Text",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#0d1519;color:var(--ink);font-family:var(--serif);
+  overflow:hidden;height:100vh}
+#stage{position:absolute;inset:0;display:grid;place-items:center}
+
+/* the slide IS the plotting field - the charts sit flush on it */
+.slide{display:none;width:1120px;height:630px;padding:58px 72px 72px;position:relative;
+  background:
+    linear-gradient(rgba(22,36,46,.045) 1px,transparent 1px) 0 0/100% 28px,
+    linear-gradient(90deg,rgba(22,36,46,.045) 1px,transparent 1px) 0 0/28px 100%,
+    var(--field);
+  box-shadow:0 10px 44px rgba(0,0,0,.5)}
+.slide.on{display:flex;flex-direction:column;justify-content:center;
+  overflow:hidden}
+.slide>img{height:330px;width:auto;margin:18px auto 0}
+.slide>img.fill{height:470px}   /* an image-only slide, no heading */
+
+/* the axis rule: where you are, drawn the way this subject draws position */
+.axis{position:absolute;top:30px;left:72px;right:72px;height:20px;
+  display:flex;align-items:flex-start;font-family:var(--mono);font-size:12px;
+  color:var(--quiet)}
+.axis .bar{position:absolute;left:0;right:0;top:9px;height:1px;background:var(--rule)}
+.axis span{position:relative;width:2.2em;text-align:center;padding-top:14px}
+.axis span::before{content:"";position:absolute;top:5px;left:50%;width:1px;height:5px;
+  background:var(--rule)}
+.axis span.at{color:var(--mark);font-weight:600}
+.axis span.at::before{height:11px;top:3px;width:2px;background:var(--mark);
+  margin-left:-1px}
+
+h1{font-family:var(--serif);font-size:82px;line-height:1.02;margin:0;
+  letter-spacing:-.02em;font-weight:600;text-wrap:balance}
+h2{font-family:var(--serif);font-size:44px;line-height:1.1;margin:0 0 24px;
+  font-weight:600;letter-spacing:-.01em;max-width:27ch;text-wrap:balance}
+h2.wide{max-width:34ch}
+p{font-size:22px;line-height:1.62;margin:0 0 15px;max-width:33ch;color:var(--quiet)}
+p.wide{max-width:62ch}
+p b,li b{color:var(--ink);font-weight:600}
+.lead{font-size:27px;line-height:1.5;color:var(--ink);max-width:36ch}
+.tag{font-size:18px;line-height:1.5;color:var(--quiet);max-width:34ch}
+.byline{font-size:17px;color:var(--quiet);margin:0 0 30px}
+
+img{display:block;max-width:100%;border:1px solid var(--rule)}
+.row{display:flex;gap:44px;align-items:center}
+.row.top{align-items:flex-start}
+.col{flex:1;min-width:0}
+
+code,.mono{font-family:var(--mono);font-size:18px}
+code{background:rgba(22,36,46,.05);padding:1px 6px;border-radius:2px}
+pre{font-family:var(--mono);font-size:17px;line-height:1.65;margin:0;
+  background:rgba(255,255,255,.72);border:1px solid var(--rule);padding:20px 24px;
+  overflow-x:auto;color:var(--ink)}
+pre .c{color:var(--quiet)}
+
+ul{margin:0;padding:0;list-style:none;font-size:22px;line-height:1.62;max-width:40ch}
+li{padding-left:26px;position:relative;color:var(--quiet);margin-bottom:8px}
+li::before{content:"";position:absolute;left:2px;top:14px;width:10px;height:2px;
+  background:var(--mark)}
+.big{font-family:var(--serif);font-size:72px;line-height:1;color:var(--ink);
+  font-weight:600;font-variant-numeric:tabular-nums}
+
+.three{display:flex;gap:36px;margin-top:4px}
+.three div{flex:1}
+.three b{font-family:var(--serif);font-size:26px;font-weight:600;display:block;
+  margin-bottom:6px;color:var(--ink)}
+.three span{font-size:19px;color:var(--quiet);line-height:1.5;display:block}
+
+.toc{margin-top:6px;border-top:1px solid var(--rule)}
+.toc a{display:flex;gap:22px;align-items:baseline;padding:11px 4px;
+  border-bottom:1px solid var(--rule);text-decoration:none;color:var(--quiet);
+  font-size:21px}
+.toc a:hover,.toc a:focus-visible{color:var(--ink);background:rgba(42,120,214,.06)}
+.toc a i{font-family:var(--mono);font-size:15px;font-style:normal;color:var(--mark);
+  width:1.4em}
+.toc a b{font-weight:600;color:var(--ink)}
+
+.links a{color:var(--mark);text-decoration:none;border-bottom:1px solid rgba(42,120,214,.4)}
+.links a:hover{border-bottom-color:var(--mark)}
+
+footer{position:absolute;left:72px;right:72px;bottom:28px;display:flex;
+  justify-content:space-between;font-size:16px;color:var(--quiet)}
+
+#bar{position:fixed;left:0;bottom:0;height:2px;background:var(--mark);
+  transition:width .18s;z-index:20}
+#hint{position:fixed;right:14px;bottom:10px;font-family:var(--mono);font-size:11px;
+  color:#4a5a64;z-index:20}
+#help{position:fixed;inset:0;background:rgba(9,17,21,.94);color:#e7edf0;z-index:30;
+  display:none;place-items:center;font-family:var(--mono);font-size:15px;line-height:2.1}
+#help.on{display:grid}
+#help table{border-collapse:collapse}
+#help td{padding:2px 18px}
+#help td:first-child{color:#7fd0e0;text-align:right}
+
+/* study mode: every slide at once, click one to open it */
+body.grid{overflow:auto}
+body.grid #stage{position:static;display:grid;grid-template-columns:repeat(auto-fill,325px);
+  gap:14px;padding:20px;place-items:start}
+body.grid .slide{display:flex!important;transform:scale(.29)!important;
+  transform-origin:top left;margin:0 -795px -447px 0;box-shadow:none;
+  outline:1px solid #24333c;cursor:pointer}
+body.grid .slide.on{outline:2px solid var(--mark)}
+body.grid #bar{display:none}
+
+@media (max-width:1200px){ body:not(.grid) .slide{transform:scale(.78);transform-origin:center} }
+@media (max-width:940px){ body:not(.grid) .slide{transform:scale(.58)} }
+@media print{
+  body{overflow:visible;background:#fff;height:auto}
+  #stage{position:static;display:block}
+  #bar,#hint,#help{display:none}
+  .slide{display:flex!important;page-break-after:always;box-shadow:none;
+    transform:none!important;outline:none}
+}
+@media (prefers-reduced-motion:reduce){#bar{transition:none}}
+:focus-visible{outline:2px solid var(--mark);outline-offset:3px}
+</style>
+
+<div id="stage">
+
+<section class="slide on">
+  <p class="byline">Qafza advanced course</p>
+  <h1>Deep Learning</h1>
+  <p class="lead" style="margin-top:22px">What a neuron is, how it learns, and the
+  same thing written in TensorFlow.</p>
+  <footer><span>Slides for the theory, one notebook to train it</span><span>press → to start</span></footer>
+</section>
+<section class="slide">
+  <h2>Seven steps, one loop</h2>
+  <nav class="toc">
+    <a href="#5"><i>1</i><span><b>Tensors.</b> The thing a network moves around.</span></a>
+    <a href="#6"><i>2</i><span><b>One neuron, by hand.</b> Forward, error, nudge &mdash; in numpy, nothing hidden.</span></a>
+    <a href="#13"><i>3</i><span><b>The same thing in Keras.</b> Sixteen lines become three.</span></a>
+    <a href="#14"><i>4</i><span><b>A first real network.</b> A hidden layer, and 70,000 photos.</span></a>
+    <a href="#18"><i>5</i><span><b>Normalisation.</b> Keeping the numbers in a range that can train.</span></a>
+    <a href="#20"><i>6</i><span><b>Overfitting and dropout.</b> The failure you will actually hit.</span></a>
+    <a href="#25"><i>7</i><span><b>Transfer learning.</b> Start from someone else&rsquo;s model.</span></a>
+  </nav>
+  <p class="wide" style="margin-top:20px">Parts 1 and 2 are plain numpy. Everything
+  after that is the same loop with a nicer wrapper around it.</p>
+</section>
+<section class="slide" data-part="0">
+  <h2>A neuron is three things</h2>
+  <div class="three">
+    <div><b>weights</b><span>how much each input matters</span></div>
+    <div><b>bias</b><span>how easily it fires at all</span></div>
+    <div><b>activation</b><span>the bend that stops the whole network collapsing
+      into one straight line</span></div>
+  </div>
+  <pre style="margin-top:34px">output = activation(w · x + b)</pre>
+  <p style="margin-top:18px">Everything else is this, repeated.</p>
+</section>
+<section class="slide" data-part="0">
+  <h2 class="wide">Move the three numbers yourself</h2>
+  <div class="row top" style="gap:52px">
+    <div class="col">
+      <p class="tag" style="margin-bottom:10px"><b>The weights.</b> These are the
+      three numbers training changes for you.</p>
+      <div class="sliders">
+        <label>w<sub>1</sub><input type="range" id="w1" min="-3" max="3" step="0.1" value="1.4"><output id="ow1"></output></label>
+        <label>w<sub>2</sub><input type="range" id="w2" min="-3" max="3" step="0.1" value="-0.8"><output id="ow2"></output></label>
+        <label>b<input type="range" id="b" min="-3" max="3" step="0.1" value="0.2"><output id="ob"></output></label>
+      </div>
+      <p class="tag" style="margin:20px 0 10px"><b>The inputs.</b> One example being
+      shown to the neuron.</p>
+      <div class="sliders">
+        <label>x<sub>1</sub><input type="range" id="x1" min="-2" max="2" step="0.1" value="1.0"><output id="ox1"></output></label>
+        <label>x<sub>2</sub><input type="range" id="x2" min="-2" max="2" step="0.1" value="0.5"><output id="ox2"></output></label>
+      </div>
+    </div>
+    <div class="col" style="flex:1.15">
+      <p class="tag" style="margin-bottom:8px">weighted sum</p>
+      <div class="sum" id="sum"></div>
+      <p class="tag" style="margin:22px 0 8px">squashed into a probability</p>
+      <div class="sum" id="sig"></div>
+      <div class="meter"><i id="fill"></i></div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+  </div>
+  <p class="wide" style="margin-top:24px;max-width:none">Training is nothing more
+  than moving those first three sliders for you, a little at a time, in whichever
+  direction makes the loss smaller.</p>
+</section>
+<section class="slide" data-part="1">
+  <div class="row top">
+    <div class="col">
+      <h2>A tensor is an array with a shape</h2>
+      <p>Nearly every error you will hit is a shape that did not match.</p>
+      <p><b>The first axis is the batch.</b> A layer built for one image is fed
+      thousands.</p>
+    </div>
+    <div class="col" style="flex:1.6">
+      <img src="images/12_tensors.png" alt="scalar, vector, matrix, image and batch drawn as grids">
+<pre style="margin-top:16px;font-size:17px"><span class="c"># a Dense layer, in full ("@" = matrix multiply):</span>
+x @ W + b   →   (1,3) @ (3,2) + (2,) = (1,2)</pre>
+    </div>
+  </div>
+</section>
+<section class="slide" data-part="2">
+  <h2>The bend</h2>
+  <div class="row">
+    <div class="col" style="flex:1.35"><img src="images/01_activations.png" alt="sigmoid, tanh and ReLU"></div>
+    <div class="col">
+      <ul>
+        <li><b>ReLU</b> almost everywhere inside a network — cheap, and its
+          gradient never vanishes</li>
+        <li><b>sigmoid</b> for a yes/no output</li>
+        <li><b>tanh</b> when you want it centred on zero</li>
+      </ul>
+      <p style="margin-top:20px">Without one of these, stacking layers still only
+      draws a straight line.</p>
+    </div>
+  </div>
+</section>
+<section class="slide" data-part="2">
+  <h2>Training is four steps, repeated</h2>
+  <div class="row top">
+    <div class="col" style="flex:1.45">
+<pre style="font-size:16px"><span class="c">1  what does it guess?</span>
+guess = sigmoid(w1*x1 + w2*x2 + b)
+
+<span class="c">2  how wrong is that?</span>
+error = guess - answer
+
+<span class="c">3  nudge every weight a little</span>
+w1 = w1 - lr * error * x1
+w2 = w2 - lr * error * x2
+b  = b  - lr * error
+
+<span class="c">4  repeat, a few hundred times</span></pre>
+    </div>
+    <div class="col">
+      <p>Five lines of arithmetic. <code>model.fit()</code> is a loop around
+      exactly this.</p>
+      <p><b>The learning rate</b> <code>lr</code> is how big each nudge is — the
+      one number most likely to ruin your day.</p>
+    </div>
+  </div>
+</section>
+<section class="slide" data-part="2">
+  <h2>Too small, just right, too large</h2>
+  <img src="images/02_gradient_descent.gif" alt="a marker rolling down a loss curve at three learning rates">
+  <p class="wide" style="margin-top:20px;text-align:center;max-width:none">
+  Same hill, same starting point, three step sizes.</p>
+</section>
+<section class="slide" data-part="2">
+  <h2>What &ldquo;learning&rdquo; actually looks like</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><img src="images/03_learning.gif" alt="a decision boundary moving into place"></div>
+    <div class="col">
+      <p>Three numbers — two weights and a bias — define a line.</p>
+      <p>It starts <b>pointing the wrong way</b>: 1% accuracy, confidently wrong.
+      Watch it swing through and settle.</p>
+      <p class="tag" style="margin-top:18px">A real run: loss falls from 6.4 to
+      0.05, accuracy climbs from 1% to 99%. The grey lines are where the boundary
+      has already been.</p>
+    </div>
+  </div>
+</section>
+<section class="slide" data-part="2">
+  <h2>The error walks back through the network</h2>
+  <img src="images/04_forward_backward.gif" alt="signal flowing forward, error flowing back">
+  <p style="margin-top:16px;text-align:center;max-width:none">Every weight learns
+  how much it contributed to the mistake. That is backpropagation.</p>
+</section>
+<section class="slide" data-part="2">
+  <h2 class="wide">One multiplication per step</h2>
+  <img src="images/15_chainrule.gif" alt="a forward pass, then the three local slopes multiplied back along the path">
+  <p class="wide" style="margin-top:16px;max-width:none">Each arrow has a slope:
+  how much its output moves when its input moves. <b>Multiply the slopes along the
+  path</b> and you have how much the loss moves when <i>w</i> moves. That is the
+  chain rule, and it is the whole of backpropagation.</p>
+</section>
+<section class="slide" data-part="2">
+  <h2>Where one neuron gives up</h2>
+  <img src="images/10_xor.gif" alt="a line sweeping through every angle, never separating XOR, then the two-unit region that does">
+</section>
+<section class="slide" data-part="3">
+  <h2>The same thing, in Keras</h2>
+  <div class="row">
+    <div class="col">
+      <p class="tag">the loop you wrote by hand</p>
+      <p class="big" style="margin:8px 0 4px">16 lines</p>
+      <p class="tag">in Keras</p>
+      <p class="big" style="margin:8px 0 4px;color:var(--mark)">3 lines</p>
+    </div>
+    <div class="col" style="flex:1.5">
+<pre>model = Sequential([Dense(1, "sigmoid")])
+
+model.compile(loss="binary_crossentropy",
+              optimizer=SGD(0.9))
+
+model.fit(X, y, epochs=400)</pre>
+    </div>
+  </div>
+  <p class="wide" style="margin-top:26px">Same data, same answer as Part 2.
+  <b>Nothing new happens</b> — the forward pass, the gradient and the update are
+  still there, just written for you.</p>
+</section>
+<section class="slide" data-part="4">
+  <h2>A real network</h2>
+  <div class="row top">
+    <div class="col">
+<pre>Input(28, 28)
+Flatten()          <span class="c"># → 784</span>
+Dense(128, "relu") <span class="c"># the bend</span>
+Dense(10, "softmax")</pre>
+      <p style="margin-top:22px">70,000 photos of clothing, ten classes.</p>
+    </div>
+    <div class="col">
+      <p><b>Scale the pixels first.</b> 0–255 makes the gradients enormous;
+      divide by 255.</p>
+      <p><b>Hold back a validation slice.</b> Without it you cannot tell learning
+      from memorising.</p>
+    </div>
+  </div>
+</section>
+<section class="slide" data-part="4">
+  <h2>Flatten throws the grid away</h2>
+  <img src="images/13_flatten.png" alt="a 28x28 image unrolled into a row of 784 numbers">
+  <p style="margin-top:14px;text-align:center;max-width:none">A <code>Dense</code>
+  layer never learns that pixel 27 and pixel 28 were side by side. It still works —
+  but that is exactly what convolutions fix.</p>
+</section>
+<section class="slide" data-part="4">
+  <h2>Where the parameters live</h2>
+  <p class="wide" style="max-width:none;margin:-10px 0 18px">Work this out by hand every time — it is the fastest way to catch a model that cannot possibly train.</p>
+  <img src="images/14_params.png" alt="784 inputs to 128 units to 10 classes, with the arithmetic on each step">
+  <p class="wide" style="margin-top:18px;max-width:none;text-align:center">
+  <b>784</b> is just 28 × 28 — one number per pixel. Every input joins every unit,
+  so the weights are <b>in × out</b>, plus one bias per unit.<br>
+  A <code>Conv2D(64, 3)</code> doing the same job needs <b>640</b> — and stays 640
+  however big the picture gets.</p>
+</section>
+<section class="slide" data-part="4">
+  <h2>Watch both curves, never just one</h2>
+  <img src="images/05_loss_curve.gif" alt="training and validation loss falling together">
+  <p style="margin-top:16px;text-align:center;max-width:none">While they fall
+  together, the model is learning.</p>
+</section>
+<section class="slide" data-part="5">
+  <h2>Keep the numbers in range</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><img src="images/08_normalisation.png"
+      alt="signal spread across eight layers, with and without normalisation"></div>
+    <div class="col">
+      <p>Weights slightly too small and the signal is <b>gone by layer 8</b>.</p>
+      <p>Slightly too big and every unit is <b>pinned at ±1</b>, where the gradient
+      is zero.</p>
+      <p><b>Batch norm</b> re-centres at every layer, so none of that matters.</p>
+    </div>
+  </div>
+</section>
+<section class="slide" data-part="5">
+  <h2 class="wide">Batch normalisation re-centres at every layer</h2>
+  <img src="images/11_batchnorm.gif" alt="activation distributions at each layer, plain versus batch normalised">
+  <p style="margin-top:14px;text-align:center;max-width:none">By layer 8 the plain
+  network has collapsed to a spike at zero — <b>spread 0.015</b>, nothing left to
+  learn from. Normalised, every layer keeps a healthy spread of <b>1.00</b>.</p>
+</section>
+<section class="slide" data-part="6">
+  <h2 class="wide">Too simple, about right, too complex</h2>
+  <img src="images/17_underfit_overfit.png" alt="the same data fitted by a 1-unit, a 12-unit and a 256-unit network">
+  <p class="wide" style="margin-top:14px;max-width:none"><b>Underfitting</b> scores
+  badly on everything and shows almost no gap — the model is too small to fit even
+  what it can see. <b>Overfitting</b> is perfect on training and worse on
+  validation. The gap is the diagnostic; neither score means much alone.</p>
+</section>
+<section class="slide" data-part="6">
+  <h2 class="wide">When they separate, it is memorising</h2>
+  <img src="images/06_overfitting.png" alt="training loss falling while validation loss rises">
+  <p style="margin-top:16px;text-align:center;max-width:none">64 hidden units for
+  40 noisy points. Validation bottoms at <b>epoch 63</b>, then climbs for the
+  remaining 437 while training keeps falling.</p>
+</section>
+<section class="slide" data-part="6">
+  <h2>Dropout: a different half, every step</h2>
+  <img src="images/07_dropout.gif" alt="a network with random units switched off each step">
+  <p style="margin-top:14px;text-align:center;max-width:none">No unit can rely on
+  any other being there, so none can become the one that memorises example 412.
+  <b>At test time everything is back on.</b></p>
+</section>
+<section class="slide" data-part="6">
+  <h2 class="wide">How much dropout? Measure it</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><img src="images/16_dropout_accuracy.png"
+      alt="training and validation accuracy against dropout rate, averaged over five runs"></div>
+    <div class="col">
+      <p>With <b>no dropout</b> the model scores 87% on data it has seen and only
+      81% on data it has not. That gap is the memorising.</p>
+      <p>Turn dropout up and the gap closes. <b>0.4 is best here</b>, at 85%.</p>
+      <p>Past that, both fall: too much of the network is switched off to learn
+      anything.</p>
+    </div>
+  </div>
+</section>
+<section class="slide" data-part="6">
+  <h2>What to do about it, in this order</h2>
+  <ul style="max-width:44ch">
+    <li><b>More data</b> — always the best answer when you can get it</li>
+    <li><b>A smaller model</b> — 670,000 parameters for 1,000 images was never
+      going to end well</li>
+    <li><b>Regularisation</b> — dropout switches off half the units at random;
+      early stopping rewinds to the best epoch</li>
+    <li><b>Transfer learning</b> — when you cannot get more data, borrow someone
+      else's features</li>
+  </ul>
+  <p class="wide" style="margin-top:26px">Early stopping costs you 5,000 images
+  you can never train on. It buys the only honest measurement you have.</p>
+</section>
+<section class="slide" data-part="7">
+  <img class="fill" src="images/19_feature_extraction_vs_finetuning.png" alt="feature extraction with frozen layers beside fine-tuning with every layer trainable">
+  <footer><span>Diagram: thuwarakesh.medium.com</span><span></span></footer>
+</section>
+<section class="slide" data-part="7">
+  <h2 class="wide">The order is the part people get wrong</h2>
+  <img src="images/18_transfer_vs_finetune.png" alt="stage one trains only the head at a normal learning rate, stage two unfreezes the top at a much lower one">
+  <p class="wide" style="margin-top:14px;max-width:none">Do stage 1 first. A brand
+  new head sends <b>large</b> gradients backwards on its first steps, and unfreezing
+  before it has settled wrecks the very features you borrowed. Then unfreeze &mdash;
+  often only the top blocks &mdash; at a learning rate <b>10 to 100 times lower</b>.</p>
+</section>
+<section class="slide">
+  <h2 class="wide">Your turn: train it on EMNIST</h2>
+  <div class="row top">
+    <div class="col">
+<pre>deeplearning.ipynb
+
+1  load EMNIST      <span class="c">47 classes</span>
+2  prepare it       <span class="c">tf.data</span>
+3  a baseline       <span class="c">watch it overfit</span>
+4  sweep dropout    <span class="c">measure it</span>
+5  callbacks        <span class="c">stop, keep, slow down</span>
+6  the full run     <span class="c">evaluate once</span>
+   + five tasks</pre>
+    </div>
+    <div class="col">
+      <p><code>pip install tensorflow tensorflow-datasets matplotlib</code></p>
+      <p>47 classes of handwritten digits and letters, 112,800 training images —
+      and the trap that they arrive <b>rotated 90&deg; and flipped</b>.</p>
+      <p>Each task has a worked solution in the cell underneath it.</p>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <h2 class="wide">Two places to carry on</h2>
+  <div class="row top links" style="margin-top:4px">
+    <div class="col">
+      <p class="lead" style="margin-bottom:10px"><a href="https://playground.tensorflow.org/">playground.tensorflow.org</a></p>
+      <p>Everything in this deck, as a thing you can drag. Change the learning rate,
+      the activation, the number of hidden units, and watch the boundary move.</p>
+    </div>
+    <div class="col">
+      <p class="lead" style="margin-bottom:10px"><a href="https://www.3blue1brown.com/topics/neural-networks">3blue1brown.com</a></p>
+      <p>A free video series on the same material, worked through visually. Best
+      watched after Part 2, once you have written the loop yourself.</p>
+    </div>
+  </div>
+  <p class="wide" style="margin-top:24px">Then the natural next step is
+  <b>convolutions</b> &mdash; and every idea here still applies, unchanged.</p>
+</section>
+
+<section class="slide">
+  <h2>You now have the whole loop</h2>
+  <ul style="max-width:46ch">
+    <li>a <b>forward pass</b>, a <b>loss</b>, a <b>gradient</b>, an <b>update</b></li>
+    <li><b>scaling and normalisation</b> to keep the numbers trainable</li>
+    <li><b>dropout and early stopping</b> for when it memorises</li>
+    <li><b>transfer learning</b> for when you have no data</li>
+  </ul>
+  <p class="wide" style="margin-top:26px">The natural next step is
+  <b>convolutions</b> — and every one of these still applies there, unchanged.</p>
+</section>
+
+<div id="bar"></div>
+<div id="hint">press ? for keys</div>
+<div id="help"><table>
+<tr><td>&rarr; space</td><td>next slide</td></tr>
+<tr><td>&larr;</td><td>previous</td></tr>
+<tr><td>1 &ndash; 7</td><td>jump to that part</td></tr>
+<tr><td>g</td><td>see every slide at once</td></tr>
+<tr><td>f</td><td>fullscreen</td></tr>
+<tr><td>p</td><td>print, one slide per page</td></tr>
+<tr><td>?</td><td>close this</td></tr>
+</table></div>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+
+// the axis rule, built from each slide's own part number
+slides.forEach(sl => {
+  const part = sl.dataset.part;
+  if (part === undefined) return;
+  const axis = document.createElement('div');
+  axis.className = 'axis';
+  axis.innerHTML = '<div class="bar"></div>' +
+    [1,2,3,4,5,6,7].map(n =>
+      '<span' + (String(n) === part ? ' class="at"' : '') + '>' + n + '</span>').join('');
+  sl.prepend(axis);
+});
+
+// the part each number key jumps to
+const firstOfPart = {};
+slides.forEach((sl, i) => {
+  const p = sl.dataset.part;
+  if (p && !(p in firstOfPart)) firstOfPart[p] = i;
+});
+
+let i = 0;
+function show(n, keepGrid) {
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
+  if (!keepGrid) document.body.classList.remove('grid');
+  history.replaceState(null, '', i ? '#' + (i + 1) : location.pathname);
+}
+
+const NEXT = ['ArrowRight', ' ', 'PageDown', 'n', 'Enter'];
+const PREV = ['ArrowLeft', 'PageUp', 'Backspace'];
+const help = document.getElementById('help');
+
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;      // arrows belong to the slider
+  if (e.key === '?' || e.key === '/') { help.classList.toggle('on'); return; }
+  if (help.classList.contains('on')) { help.classList.remove('on'); return; }
+  if (e.key === 'g') {
+    document.body.classList.toggle('grid');
+    if (document.body.classList.contains('grid'))
+      slides.forEach(s => s.classList.add('on'));
+    else show(i);
+    return;
+  }
+  if (firstOfPart[e.key] !== undefined) { show(firstOfPart[e.key]); return; }
+  if (NEXT.includes(e.key)) { show(i + 1); e.preventDefault(); }
+  else if (PREV.includes(e.key)) show(i - 1);
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+  else if (e.key === 'f') document.documentElement.requestFullscreen?.();
+  else if (e.key === 'p') print();
+});
+
+addEventListener('click', e => {
+  if (help.classList.contains('on')) { help.classList.remove('on'); return; }
+  if (document.body.classList.contains('grid')) {
+    const sl = e.target.closest('.slide');
+    if (sl) show(slides.indexOf(sl));
+    return;
+  }
+  const link = e.target.closest('a');
+  if (link) {                                     // contents rows and real links
+    if (link.hash && link.hash.length > 1) {
+      show(parseInt(link.hash.slice(1)) - 1);
+      e.preventDefault();
+    }
+    return;
+  }
+  if (e.target.closest('input, label')) return;
+  show(i + 1);
+});
+
+// the live neuron: show the arithmetic being done, not just its answer
+const N = ["w1","w2","b","x1","x2"];
+const el = Object.fromEntries(N.map(k => [k, document.getElementById(k)]));
+const ov = Object.fromEntries(N.map(k => [k, document.getElementById("o" + k)]));
+const term = (w, x) => (w < 0 ? "(" + w.toFixed(1) + ")" : w.toFixed(1)) +
+                       " &times; " + x.toFixed(1);
+function neuron(){
+  const v = Object.fromEntries(N.map(k => [k, +el[k].value]));
+  N.forEach(k => ov[k].textContent = v[k].toFixed(1));
+  const z = v.w1*v.x1 + v.w2*v.x2 + v.b;
+  const p = 1/(1+Math.exp(-z));
+  document.getElementById("sum").innerHTML =
+    term(v.w1, v.x1) + "  +  " + term(v.w2, v.x2) +
+    "  +  " + (v.b < 0 ? "(" + v.b.toFixed(1) + ")" : v.b.toFixed(1)) +
+    '<br><span class="r">= ' + (z >= 0 ? "+" : "") + z.toFixed(2) + "</span>";
+  document.getElementById("sig").innerHTML =
+    "sigmoid(" + (z >= 0 ? "+" : "") + z.toFixed(2) + ")" +
+    '<br><span class="r">= ' + p.toFixed(3) + "</span>";
+  document.getElementById("fill").style.width = (p*100).toFixed(1) + "%";
+  const vd = document.getElementById("verdict");
+  vd.textContent = p > 0.5 ? "above 0.5, so it fires" : "below 0.5, so it stays quiet";
+  vd.style.color = p > 0.5 ? "var(--mark)" : "var(--quiet)";
+}
+N.forEach(k => el[k].addEventListener("input", neuron));
+neuron();
+
+show(parseInt(location.hash.slice(1)) - 1 || 0);
+</script>
