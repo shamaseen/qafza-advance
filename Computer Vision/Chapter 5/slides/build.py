@@ -277,6 +277,58 @@ ALEX = [("Out", "fully connected", "&ndash;", "1,000", "&ndash;", "&ndash;"), ("
         ("S4", "max pooling", "256", "13" + X_ + "13", "3" + X_ + "3", "2"), ("C3", "convolution", "256", "27" + X_ + "27", "5" + X_ + "5", "1"),
         ("S2", "max pooling", "96", "27" + X_ + "27", "3" + X_ + "3", "2"), ("C1", "convolution", "96", "55" + X_ + "55", "11" + X_ + "11", "4"),
         ("In", "input", "3 (RGB)", "227" + X_ + "227", "&ndash;", "&ndash;")]
+# ------------------------------------------------------------------- vgg.png
+# VGG16, counted rather than quoted: five conv blocks, then the dense head
+VGG = [(2, 64, 224), (2, 128, 112), (3, 256, 56), (3, 512, 28), (3, 512, 14)]   # (convs, maps, input size)
+conv_params, prev = [], 3
+for n_conv, maps, _ in VGG:
+    p = 0
+    for j in range(n_conv):
+        p += (3 * 3 * prev + 1) * maps
+        prev = maps
+    conv_params.append(p)
+dense = [(7 * 7 * 512 + 1) * 4096, (4096 + 1) * 4096, (4096 + 1) * 1000]
+total = sum(conv_params) + sum(dense)
+
+f = Frame(W, 566)
+f.text(24, 22, "VGGNet, 2014: one window size, stacked deep", 22, "bold")
+f.text(24, 56, "Every convolution is 3 x 3, stride 1, padding same. Only the pooling layers change the size.",
+       15.5, "serif", QUIET)
+BASE = 300
+for k, ((n_conv, maps, size), p) in enumerate(zip(VGG, conv_params)):
+    x = 24 + k * 152
+    h = 40 + 130 * (size / 224) ** 0.5
+    f.rect(x, BASE - h, x + 132, BASE, fill=blend(WHITE, MARK, 0.18 + 0.62 * maps / 512), outline=RULE)
+    f.text(x + 66, BASE - h - 22, "%d x conv 3 x 3" % n_conv, 13, "monob", INK, anchor="ma")
+    f.text(x + 66, BASE - h / 2 - 16, "%d maps" % maps, 15, "bold", INK if maps < 256 else WHITE, anchor="ma")
+    f.text(x + 66, BASE - h / 2 + 6, "%d x %d" % (size, size), 12.5, "mono",
+           QUIET if maps < 256 else WHITE, anchor="ma")
+    f.text(x + 66, BASE + 14, "%.1fM" % (p / 1e6) if p > 1e6 else "%.0fK" % (p / 1e3), 13, "monob", MARK, anchor="ma")
+    f.text(x + 66, BASE + 34, "then max pool 2 x 2", 11.5, "mono", QUIET, anchor="ma")
+x = 24 + 5 * 152
+f.rect(x, BASE - 80, x + 132, BASE, fill=FAINT, outline=RULE)
+f.text(x + 66, BASE - 102, "the dense head", 13, "monob", INK, anchor="ma")
+f.text(x + 66, BASE - 58, "4096, 4096", 14, "bold", INK, anchor="ma")
+f.text(x + 66, BASE - 36, "then 1000", 14, "bold", INK, anchor="ma")
+f.text(x + 66, BASE + 14, "%.1fM" % (sum(dense) / 1e6), 13, "monob", FLAG, anchor="ma")
+
+f.line(24, 396, 936, 396)
+f.text(24, 416, "Why 3 x 3 twice instead of 5 x 5 once", 17, "bold")
+GX, GY, CELL = 24, 448, 20
+for r in range(5):
+    for c in range(5):
+        f.rect(GX + c * CELL, GY + r * CELL, GX + (c + 1) * CELL, GY + (r + 1) * CELL, fill=WHITE, outline=RULE, w=0.6)
+f.rect(GX, GY, GX + 3 * CELL, GY + 3 * CELL, outline=MARK, w=2)
+f.rect(GX + 2 * CELL, GY + 2 * CELL, GX + 5 * CELL, GY + 5 * CELL, outline=FLAG, w=2)
+f.text(GX + 116, GY + 4, "two 3 x 3 windows, one after the other, reach across the same 5 x 5", 15, "serif", INK)
+f.text(GX + 116, GY + 28, "2 x (3 x 3) = 18 weights per channel pair, against 5 x 5 = 25: %d%% fewer," % round(100 * (25 - 18) / 25),
+       15, "serif", INK)
+f.text(GX + 116, GY + 52, "and a ReLU in between, so the pair is not just one bigger linear filter.", 15, "serif", INK)
+f.text(GX + 116, GY + 82, "VGG16 comes to %.1fM weights, and %.0f%% of them are in the first dense layer alone."
+       % (total / 1e6, 100 * dense[0] / total), 15, "serif", QUIET)
+D.save_png(f, os.path.join(OUT, "vgg.png"))
+print("VGG16 total %.1fM, first dense %.1fM" % (total / 1e6, dense[0] / 1e6))
+
 slides = [
     deck.title("Qafza advanced course, Computer Vision chapter 5", "Deep Computer Vision with CNNs",
                "Filters that learn, pooling, the architectures that won ImageNet, and what comes after classification."),
@@ -325,6 +377,7 @@ slides = [
     spec(4, "LeNet-5, 1998: handwritten digits", LENET, "Read it bottom-up. The size keeps falling because there is no padding. tanh throughout &mdash; ReLU had not arrived.", style=True),
     spec(4, "AlexNet, 2012: the one that won", ALEX, "16.4% error against the runner-up's 26%, using dropout and data augmentation. <b>VGG</b> (2014) went further with nothing but 3 &times; 3 filters."),
     deck.pic(4, "aug.jpg", "AlexNet's other trick: make more training pictures by shifting, flipping, rotating and relighting the ones you already have."),
+    deck.pic(4, "vgg.png", "VGGNet, the 2014 runner-up: no tricks, just 3 &times; 3 filters stacked deep. Simple enough to still be the first thing people copy."),
     deck.pic(4, "inception.png", "GoogLeNet runs several window sizes side by side. The 1 &times; 1 layers shrink the depth first, so the big windows stay cheap."),
     deck.pic(4, "skip.jpg", "Stack plain layers and the gradient fades before it reaches the start. A <b>skip connection</b> gives it a road home."),
     deck.pic(4, "residual.png", "A residual unit: two convolutions, and a wire that adds the input straight to the output."),
