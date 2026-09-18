@@ -33,10 +33,13 @@ def pic(part, image, say, alt=None):
 
 
 def table(part, heading, head, rows, after=""):
-    body = "\n".join("    <tr><td>%s</td><td>%s</td></tr>" % r for r in rows)
+    """Any number of columns; every row must have as many cells as the header."""
+    assert all(len(r) == len(head) for r in rows), "row/header width mismatch"
+    body = "\n".join("    <tr>%s</tr>" % "".join("<td>%s</td>" % c for c in r) for r in rows)
+    cols = "".join("<th>%s</th>" % h for h in head)
     extra = '\n  <p style="margin-top:14px">%s</p>' % after if after else ""
     return ('<section class="slide" data-part="%d">\n  <h2>%s</h2>\n  <table class="t">\n'
-            '    <tr><th>%s</th><th>%s</th></tr>\n%s\n  </table>%s\n</section>' % (part, heading, head[0], head[1], body, extra))
+            '    <tr>%s</tr>\n%s\n  </table>%s\n</section>' % (part, heading, cols, body, extra))
 
 
 def text(part, heading, paragraphs):

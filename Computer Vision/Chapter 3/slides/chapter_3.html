@@ -255,13 +255,18 @@ body.grid #bar{display:none}
 <section class="slide" data-part="5">
   <h2>and, or, xor, not</h2>
   <table class="t">
-    <tr><th>you write</th><th>white where</th></tr>
-    <tr><td>cv2.bitwise_and(a, b)</td><td><b>both</b> are white &mdash; 66% of this frame</td></tr>
-    <tr><td>cv2.bitwise_or(a, b)</td><td><b>either</b> is white &mdash; 82%</td></tr>
-    <tr><td>cv2.bitwise_xor(a, b)</td><td><b>exactly one</b> is white &mdash; 16%</td></tr>
-    <tr><td>cv2.bitwise_not(a)</td><td>a is <b>black</b>: every pixel flipped &mdash; 21%</td></tr>
-    <tr><td>cv2.bitwise_and(img, img, mask=m)</td><td>keep the picture where the mask is white</td></tr>
+    <tr><th>you write</th><th>white where</th><th>what you use it for</th></tr>
+    <tr><td>cv2.bitwise_and(a, b)</td><td><b>both</b> are white &mdash; 66% of this frame</td><td>keep the picture under one mask</td></tr>
+    <tr><td>cv2.bitwise_or(a, b)</td><td><b>either</b> is white &mdash; 82%</td><td>join two masks into one area</td></tr>
+    <tr><td>cv2.bitwise_xor(a, b)</td><td><b>exactly one</b> is white &mdash; 16%</td><td>find where two masks disagree</td></tr>
+    <tr><td>cv2.bitwise_not(a)</td><td>a is <b>black</b>: every pixel flipped &mdash; 21%</td><td>invert a mask: keep the background instead</td></tr>
+    <tr><td>cv2.bitwise_and(img, img, mask=m)</td><td>keep the picture where the mask is white</td><td>the mask form of the same call</td></tr>
   </table>
+</section>
+
+<section class="slide pic" data-part="5">
+  <img src="images/bitwise_uses.png" alt="bitwise uses">
+  <p class="say">The same four calls on a photograph: <code>and</code> keeps one mask, <code>or</code> joins two, <code>xor</code> drops their overlap, <code>not</code> turns a mask inside out.</p>
 </section>
 
 <section class="slide pic" data-part="5">

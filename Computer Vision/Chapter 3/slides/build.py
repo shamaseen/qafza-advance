@@ -357,6 +357,39 @@ for p, q in zip(route, route[1:]):
         frames.append(f)
 D.save_gif(frames, os.path.join(OUT, "mask.gif"), ms=150)
 
+# ----------------------------------------------------------- bitwise_uses.png
+# one practical use per operation, on a real picture and two real masks
+pct = lambda a: round((a > 0).mean() * 100)
+h_, w_ = nature.shape[:2]
+side = min(h_, w_)
+photo = cv2.resize(nature[(h_ - side) // 2:(h_ + side) // 2, (w_ - side) // 2:(w_ + side) // 2],
+                   (256, 256), interpolation=cv2.INTER_AREA)
+a_mask = np.zeros((256, 256), np.uint8)
+cv2.circle(a_mask, (110, 96), 74, 255, -1)
+b_mask = np.zeros((256, 256), np.uint8)
+cv2.rectangle(b_mask, (60, 140), (240, 236), 255, -1)
+
+uses = [("mask=a", a_mask, "and", "keep what the circle covers"),
+        ("mask=cv2.bitwise_or(a, b)", cv2.bitwise_or(a_mask, b_mask), "or", "join two masks, keep either"),
+        ("mask=cv2.bitwise_xor(a, b)", cv2.bitwise_xor(a_mask, b_mask), "xor", "keep the rest, drop the overlap"),
+        ("mask=cv2.bitwise_not(a)", cv2.bitwise_not(a_mask), "not", "flip it: keep the background")]
+
+f = frame("One use for each, on a real picture", 618)
+f.text(24, 52, "Every panel below is cv2.bitwise_and(img, img, mask=m): it keeps img where m is white.", 15.5, "serif", QUIET)
+for k, (img, cap) in enumerate(((photo, "the picture"), (a_mask, "mask a: a circle"), (b_mask, "mask b: a rectangle"))):
+    x = 24 + k * 176
+    f.image(img, x, 84, 150, 150)
+    f.text(x, 244, cap, 12, "mono", QUIET)
+f.line(24, 286, 936, 286)
+for k, (call, m, name, why) in enumerate(uses):
+    x = 24 + k * 240
+    f.image(cv2.bitwise_and(photo, photo, mask=m), x, 310, 200, 200)
+    f.text(x, 524, call, 13, "monob", MARK)
+    f.text(x, 552, name, 18, "bold", INK)
+    f.text(x + 200, 556, "%d%%" % pct(m), 13, "mono", QUIET, anchor="ra")
+    f.text(x, 578, why, 15, "serif", QUIET)
+D.save_png(f, os.path.join(OUT, "bitwise_uses.png"))
+
 # ----------------------------------------------------------------- split.gif
 B_, G_, R_ = cv2.split(logo)
 zero = np.zeros_like(B_)
@@ -393,7 +426,6 @@ rect = np.zeros((300, 300), np.uint8)
 cv2.rectangle(rect, (25, 25), (275, 275), 255, -1)
 circ = np.zeros((300, 300), np.uint8)
 cv2.circle(circ, (150, 150), 150, 255, -1)
-pct = lambda a: round((a > 0).mean() * 100)
 rotate_bound_row = ("imutils.rotate_bound(img, 45)",
                     "45&deg; <b>%s</b> &mdash; the opposite way to imutils.rotate &mdash; and the canvas grows so nothing is cut"
                     % ("clockwise" if BOUND_CW else "counter-clockwise"))
@@ -449,12 +481,18 @@ slides = [
                 ("np.subtract(np.uint8([50]), np.uint8([100]))", "<b>%d</b> &mdash; &minus;50 wraps round to 206" % sub_np),
                 ("cv2.add(np.uint8([200]), np.uint8([100]))", "<b>%g</b> in OpenCV %s &mdash; a <b>1-D</b> array this small is read as a plain number, so it does not saturate. Use <b>[[200]]</b>, or a real image" % (add_1d, cv2.__version__))]),
     deck.pic(5, "bitwise.png", "The four bitwise calls decide one pixel at a time, on two black-and-white shapes."),
-    deck.table(5, "and, or, xor, not", ("you write", "white where"),
-               [("cv2.bitwise_and(a, b)", "<b>both</b> are white &mdash; %d%% of this frame" % pct(cv2.bitwise_and(rect, circ))),
-                ("cv2.bitwise_or(a, b)", "<b>either</b> is white &mdash; %d%%" % pct(cv2.bitwise_or(rect, circ))),
-                ("cv2.bitwise_xor(a, b)", "<b>exactly one</b> is white &mdash; %d%%" % pct(cv2.bitwise_xor(rect, circ))),
-                ("cv2.bitwise_not(a)", "a is <b>black</b>: every pixel flipped &mdash; %d%%" % pct(cv2.bitwise_not(circ))),
-                ("cv2.bitwise_and(img, img, mask=m)", "keep the picture where the mask is white")]),
+    deck.table(5, "and, or, xor, not", ("you write", "white where", "what you use it for"),
+               [("cv2.bitwise_and(a, b)", "<b>both</b> are white &mdash; %d%% of this frame" % pct(cv2.bitwise_and(rect, circ)),
+                 "keep the picture under one mask"),
+                ("cv2.bitwise_or(a, b)", "<b>either</b> is white &mdash; %d%%" % pct(cv2.bitwise_or(rect, circ)),
+                 "join two masks into one area"),
+                ("cv2.bitwise_xor(a, b)", "<b>exactly one</b> is white &mdash; %d%%" % pct(cv2.bitwise_xor(rect, circ)),
+                 "find where two masks disagree"),
+                ("cv2.bitwise_not(a)", "a is <b>black</b>: every pixel flipped &mdash; %d%%" % pct(cv2.bitwise_not(circ)),
+                 "invert a mask: keep the background instead"),
+                ("cv2.bitwise_and(img, img, mask=m)", "keep the picture where the mask is white",
+                 "the mask form of the same call")]),
+    deck.pic(5, "bitwise_uses.png", "The same four calls on a photograph: <code>and</code> keeps one mask, <code>or</code> joins two, <code>xor</code> drops their overlap, <code>not</code> turns a mask inside out."),
     deck.pic(5, "mask.gif", "A mask is a black picture with a white shape. <code>bitwise_and</code> with <code>mask=</code> keeps only what is under the white."),
     deck.pic(5, "split.gif", "<code>cv2.split</code> gives three grayscale channels; <code>cv2.merge</code> puts them back, in B, G, R order."),
 ]
