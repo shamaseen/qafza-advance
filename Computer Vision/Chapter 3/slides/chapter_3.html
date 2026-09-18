@@ -122,7 +122,7 @@ body.grid #bar{display:none}
     <a href="#5"><i>2</i><span><b>Pixels and where they are.</b> Coordinates and slicing.</span></a>
     <a href="#7"><i>3</i><span><b>Drawing and text.</b> Shapes, and putText.</span></a>
     <a href="#11"><i>4</i><span><b>Moving pictures.</b> Flip, translate, rotate, resize.</span></a>
-    <a href="#18"><i>5</i><span><b>Arithmetic and masks.</b> add, bitwise, split and merge.</span></a>
+    <a href="#19"><i>5</i><span><b>Arithmetic and masks.</b> add, bitwise, split and merge.</span></a>
   </nav>
   <p style="margin-top:18px">Press a number to jump to a part. <b>d</b> draws on any slide; <b>b</b> opens a blank whiteboard.</p>
 </section>
@@ -214,7 +214,7 @@ body.grid #bar{display:none}
 </section>
 
 <section class="slide pic" data-part="4">
-  <img src="images/interp.jpg" alt="interp">
+  <img src="images/interp.gif" alt="interp">
   <p class="say">Enlarging has to invent pixels. The <code>interpolation</code> flag decides how.</p>
 </section>
 
@@ -228,6 +228,11 @@ body.grid #bar{display:none}
     <tr><td>cv2.INTER_CUBIC</td><td>blends 4 &times; 4 &mdash; smoother when <b>enlarging</b></td></tr>
     <tr><td>cv2.INTER_LANCZOS4</td><td>blends 8 &times; 8 &mdash; slowest and sharpest</td></tr>
   </table>
+</section>
+
+<section class="slide pic" data-part="4">
+  <img src="images/interp_shrink.png" alt="interp shrink">
+  <p class="say">Shrinking is the other half: <code>INTER_AREA</code> averages the pixels it is throwing away, <code>INTER_NEAREST</code> just drops them and the fine detail breaks up.</p>
 </section>
 
 <section class="slide pic" data-part="5">

@@ -357,6 +357,53 @@ for p, q in zip(route, route[1:]):
         frames.append(f)
 D.save_gif(frames, os.path.join(OUT, "mask.gif"), ms=150)
 
+# --------------------------------------------------------------- interp.gif
+# the same low-resolution patch blown up by each flag, as the zoom factor grows
+REGION = nature[880:1160, 760:1040]               # water over rock: bright, hard edges
+FLAGS = [("NEAREST", cv2.INTER_NEAREST), ("LINEAR", cv2.INTER_LINEAR),
+         ("AREA", cv2.INTER_AREA), ("CUBIC", cv2.INTER_CUBIC),
+         ("LANCZOS4", cv2.INTER_LANCZOS4)]
+frames = []
+for src in (48, 36, 28, 20, 14, 10, 7, 5):
+    low = cv2.resize(REGION, (src, src), interpolation=cv2.INTER_AREA)
+    f = frame("Enlarging invents pixels: what each flag invents", 392)
+    f.text(24, 54, "%d x %d pixels blown up to 200 x 200 \u2014 about %dx" % (src, src, round(200 / src)),
+           15.5, "serif", QUIET)
+    f.image(low, 24, 86, 120, 120, nearest=True)
+    f.text(24, 216, "the source, shown", 12, "mono", QUIET)
+    f.text(24, 234, "pixel for pixel", 12, "mono", QUIET)
+    for k, (name, flag) in enumerate(FLAGS):
+        x = 176 + k * 156
+        f.image(cv2.resize(low, (200, 200), interpolation=flag), x, 86, 142, 142)
+        f.text(x, 244, "cv2.INTER_" + name, 12, "monob", MARK)
+    f.text(24, 288, "nearest copies the closest pixel, so the squares stay square. The rest average neighbours:", 15.5, "serif", INK)
+    f.text(24, 314, "linear over 2 x 2, cubic over 4 x 4, lanczos4 over 8 x 8 \u2014 smoother, and slower in that order.", 15.5, "serif", INK)
+    same = np.array_equal(cv2.resize(low, (200, 200), interpolation=cv2.INTER_AREA),
+                          cv2.resize(low, (200, 200), interpolation=cv2.INTER_NEAREST))
+    f.text(24, 348, "area is really a shrinking filter. Enlarging, it stays blocky: %s"
+           % ("identical to nearest at this whole-number zoom." if same else "close to nearest, %.2fx being uneven." % (200 / src)),
+           15.5, "serif", QUIET)
+    frames.append(f)
+assert np.array_equal(cv2.resize(cv2.resize(REGION, (5, 5), interpolation=cv2.INTER_AREA), (200, 200), interpolation=cv2.INTER_AREA),
+                      cv2.resize(cv2.resize(REGION, (5, 5), interpolation=cv2.INTER_AREA), (200, 200), interpolation=cv2.INTER_NEAREST)), \
+    "INTER_AREA should equal INTER_NEAREST at a whole-number zoom"
+D.save_gif(frames, os.path.join(OUT, "interp.gif"), ms=1100, hold_last=2400)
+
+# -------------------------------------------------------- interp_shrink.png
+# shrinking is the other half: AREA averages, NEAREST throws pixels away
+fine = cv2.resize(nature, (640, 480), interpolation=cv2.INTER_AREA)
+f = frame("Shrinking: cv2.INTER_AREA averages, cv2.INTER_NEAREST drops", 512)
+f.text(24, 54, "640 x 480 down to 80 x 60, then blown back up so you can see what survived.",
+       15.5, "serif", QUIET)
+for k, (name, flag, why) in enumerate((("cv2.INTER_NEAREST", cv2.INTER_NEAREST, "one pixel in 64 kept, the other 63 thrown away: the leaves break up and crawl"),
+                                       ("cv2.INTER_AREA", cv2.INTER_AREA, "each output pixel is the average of its 8 x 8 block: detail becomes tone"))):
+    smallim = cv2.resize(fine, (80, 60), interpolation=flag)
+    x = 24 + k * 468
+    f.text(x, 84, name, 13, "monob", FLAG if k == 0 else MARK)
+    f.image(smallim, x, 108, 440, 330, nearest=True)
+    lines_at(f, x, 452, textwrap.wrap(why, 54), px=13, gap=17, fill=QUIET)
+D.save_png(f, os.path.join(OUT, "interp_shrink.png"))
+
 # ----------------------------------------------------------- bitwise_uses.png
 # one practical use per operation, on a real picture and two real masks
 pct = lambda a: round((a > 0).mean() * 100)
@@ -466,13 +513,14 @@ slides = [
                 rotate_bound_row,
                 ("cv2.rotate(img, cv2.ROTATE_90_CLOCKWISE)", "exact quarter turns only; also ROTATE_180 and ROTATE_90_COUNTERCLOCKWISE")]),
     deck.pic(4, "resize.png", "A fixed <code>(width, height)</code> squashes the picture. Give one side and work out the other from the ratio."),
-    deck.pic(4, "interp.jpg", "Enlarging has to invent pixels. The <code>interpolation</code> flag decides how."),
+    deck.pic(4, "interp.gif", "Enlarging has to invent pixels. The <code>interpolation</code> flag decides how."),
     deck.table(4, "Interpolation flags", ("you write", "how it makes a new pixel"),
                [("cv2.INTER_NEAREST", "copies the closest pixel &mdash; fastest, blocky; use it on masks"),
                 ("cv2.INTER_LINEAR", "blends the 2 &times; 2 neighbours &mdash; the default"),
                 ("cv2.INTER_AREA", "averages an area &mdash; the right choice when <b>shrinking</b>"),
                 ("cv2.INTER_CUBIC", "blends 4 &times; 4 &mdash; smoother when <b>enlarging</b>"),
                 ("cv2.INTER_LANCZOS4", "blends 8 &times; 8 &mdash; slowest and sharpest")]),
+    deck.pic(4, "interp_shrink.png", "Shrinking is the other half: <code>INTER_AREA</code> averages the pixels it is throwing away, <code>INTER_NEAREST</code> just drops them and the fine detail breaks up."),
     deck.pic(5, "arithmetic.gif", "OpenCV <b>saturates</b>: past 255 it stays at 255. NumPy on uint8 <b>wraps around</b> to 0 and starts again."),
     deck.table(5, "The same sums, two answers", ("you write", "gives"),
                [("cv2.add(np.uint8([[200]]), np.uint8([[100]]))", "<b>%d</b> &mdash; stops at the top" % add_cv),
