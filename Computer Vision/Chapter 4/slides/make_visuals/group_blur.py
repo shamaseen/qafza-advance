@@ -214,3 +214,63 @@ for n in names:
 print("gaussian centre weight %.4f, corner %.4f" % (Kg[2, 2], Kg[0, 0]))
 print("bilateral: bright-side total vote share %.1f%% (closeness alone %.1f%%)"
       % (w_total[:, 6:].sum() / w_total.sum() * 100, w_space[:, 6:].sum() / w_space.sum() * 100))
+
+# ------------------------------------------------- C2b the Gaussian, pixel by pixel
+# The same sliding window as cv2.blur, but each neighbour's vote is its Gaussian
+# weight. Every sum is checked against cv2.GaussianBlur before it is drawn.
+G1 = cv2.getGaussianKernel(5, 0)
+GK = G1 @ G1.T                                    # the 5 x 5 weights OpenCV uses
+BOX5 = np.full((5, 5), 1 / 25)
+gauss_out = cv2.GaussianBlur(patch, (5, 5), 0)
+box_out = cv2.blur(patch, (5, 5))
+inner = [(r, c) for r in range(2, ROWS - 2) for c in range(2, COLS - 2)]
+frames = []
+for k, (r, c) in enumerate(inner):
+    win = patch[r - 2:r + 3, c - 2:c + 3].astype(float)
+    hand = float((win * GK).sum())
+    real = float(gauss_out[r, c])
+    assert abs(hand - real) <= 1, (r, c, hand, real)      # our arithmetic is OpenCV's
+    f = Frame(W, 580)
+    f.text(24, 22, "cv2.GaussianBlur: the same window, but the middle counts most", 22, "bold")
+    f.text(24, 52, "cv2.GaussianBlur(image, (5, 5), 0)  --  the same real pixels from nature.jpg", 14, "mono", QUIET)
+    ix, iy = 24, 104
+    f.text(ix, iy - 24, "input", 14, "serif", QUIET)
+    number_grid(f, patch, ix, iy, CELL, highlight=(r - 2, c - 2, 5))
+
+    wx = 420
+    f.text(wx, iy - 24, "the weights", 13, "serif", QUIET)
+    top = GK.max()
+    f.grid(GK, wx, iy, 44,
+           lambda rr, cc, v: (int(255 - v / top * 190), int(255 - v / top * 130), 255),
+           lambda rr, cc, v: ("%.3f" % v, INK), px=10.5)
+    f.text(wx, iy + 232, "cv2.getGaussianKernel(5, 0):", 13, "mono", QUIET)
+    f.text(wx, iy + 254, "centre %.3f, corner %.3f, %.0fx more say" % (GK[2, 2], GK[0, 0], GK[2, 2] / GK[0, 0]),
+           13, "monob", INK)
+
+    ax = 660
+    f.text(ax, iy - 24, "multiply and add all 25", 13, "serif", QUIET)
+    for j, (rr, cc) in enumerate(((2, 2), (2, 1), (1, 2))):
+        f.text(ax, iy + 8 + j * 22, "%.3f x %3d" % (GK[rr, cc], win[rr, cc]), 13, "mono", INK)
+    f.text(ax, iy + 8 + 3 * 22, "   ... 22 more", 13, "mono", QUIET)
+    f.text(ax, iy + 108, "= %.1f  ->  %d" % (hand, round(hand)), 18, "bold", MARK)
+    f.text(ax, iy + 136, "cv2 gives %d, the same" % real, 13, "monob", GREEN)
+    f.text(ax, iy + 172, "a flat 5 x 5 average", 13, "serif", QUIET)
+    f.text(ax, iy + 194, "would give %d" % box_out[r, c], 13, "monob", FLAG)
+
+    done = np.zeros_like(gauss_out); blank = np.ones(gauss_out.shape, bool)
+    for rr, cc in inner[:k + 1]:
+        done[rr, cc] = gauss_out[rr, cc]; blank[rr, cc] = False
+    ox, oy = 24, iy + 300
+    f.text(ox, oy - 22, "output", 14, "serif", QUIET)
+    sub = 21
+    f.grid(done, ox, oy, sub, lambda rr, cc, v: FAINT if blank[rr, cc] else D.gray_fill(v),
+           lambda rr, cc, v: None if blank[rr, cc] else (str(int(v)), D.on_gray(v)), px=8, line=(150, 160, 166))
+    f.rect(ox + c * sub, oy + r * sub, ox + (c + 1) * sub, oy + (r + 1) * sub, outline=FLAG, w=2.5)
+    f.text(250, oy + 4, "Close neighbours count more, so an edge is", 15, "serif", INK)
+    f.text(250, oy + 28, "softened without being smeared as flat as", 15, "serif", INK)
+    f.text(250, oy + 52, "cv2.blur makes it. That is the whole difference.", 15, "serif", INK)
+    frames.append(f)
+frames += [frames[-1]] * 4
+D.save_gif(frames, os.path.join(OUT, "gaussian.gif"), ms=420)
+print("gaussian.gif: centre weight %.3f, corner %.3f, checked against cv2 on %d pixels"
+      % (GK[2, 2], GK[0, 0], len(inner)))

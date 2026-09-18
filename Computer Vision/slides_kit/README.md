@@ -8,7 +8,7 @@ of the functions it teaches. Open the HTML file in a browser.
 | 1 Introduction | `Chapter 1/slides/chapter_1.html` | 11 |
 | 2 Fundamentals | `Chapter 2/slides/chapter_2.html` | 14 |
 | 3 The OpenCV toolbox | `Chapter 3/slides/chapter_3.html` | 25 |
-| 4 Image processing | `Chapter 4/slides/sessions_1_2.html`, `sessions_3_4.html` | 27, 14 |
+| 4 Image processing | `Chapter 4/slides/sessions_1_2.html`, `sessions_3_4.html` | 29, 14 |
 | 5 CNNs | `Chapter 5/slides/chapter_5.html` | 29 |
 | 6 Three tasks and an API | `Chapter 6/slides/chapter_6.html` | 15 |
 

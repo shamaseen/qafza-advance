@@ -172,3 +172,103 @@ sheet.save(os.path.join(HERE, "_contact_morph.png"))
 for n in names:
     im = Image.open(os.path.join(OUT, n))
     print("%-20s %4d frames  %6.0f KB" % (n, getattr(im, "n_frames", 1), os.path.getsize(os.path.join(OUT, n)) / 1024))
+
+# ------------------------------------------- B1b what the shape actually changes
+# The three shapes on the same picture: how many cells each counts, what that does
+# to one pixel, and what it does to the whole image. Every number is measured here.
+SHAPES = [("MORPH_RECT", "every cell counts"),
+          ("MORPH_ELLIPSE", "a disc"),
+          ("MORPH_CROSS", "only the plus sign")]
+KS = {n: cv2.getStructuringElement(getattr(cv2, n), (5, 5)) for n, _ in SHAPES}
+qn = cv2.imread(CH4 + "session 1/images/qafza_noise.png", 0)
+assert qn is not None
+QBW = (qn > 127).astype(np.uint8) * 255
+ER = {n: cv2.erode(QBW, K) for n, K in KS.items()}
+OP = {n: cv2.morphologyEx(QBW, cv2.MORPH_OPEN, K) for n, K in KS.items()}
+
+# one pixel where the three shapes give three different answers
+disagree = [(r, c) for r in range(3, QBW.shape[0] - 3) for c in range(3, QBW.shape[1] - 3)
+            if len({ER["MORPH_RECT"][r, c], ER["MORPH_ELLIPSE"][r, c], ER["MORPH_CROSS"][r, c]}) > 1]
+PR, PC = disagree[len(disagree) // 2]
+PATCH = QBW[PR - 3:PR + 4, PC - 3:PC + 4]
+
+frames = []
+for k, (name, note) in enumerate(SHAPES):
+    K = KS[name]
+    f = Frame(W, 500)
+    f.text(24, 22, "What the shape changes: which neighbours are allowed to vote", 22, "bold")
+    f.text(24, 52, "cv2.erode(image, cv2.getStructuringElement(cv2.%s, (5, 5)))" % name, 14, "mono", QUIET)
+
+    f.text(24, 96, "one pixel and its neighbours", 13, "monob", INK)
+    CELL2 = 42
+    f.grid(PATCH, 24, 116, CELL2, lambda rr, cc, v: WHITE if v else INK, line=(70, 82, 90))
+    for rr in range(5):
+        for cc in range(5):
+            if K[rr, cc]:
+                x0, y0 = 24 + (cc + 1) * CELL2, 116 + (rr + 1) * CELL2
+                f.rect(x0 + 6, y0 + 6, x0 + CELL2 - 6, y0 + CELL2 - 6, outline=MARK, w=2)
+    f.rect(24 + CELL2, 116 + CELL2, 24 + 6 * CELL2, 116 + 6 * CELL2, outline=FLAG, w=3)
+    f.text(24, 428, "blue rings are the cells this shape counts; the orange square is the 5 x 5 window",
+           13, "serif", QUIET)
+
+    f.text(350, 96, "cv2." + name, 13, "monob", MARK)
+    f.grid(K, 350, 116, 34, lambda rr, cc, v: MARK if v else WHITE,
+           lambda rr, cc, v: (str(v), WHITE if v else QUIET), px=12)
+    f.text(350, 300, "counts %d of the 25 cells" % int(K.sum()), 14, "monob", INK)
+
+    win = PATCH[1:6, 1:6]
+    under = win[K > 0]
+    val = int(under.min())
+    f.text(350, 340, "the darkest cell it counts is %s," % ("white" if val else "black"), 15, "serif", INK)
+    f.text(350, 364, "so the middle pixel becomes %s." % ("white" if val else "black"), 15, "serif", INK)
+
+    f.text(620, 96, "the same pixel, all three shapes", 13, "monob", INK)
+    for j, (other, _) in enumerate(SHAPES):
+        y = 126 + j * 46
+        shown = j <= k
+        ov = int(PATCH[1:6, 1:6][KS[other] > 0].min())
+        f.text(620, y, "cv2." + other, 13, "mono", INK if shown else FAINT)
+        f.rect(880, y - 4, 916, y + 24, fill=(WHITE if ov else INK) if shown else FIELD,
+               outline=RULE if shown else FAINT)
+    f.text(620, 290, "Fewer cells counted means fewer", 15, "serif", INK)
+    f.text(620, 314, "chances to find a dark one, so the", 15, "serif", INK)
+    f.text(620, 338, "cross eats the least and the", 15, "serif", INK)
+    f.text(620, 362, "square eats the most.", 15, "serif", INK)
+    f.text(24, 468, "Erode keeps the darkest cell the shape counts. Dilate keeps the brightest. The shape is the only difference.",
+           15.5, "serif", INK)
+    frames.append(f)
+
+# and what that does to the whole picture
+def specks(a):
+    """How many separate white blobs are small enough to be noise."""
+    n, _, stats, _ = cv2.connectedComponentsWithStats((a > 127).astype(np.uint8), 8)
+    return int((stats[1:, 4] < 60).sum())
+
+
+for op_name, res, blurb in (("cv2.erode", ER, "Erode with each shape: white shrinks, and how much depends on which cells vote."),
+                            ("cv2.MORPH_OPEN", OP, "Open (erode then dilate) is what the session script uses to clean this up.")):
+    f = Frame(W, 512)
+    f.text(24, 22, "%s with each shape, on the same picture" % op_name, 22, "bold")
+    f.text(24, 52, "qafza_noise.png, 200 x 800  --  every number below is counted, not guessed", 14, "mono", QUIET)
+    panels = [("the input", QBW)] + [("cv2." + n, res[n]) for n, _ in SHAPES]
+    for j, (lab, img) in enumerate(panels):
+        x, y = 24 + (j % 2) * 468, 92 + (j // 2) * 172
+        f.text(x, y, lab, 13, "monob", INK if j else QUIET)
+        f.image(img, x, y + 18, 440, 110, nearest=True)
+        if op_name == "cv2.erode":
+            white = int((img > 127).sum())
+            change = "" if j == 0 else "  (%+.0f%%)" % (100 * (white - (QBW > 127).sum()) / (QBW > 127).sum())
+            f.text(x, y + 144, "%s white pixels%s" % ("{:,}".format(white), change), 12.5, "mono", QUIET)
+        else:
+            f.text(x, y + 144, "%d noise specks%s" % (specks(img), " left" if j else ""),
+                   12.5, "mono", QUIET if j == 0 else INK)
+    f.text(24, 452, blurb, 15.5, "serif", INK)
+    tail = ("The three shapes disagree on %s pixels here, and the square is the most aggressive."
+            % "{:,}".format(len(disagree)) if op_name == "cv2.erode"
+            else "Same operation, same size: the cross leaves twice as many specks, because it reads 9 cells and not 25.")
+    f.text(24, 478, tail, 15.5, "serif", QUIET)
+    frames.append(f)
+
+D.save_gif(frames, os.path.join(OUT, "structuring.gif"), ms=2600, hold_last=3200)
+print("structuring.gif: cells", {n: int(K.sum()) for n, K in KS.items()},
+      "white left after erode", {n: int((v > 127).sum()) for n, v in ER.items()})

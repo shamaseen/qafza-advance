@@ -121,10 +121,10 @@ body.grid #bar{display:none}
   <h2>Five parts, one script each</h2>
   <nav class="toc">
     <a href="#3"><i>1</i><span><b>Morphology.</b> Erode, dilate, open, close, gradient, tophat, blackhat. <code>01_morphological.py</code></span></a>
-    <a href="#10"><i>2</i><span><b>Blurring.</b> Average, Gaussian, median, bilateral. <code>02_smoothing_blurring.py</code></span></a>
-    <a href="#16"><i>3</i><span><b>Colour spaces.</b> BGR, HSV, L*a*b*. <code>03_color_spaces.py</code></span></a>
-    <a href="#20"><i>4</i><span><b>Thresholding.</b> One T, five flags, and Otsu. <code>01_simple</code>, <code>02_otsu_thresholding.py</code></span></a>
-    <a href="#24"><i>5</i><span><b>Adaptive threshold.</b> A T for every neighbourhood. <code>03_adaptive_thresholding.py</code></span></a>
+    <a href="#11"><i>2</i><span><b>Blurring.</b> Average, Gaussian, median, bilateral. <code>02_smoothing_blurring.py</code></span></a>
+    <a href="#18"><i>3</i><span><b>Colour spaces.</b> BGR, HSV, L*a*b*. <code>03_color_spaces.py</code></span></a>
+    <a href="#22"><i>4</i><span><b>Thresholding.</b> One T, five flags, and Otsu. <code>01_simple</code>, <code>02_otsu_thresholding.py</code></span></a>
+    <a href="#26"><i>5</i><span><b>Adaptive threshold.</b> A T for every neighbourhood. <code>03_adaptive_thresholding.py</code></span></a>
   </nav>
   <p style="margin-top:18px">Press a number to jump to that part. Every picture here was made by running the
   same OpenCV call the session script runs.</p>
@@ -133,7 +133,12 @@ body.grid #bar{display:none}
 <!-- ============================== 1 morphology ============================== -->
 <section class="slide pic" data-part="1">
   <img src="images/kernels.png" alt="the three structuring element shapes">
-  <p class="say">The <b>structuring element</b> is the shape of the window. Only the cells marked 1 are looked at.</p>
+  <p class="say">The <b>structuring element</b> is the shape of the window. Only the cells marked 1 are looked at &mdash; a 5 &times; 5 square reads all 25 cells, the disc 17, the cross only 9.</p>
+</section>
+
+<section class="slide pic" data-part="1">
+  <img src="images/structuring.gif" alt="what each structuring element changes, on one pixel and on the whole picture">
+  <p class="say">What that changes: the same erode, the same picture, three shapes. Fewer cells counted means fewer chances to find a dark neighbour, so the <b>cross eats least and the square most</b>.</p>
 </section>
 
 <section class="slide pic" data-part="1">
@@ -188,6 +193,11 @@ body.grid #bar{display:none}
 <section class="slide pic" data-part="2">
   <img src="images/gaussian_weights.png" alt="box weights against Gaussian weights">
   <p class="say"><code>GaussianBlur</code> is the same average with fairer votes: <b>close neighbours count more</b> than far ones.</p>
+</section>
+
+<section class="slide pic" data-part="2">
+  <img src="images/gaussian.gif" alt="a Gaussian blur worked out pixel by pixel">
+  <p class="say">The same window walk as <code>cv2.blur</code>, with the weights doing the work: the centre gets <b>36 times</b> the say of a corner. Each sum is checked against <code>cv2.GaussianBlur</code>.</p>
 </section>
 
 <section class="slide pic" data-part="2">
