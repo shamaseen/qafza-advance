@@ -277,6 +277,17 @@ ALEX = [("Out", "fully connected", "&ndash;", "1,000", "&ndash;", "&ndash;"), ("
         ("S4", "max pooling", "256", "13" + X_ + "13", "3" + X_ + "3", "2"), ("C3", "convolution", "256", "27" + X_ + "27", "5" + X_ + "5", "1"),
         ("S2", "max pooling", "96", "27" + X_ + "27", "3" + X_ + "3", "2"), ("C1", "convolution", "96", "55" + X_ + "55", "11" + X_ + "11", "4"),
         ("In", "input", "3 (RGB)", "227" + X_ + "227", "&ndash;", "&ndash;")]
+# --------------------------------------------- the architecture animations
+import arch_gifs as AG
+
+AG.gif_invariance(OUT)
+AG.gif_inception(OUT)
+AG.gif_residual(OUT)
+AG.gif_separable(OUT)
+SE_PICK = (0, 1, 2, 4, 5, 6)
+AG.gif_se(OUT, [maps[i].astype(np.uint8) for i in SE_PICK],
+          ["%d deg, %d x %d" % (BANK[i][2], BANK[i][1], BANK[i][1]) for i in SE_PICK])
+
 # ------------------------------------------------------------------- vgg.png
 # VGG16, counted rather than quoted: five conv blocks, then the dense head
 VGG = [(2, 64, 224), (2, 128, 112), (3, 256, 56), (3, 512, 28), (3, 512, 14)]   # (convs, maps, input size)
@@ -365,6 +376,7 @@ slides = [
                 ("a batch of 100", "<b>1.2 GB</b>, for this one layer")],
                "Training keeps every layer's output for the backward pass. Out of memory? Cut the <b>batch size</b> first."),
     deck.pic(3, "pool.gif", "Max pooling keeps the biggest number in each 2 &times; 2 block. There is nothing to learn &mdash; and the picture halves."),
+    deck.pic(3, "invar_shift.gif", "Slide the digit and the picture changes everywhere; after two poolings almost nothing changes. That is the translation invariance pooling buys you."),
     deck.pic(3, "pool_shrink.png", "Halve it three times and the face is still a face: fewer numbers to carry, and less room to overfit."),
     deck.table(3, "What MaxPooling2D asks you for", ("argument", "what it decides"),
                [("pool_size=2", "the block to take the maximum of: 2 &times; 2"),
@@ -378,11 +390,11 @@ slides = [
     spec(4, "AlexNet, 2012: the one that won", ALEX, "16.4% error against the runner-up's 26%, using dropout and data augmentation. <b>VGG</b> (2014) went further with nothing but 3 &times; 3 filters."),
     deck.pic(4, "aug.jpg", "AlexNet's other trick: make more training pictures by shifting, flipping, rotating and relighting the ones you already have."),
     deck.pic(4, "vgg.png", "VGGNet, the 2014 runner-up: no tricks, just 3 &times; 3 filters stacked deep. Simple enough to still be the first thing people copy."),
-    deck.pic(4, "inception.png", "GoogLeNet runs several window sizes side by side. The 1 &times; 1 layers shrink the depth first, so the big windows stay cheap."),
-    deck.pic(4, "skip.jpg", "Stack plain layers and the gradient fades before it reaches the start. A <b>skip connection</b> gives it a road home."),
+    deck.pic(4, "inception.gif", "GoogLeNet runs several window sizes side by side. The 1 &times; 1 layers shrink the depth first, so the big windows stay cheap."),
+    deck.pic(4, "residual_grad.gif", "Stack plain layers and the gradient fades before it reaches the start. A <b>skip connection</b> gives it a road home."),
     deck.pic(4, "residual.png", "A residual unit: two convolutions, and a wire that adds the input straight to the output."),
-    deck.pic(4, "separable.png", "Xception splits one convolution into space first, then depth &mdash; 8.6 times fewer weights for the same output."),
-    deck.pic(4, "senet.png", "SENet adds a tiny side network that learns which feature maps matter right now, and turns the rest down."),
+    deck.pic(4, "separable.gif", "Xception splits one convolution into space first, then depth &mdash; 8.6 times fewer weights for the same output."),
+    deck.pic(4, "se.gif", "SENet adds a tiny side network that learns which feature maps matter right now, and turns the rest down."),
     deck.pic(5, "seg.jpg", "Semantic segmentation labels every pixel &ldquo;coin&rdquo;; instance segmentation says <b>which</b> coin &mdash; so it can count."),
     deck.text(5, "You will rarely train from scratch",
               ["A network trained on a million photos has already learned edges, textures and shapes in its early layers, and none of that is specific to its thousand classes.",

@@ -121,8 +121,8 @@ body.grid #bar{display:none}
     <a href="#3"><i>1</i><span><b>Why CNNs.</b> A dense layer cannot afford a photo.</span></a>
     <a href="#5"><i>2</i><span><b>Convolution.</b> Windows, weights, strides, padding, feature maps.</span></a>
     <a href="#13"><i>3</i><span><b>Pooling.</b> Throwing detail away on purpose.</span></a>
-    <a href="#18"><i>4</i><span><b>The architectures.</b> LeNet to SENet.</span></a>
-    <a href="#28"><i>5</i><span><b>Beyond classification.</b> Segmentation, and borrowing a trained model.</span></a>
+    <a href="#19"><i>4</i><span><b>The architectures.</b> LeNet to SENet.</span></a>
+    <a href="#29"><i>5</i><span><b>Beyond classification.</b> Segmentation, and borrowing a trained model.</span></a>
   </nav>
   <p style="margin-top:18px">Press a number to jump to a part. <b>d</b> draws on any slide; <b>b</b> opens a blank whiteboard.</p>
 </section>
@@ -205,6 +205,11 @@ body.grid #bar{display:none}
 </section>
 
 <section class="slide pic" data-part="3">
+  <img src="images/invar_shift.gif" alt="invar shift">
+  <p class="say">Slide the digit and the picture changes everywhere; after two poolings almost nothing changes. That is the translation invariance pooling buys you.</p>
+</section>
+
+<section class="slide pic" data-part="3">
   <img src="images/pool_shrink.png" alt="pool shrink">
   <p class="say">Halve it three times and the face is still a face: fewer numbers to carry, and less room to overfit.</p>
 </section>
@@ -258,12 +263,12 @@ body.grid #bar{display:none}
 </section>
 
 <section class="slide pic" data-part="4">
-  <img src="images/inception.png" alt="inception">
+  <img src="images/inception.gif" alt="inception">
   <p class="say">GoogLeNet runs several window sizes side by side. The 1 &times; 1 layers shrink the depth first, so the big windows stay cheap.</p>
 </section>
 
 <section class="slide pic" data-part="4">
-  <img src="images/skip.jpg" alt="skip">
+  <img src="images/residual_grad.gif" alt="residual grad">
   <p class="say">Stack plain layers and the gradient fades before it reaches the start. A <b>skip connection</b> gives it a road home.</p>
 </section>
 
@@ -273,12 +278,12 @@ body.grid #bar{display:none}
 </section>
 
 <section class="slide pic" data-part="4">
-  <img src="images/separable.png" alt="separable">
+  <img src="images/separable.gif" alt="separable">
   <p class="say">Xception splits one convolution into space first, then depth &mdash; 8.6 times fewer weights for the same output.</p>
 </section>
 
 <section class="slide pic" data-part="4">
-  <img src="images/senet.png" alt="senet">
+  <img src="images/se.gif" alt="se">
   <p class="say">SENet adds a tiny side network that learns which feature maps matter right now, and turns the rest down.</p>
 </section>
 
