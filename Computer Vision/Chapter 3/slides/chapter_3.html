@@ -440,6 +440,9 @@ addEventListener('keydown', e => {
   else if (k === 'p') print();
 });
 
+/* ---- clicks: never turn the page. The keyboard is the only way to change slides,
+   so drawing on a slide or pointing at it cannot skip it. Clicks still follow a
+   link and pick a slide in the grid. ------------------------------------------ */
 addEventListener('click', e => {
   if (drawing || e.target.closest('#wbar')) return;
   if (help.classList.contains('on')) { help.classList.remove('on'); return; }
@@ -453,7 +456,6 @@ addEventListener('click', e => {
     if (link.hash && link.hash.length > 1) { show(parseInt(link.hash.slice(1)) - 1); e.preventDefault(); }
     return;
   }
-  show(i + 1);
 });
 
 addEventListener('resize', size);
