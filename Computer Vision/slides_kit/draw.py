@@ -12,6 +12,11 @@ SERIF   = "/usr/share/fonts/opentype/stix-word/STIX-Regular.otf"
 SERIF_B = "/usr/share/fonts/opentype/stix-word/STIX-Bold.otf"
 MONO    = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 MONO_B  = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+# Arabic needs its own face: the STIX and JetBrains faces carry no Arabic glyphs.
+# Pillow must be built with raqm, or the letters come out unjoined and reversed --
+# check it with PIL.features.check("raqm") in any build that draws Arabic.
+ARABIC  = "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf"
+ARABIC_B = "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf"
 
 INK   = (22, 36, 46)
 QUIET = (90, 107, 118)
@@ -32,7 +37,8 @@ _fonts = {}
 def font(px, kind="serif"):
     key = (round(px * SS), kind)
     if key not in _fonts:
-        path = {"serif": SERIF, "bold": SERIF_B, "mono": MONO, "monob": MONO_B}[kind]
+        path = {"serif": SERIF, "bold": SERIF_B, "mono": MONO, "monob": MONO_B,
+                "ar": ARABIC, "arb": ARABIC_B}[kind]
         size = key[0]
         if kind in ("serif", "bold"):
             size = int(round(size * 1.12))
