@@ -14,7 +14,7 @@ cv2.imshow('opencv_logo', image)
 
 # ------------------- Flip -------------------
 # Horizontally
-flipped = cv2.flip(image, 1)
+flipped = cv2.flip(image, 1) # Y 
 cv2.imshow("Flipped Horizontally", flipped)
 
 # Vertically

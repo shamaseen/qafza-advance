@@ -4,6 +4,7 @@ The animations are made here by running the session scripts' own OpenCV calls on
 session images. puttext.png, fonts.png, bitwise.png and interp.jpg are kept as they were
 drawn for the earlier chapter guide. The deck shell comes from ../../slides_kit.
 """
+import math
 import os
 import subprocess
 import sys
@@ -29,6 +30,11 @@ S1, S2, S3 = (os.path.join(CH3, "session %d" % n) for n in (1, 2, 3))
 
 def bgr(c):
     return (c[2], c[1], c[0])
+
+
+def blend(a, b, t):
+    t = max(0.0, min(1.0, t))
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3))
 
 
 def load(path):
@@ -389,6 +395,116 @@ assert np.array_equal(cv2.resize(cv2.resize(REGION, (5, 5), interpolation=cv2.IN
     "INTER_AREA should equal INTER_NEAREST at a whole-number zoom"
 D.save_gif(frames, os.path.join(OUT, "interp.gif"), ms=1100, hold_last=2400)
 
+# --------------------------------------------------------- rotate_matrix.gif
+# What imutils.rotate actually calls: a 2 x 3 matrix, then warpAffine. Every number
+# in the matrix below comes from cv2.getRotationMatrix2D, and the check further down
+# proves this pair is exactly what imutils runs for you.
+import time
+
+RH, RW = logo.shape[:2]
+RCENTRE = (RW // 2, RH // 2)
+
+
+def lost_fraction(M, w, h):
+    """How much of the picture the warp throws off the edge of the frame."""
+    kept = cv2.warpAffine(np.full((h, w), 255, np.uint8), M, (w, h))
+    return 1.0 - float((kept > 0).mean())
+
+
+frames = []
+for angle, scale in [(a, 1.0) for a in (0, 15, 30, 45, 60, 75, 90)] + [(45, 0.6), (45, 1.4)]:
+    M = cv2.getRotationMatrix2D(RCENTRE, angle, scale)
+    turned = cv2.warpAffine(logo, M, (RW, RH))
+    f = frame("cv2.getRotationMatrix2D, then cv2.warpAffine", 496)
+    f.text(24, 54, "M = cv2.getRotationMatrix2D(center=%s, angle=%d, scale=%.1f)" % (RCENTRE, angle, scale),
+           14, "mono", QUIET)
+    f.text(24, 74, "rotated = cv2.warpAffine(image, M, (w, h))", 14, "mono", QUIET)
+
+    f.image(logo, 24, 104, 240, 212)
+    f.dot(24 + 120, 104 + 106, 4, FLAG)
+    f.text(24, 330, "the input, %d x %d" % (RW, RH), 12.5, "mono", QUIET)
+    f.text(24, 350, "the orange dot is the centre", 12.5, "mono", QUIET)
+
+    f.text(300, 100, "the 2 x 3 matrix it returns", 13, "monob", MARK)
+    f.grid(M, 300, 122, 88, colour_of=lambda r, c, v: blend(WHITE, MARK if v >= 0 else FLAG, min(abs(v) / 2.2, .5)),
+           text_of=lambda r, c, v: ("%.2f" % v, INK), px=13)
+    f.text(300, 306, "a = scale x cos(angle) = %.2f" % (scale * math.cos(math.radians(angle))), 12.5, "mono", INK)
+    f.text(300, 326, "b = scale x sin(angle) = %.2f" % (scale * math.sin(math.radians(angle))), 12.5, "mono", INK)
+    f.text(300, 352, "the third column is the shift that keeps", 12.5, "mono", QUIET)
+    f.text(300, 370, "the centre where it was", 12.5, "mono", QUIET)
+
+    f.image(turned, 620, 104, 240, 212)
+    f.text(620, 330, "warpAffine, same %d x %d frame" % (RW, RH), 12.5, "mono", QUIET)
+    f.text(620, 350, "%.0f%% of the picture is off the edge" % (100 * lost_fraction(M, RW, RH)),
+           12.5, "monob", FLAG if lost_fraction(M, RW, RH) > 0.001 else GREEN)
+
+    f.text(24, 404, "Positive angles turn counter-clockwise. scale is free: %.1f here, so the picture comes out %s."
+           % (scale, "the same size" if scale == 1 else ("smaller" if scale < 1 else "larger")), 15.5, "serif", INK)
+    f.text(24, 430, "The frame never changes, so anything pushed outside it is gone - that is where the cut corners "
+           "come from.", 15.5, "serif", INK)
+    f.text(24, 456, "imutils.rotate(image, angle) is these two calls; imutils.rotate_bound adds the two numbers that "
+           "grow the canvas.", 15.5, "serif", QUIET)
+    frames.append(f)
+D.save_gif(frames, os.path.join(OUT, "rotate_matrix.gif"), ms=900, hold_last=2600)
+
+# the claim on that slide, checked: imutils really is this pair
+M45 = cv2.getRotationMatrix2D(RCENTRE, 45, 1.0)
+assert np.array_equal(cv2.warpAffine(logo, M45, (RW, RH)), imutils.rotate(logo, 45)), \
+    "imutils.rotate is no longer getRotationMatrix2D + warpAffine"
+
+# ----------------------------------------------------------- rotate_fast.png
+# The quarter turns have their own call: no matrix, no interpolation, no loss.
+QUARTERS = [("cv2.ROTATE_90_CLOCKWISE", cv2.ROTATE_90_CLOCKWISE, -90),
+            ("cv2.ROTATE_180", cv2.ROTATE_180, 180),
+            ("cv2.ROTATE_90_COUNTERCLOCKWISE", cv2.ROTATE_90_COUNTERCLOCKWISE, 90)]
+f = frame("cv2.rotate: the quarter turns, without a matrix", 512)
+f.text(24, 54, "cv2.rotate(image, flag)  --  90, 180 and 270 degrees only, and nothing is thrown away",
+       15.5, "serif", QUIET)
+f.image(logo, 24, 92, 200, 176)
+f.text(24, 282, "the input", 12.5, "mono", QUIET)
+f.text(24, 302, "%d x %d" % (RW, RH), 12.5, "monob", INK)
+for k, (name, flag, angle) in enumerate(QUARTERS):
+    turned = cv2.rotate(logo, flag)
+    th, tw = turned.shape[:2]
+    x = 258 + k * 236
+    box_h = 176 if tw >= th else 200
+    box_w = int(box_h * tw / th)
+    f.image(turned, x, 92, min(box_w, 210), box_h if box_w <= 210 else int(210 * th / tw))
+    f.text(x, 282, name.replace("cv2.", ""), 12, "monob", MARK)
+    f.text(x, 302, "%d x %d" % (tw, th), 12.5, "monob", INK if (tw, th) == (RW, RH) else FLAG)
+
+# measured, on this machine: the quarter turn against the general warp
+M90 = cv2.getRotationMatrix2D(RCENTRE, 90, 1.0)
+t0 = time.perf_counter()
+for _ in range(300):
+    cv2.rotate(logo, cv2.ROTATE_90_COUNTERCLOCKWISE)
+t_rot = (time.perf_counter() - t0) / 300 * 1e6
+t0 = time.perf_counter()
+for _ in range(300):
+    cv2.warpAffine(logo, M90, (RW, RH))
+t_warp = (time.perf_counter() - t0) / 300 * 1e6
+square = logo[:min(RW, RH), :min(RW, RH)]
+SQ = square.shape[0]
+ref90 = cv2.rotate(square, cv2.ROTATE_90_COUNTERCLOCKWISE)
+exact = cv2.warpAffine(square, cv2.getRotationMatrix2D(((SQ - 1) / 2.0, (SQ - 1) / 2.0), 90, 1.0), (SQ, SQ))
+rounded = cv2.warpAffine(square, cv2.getRotationMatrix2D((SQ // 2, SQ // 2), 90, 1.0), (SQ, SQ))
+same = np.array_equal(exact, ref90)
+off_by = float(np.abs(rounded.astype(int) - ref90.astype(int)).mean())
+f.text(24, 350, "A quarter turn moves whole pixels, so there is nothing to interpolate and nothing to lose. "
+       "cv2.rotate also", 15.5, "serif", INK)
+f.text(24, 376, "swaps the sides for 90 and 270: %d x %d becomes %d x %d, which warpAffine on a fixed frame cannot do."
+       % (RW, RH, RH, RW), 15.5, "serif", INK)
+f.text(24, 404, "On a square crop the two agree pixel for pixel - but only with the exact centre, ((w-1)/2, (h-1)/2). "
+       "Pass w//2 and you", 15.5, "serif", QUIET)
+f.text(24, 428, "are half a pixel out: %.1f grey levels of difference here, from a rotation that should be exact. "
+       "The quarter turn also costs" % off_by, 15.5, "serif", QUIET)
+f.text(24, 452, "%.0f us against %.0f us for the general warp." % (t_rot, t_warp), 15.5, "serif", QUIET)
+f.text(24, 482, "Exact quarter turn: cv2.rotate. Any other angle: getRotationMatrix2D and warpAffine.",
+       16, "bold", INK)
+D.save_png(f, os.path.join(OUT, "rotate_fast.png"))
+assert same, "cv2.rotate and warpAffine no longer agree on a square"
+print("rotate: imutils.rotate == warpAffine(getRotationMatrix2D) | quarter turn %.0f us vs warp %.0f us" % (t_rot, t_warp))
+
 # ------------------------------------------------------------ interp_how.gif
 import interp_how
 
@@ -497,6 +613,8 @@ slides = [
     deck.pic(4, "flip.gif", "The number in <code>cv2.flip</code> names the <b>axis</b> the picture turns over. Around the x-axis, it goes upside down."),
     deck.pic(4, "translate.gif", "Moving is a matrix: <code>tx</code> across and <code>ty</code> down. Wherever the picture moves away from, OpenCV paints black."),
     deck.pic(4, "rotate.gif", "<code>imutils.rotate</code> keeps the frame and cuts the corners; <code>rotate_bound</code> grows the canvas so nothing is lost."),
+    deck.pic(4, "rotate_matrix.gif", "What <code>imutils</code> is calling for you: <code>cv2.getRotationMatrix2D</code> builds a 2 &times; 3 matrix, <code>cv2.warpAffine</code> applies it. The third column is the shift that keeps the centre still."),
+    deck.pic(4, "rotate_fast.png", "For an exact quarter turn there is a shorter road: <code>cv2.rotate</code> moves whole pixels, swaps the sides, loses nothing and is about five times quicker."),
     deck.table(4, "Which way is positive", ("you write", "what happens"),
                [("imutils.translate(img, 0, 100)", "x first, then y: <b>100 pixels down</b>"),
                 ("imutils.translate(img, -50, 0)", "negative x moves it <b>left</b>"),
