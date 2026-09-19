@@ -122,8 +122,8 @@ body.grid #bar{display:none}
   <nav class="toc">
     <a href="#3"><i>1</i><span><b>Sobel and Scharr.</b> Measuring how fast brightness changes. <code>01_opencv_sobel_scharr.py</code></span></a>
     <a href="#6"><i>2</i><span><b>Magnitude and orientation.</b> How strong an edge is, and which way it faces. <code>02_opencv_magnitude_orientation.py</code></span></a>
-    <a href="#8"><i>3</i><span><b>Inside Canny.</b> Blur, gradient, thin, two thresholds, hysteresis. <code>01_opencv_canny.py</code></span></a>
-    <a href="#11"><i>4</i><span><b>Thresholds, then contours.</b> Wide, mid, tight, letting the image decide &mdash; and findContours. <code>02_auto_canny.py</code></span></a>
+    <a href="#8"><i>3</i><span><b>Inside Canny.</b> Blur, gradient, thin, and two thresholds. <code>01_opencv_canny.py</code></span></a>
+    <a href="#10"><i>4</i><span><b>Thresholds, then contours.</b> Wide, mid, tight, letting the image decide &mdash; and findContours. <code>02_auto_canny.py</code></span></a>
   </nav>
   <p style="margin-top:18px">An <b>edge</b> is simply a place where the brightness changes quickly.
   Everything in these two sessions is a way of measuring that change.</p>
@@ -177,11 +177,6 @@ body.grid #bar{display:none}
   <img src="images/canny_steps.gif" alt="the five steps inside cv2.Canny">
   <p class="say">Canny is not one idea but five in a row. The result is edges that are <b>one pixel thin and joined up</b>,
   which a plain Sobel picture never is.</p>
-</section>
-
-<section class="slide pic" data-part="3">
-  <img src="images/hysteresis.gif" alt="hysteresis spreading from strong edges">
-  <p class="say">Two thresholds instead of one: a strong pixel starts an edge, and a <b>weak pixel is kept only if it is joined to one</b>.</p>
 </section>
 
 <section class="slide" data-part="3">

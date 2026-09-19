@@ -259,58 +259,6 @@ f.text(610, 244, "rounded before thinning.", 15, "serif", QUIET)
 frames.append(f)
 D.save_gif(frames, os.path.join(OUT, "canny_steps.gif"), ms=2200)
 
-# =============================================================== E5 hysteresis.gif
-cand_all = strong | weak
-score = cv2.boxFilter((weak & edges).astype(np.float32), -1, (80, 80), normalize=False) + \
-        cv2.boxFilter(dropped.astype(np.float32), -1, (80, 80), normalize=False)
-hy, hx = np.unravel_index(score.argmax(), score.shape)
-hy0 = int(np.clip(hy - 40, 0, blur.shape[0] - 80)); hx0 = int(np.clip(hx - 40, 0, blur.shape[1] - 80))
-S2 = (slice(hy0, hy0 + 80), slice(hx0, hx0 + 80))
-st, wk, ca = strong[S2], weak[S2], cand_all[S2]
-reached = st.copy()
-waves = [reached.copy()]
-K8 = np.ones((3, 3), np.uint8)
-while True:
-    grown = (cv2.dilate(reached.astype(np.uint8), K8) > 0) & ca
-    if np.array_equal(grown, reached):
-        break
-    reached = grown
-    waves.append(reached.copy())
-pick = sorted(set(np.linspace(0, len(waves) - 1, min(len(waves), 26)).round().astype(int)))
-frames = []
-for n, idx in enumerate(pick + [pick[-1]] * 3):
-    rc = waves[idx]
-    last = n >= len(pick)
-    view = np.zeros((80, 80, 3), np.uint8)
-    view[wk & ~rc] = (40, 40, 110) if last else (52, 104, 235)
-    view[wk & rc] = (214, 150, 42)
-    view[st] = (255, 255, 255)
-    f = Frame(W, 420)
-    f.text(24, 22, "Hysteresis: a weak edge survives only if it touches a strong one", 22, "bold")
-    f.text(24, 52, "the last step of cv2.Canny, spreading outwards from every strong pixel", 14, "serif", QUIET)
-    f.image(view, 24, 80, 320, 320, nearest=True)
-    ovx, ovy, ovw, ovh = 666, 214, 270, 164
-    f.image(final_view if last else colour_th(strong, weak), ovx, ovy, ovw, ovh)
-    f.rect(ovx + hx0 * ovw / 350, ovy + hy0 * ovh / 213, ovx + (hx0 + 80) * ovw / 350, ovy + (hy0 + 80) * ovh / 213, outline=FLAG, w=2)
-    f.text(ovx + ovw / 2, ovy + ovh + 16, "where the zoom is", 12, "serif", QUIET, anchor="ma")
-    lg = [((255, 255, 255), "strong: above 150, kept for certain", int(st.sum())),
-          (MARK, "weak, reached from a strong pixel: kept", int((wk & rc).sum())),
-          (FLAG, "weak, not reached yet", int((wk & ~rc).sum()))]
-    if last:
-        lg[2] = ((110, 40, 40), "weak, never reached: thrown away", int((wk & ~rc).sum()))
-    for j, (col, text, cnt) in enumerate(lg):
-        y = 106 + j * 34
-        f.rect(362, y - 9, 380, y + 9, fill=col, outline=(90, 100, 108))
-        f.text(390, y, text, 13, "serif", INK, anchor="lm")
-        f.text(390, y + 16, "%d px" % cnt, 12, "mono", QUIET, anchor="lm")
-    f.text(362, 222, "step %d of %d" % (min(idx, len(waves) - 1), len(waves) - 1), 14, "monob", INK)
-    f.text(362, 290, "A long faint edge is kept when one end", 15, "serif", INK)
-    f.text(362, 312, "is strong. A faint speck on its own", 15, "serif", INK)
-    f.text(362, 334, "is not -- that is the whole point", 15, "serif", INK)
-    f.text(362, 356, "of two thresholds instead of one.", 15, "serif", INK)
-    frames.append(f)
-D.save_gif(frames, os.path.join(OUT, "hysteresis.gif"), ms=180)
-
 # =============================================================== E6 canny_thresholds.png
 f = Frame(W, 400)
 f.text(24, 22, "Wide, mid and tight: the same call with three pairs of thresholds", 22, "bold")
@@ -349,7 +297,7 @@ for r, p in enumerate(paths):
 f.im.save(os.path.join(OUT, "auto_canny.png"), optimize=True)
 
 # =============================================================== contact sheet
-names = ["sobel.gif", "sobel_xy.png", "orientation.png", "canny_steps.gif", "hysteresis.gif", "canny_thresholds.png", "auto_canny.png"]
+names = ["sobel.gif", "sobel_xy.png", "orientation.png", "canny_steps.gif", "canny_thresholds.png", "auto_canny.png"]
 thumbs = []
 for n in names:
     im = Image.open(os.path.join(OUT, n))
@@ -365,5 +313,5 @@ sheet.save(os.path.join(HERE, "_contact_edges.png"))
 for n in names:
     im = Image.open(os.path.join(OUT, n))
     print("%-22s %4d frames  %6.0f KB" % (n, getattr(im, "n_frames", 1), os.path.getsize(os.path.join(OUT, n)) / 1024))
-print("sobel patch y=%d x=%d | canny IoU vs cv2 %.3f | hysteresis waves %d | strong %d weak %d dropped %d"
-      % (PY, PX, IOU, len(waves), strong.sum(), weak.sum(), dropped.sum()))
+print("sobel patch y=%d x=%d | canny IoU vs cv2 %.3f | strong %d weak %d dropped %d"
+      % (PY, PX, IOU, strong.sum(), weak.sum(), dropped.sum()))
