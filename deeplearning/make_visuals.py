@@ -1140,4 +1140,7 @@ if __name__ == "__main__":
     assert sm < 0.1 and lg > 1.4 and 0.9 < nm < 1.1, \
         "the normalisation demo did not separate - retune"
     assert raw_sd < 0.2 and bn_sd > 0.9, "the batch-norm demo did not separate"
-    print("\nall seventeen written to", out)
+    import make_visuals_training as T          # the training-deep-networks pictures
+    T.main(out)
+
+    print("\nall twenty-five written to", out)

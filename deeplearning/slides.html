@@ -151,15 +151,17 @@ body.drawing #wbar{display:flex}
   <footer><span>Slides for the theory, one notebook to train it</span><span>press → to start</span></footer>
 </section>
 <section class="slide">
-  <h2>Seven steps, one loop</h2>
+  <h2>Nine steps, one loop</h2>
   <nav class="toc">
     <a href="#5"><i>1</i><span><b>Tensors.</b> The thing a network moves around.</span></a>
     <a href="#6"><i>2</i><span><b>One neuron, by hand.</b> Forward, error, nudge &mdash; in numpy, nothing hidden.</span></a>
     <a href="#13"><i>3</i><span><b>The same thing in Keras.</b> Sixteen lines become three.</span></a>
-    <a href="#14"><i>4</i><span><b>A first real network.</b> A hidden layer, and 70,000 photos.</span></a>
-    <a href="#18"><i>5</i><span><b>Normalisation.</b> Keeping the numbers in a range that can train.</span></a>
-    <a href="#20"><i>6</i><span><b>Overfitting and dropout.</b> The failure you will actually hit.</span></a>
-    <a href="#25"><i>7</i><span><b>Transfer learning.</b> Start from someone else&rsquo;s model.</span></a>
+    <a href="#14"><i>4</i><span><b>A first real network.</b> A hidden layer, 70,000 photos, and the last layer that decides the task.</span></a>
+    <a href="#19"><i>5</i><span><b>Signals that survive depth.</b> Activations, initialisation, batch normalisation.</span></a>
+    <a href="#24"><i>6</i><span><b>Making it train.</b> Optimisers, learning-rate schedules, gradient clipping.</span></a>
+    <a href="#28"><i>7</i><span><b>Overfitting.</b> Dropout, l1, l2, max-norm &mdash; the failure you will actually hit.</span></a>
+    <a href="#34"><i>8</i><span><b>The Keras toolkit.</b> Callbacks, the three APIs, and which knobs to turn.</span></a>
+    <a href="#39"><i>9</i><span><b>Transfer learning.</b> Start from someone else&rsquo;s model.</span></a>
   </nav>
   <p class="wide" style="margin-top:20px">Parts 1 and 2 are plain numpy. Everything
   after that is the same loop with a nicer wrapper around it.</p>
@@ -357,6 +359,17 @@ Dense(10, "softmax")</pre>
   A <code>Conv2D(64, 3)</code> doing the same job needs <b>640</b> — and stays 640
   however big the picture gets.</p>
 </section>
+
+<section class="slide" data-part="4">
+  <h2>The last layer decides the task</h2>
+  <ul style="max-width:46ch">
+    <li><b>Regression</b> &mdash; one unit per number, <b>no activation</b>, loss <code>mse</code></li>
+    <li><b>Binary</b> &mdash; one unit, <b>sigmoid</b>, loss <code>binary_crossentropy</code></li>
+    <li><b>One label of many</b> &mdash; one unit per class, <b>softmax</b>, loss <code>sparse_categorical_crossentropy</code></li>
+    <li><b>Several labels at once</b> &mdash; one unit per class, <b>sigmoid</b> on each, <code>binary_crossentropy</code></li>
+  </ul>
+  <p class="wide" style="margin-top:22px">The hidden layers never change. Getting this pair wrong is the most common first bug.</p>
+</section>
 <section class="slide" data-part="4">
   <h2>Watch both curves, never just one</h2>
   <img src="images/05_loss_curve.gif" alt="training and validation loss falling together">
@@ -383,7 +396,48 @@ Dense(10, "softmax")</pre>
   network has collapsed to a spike at zero — <b>spread 0.015</b>, nothing left to
   learn from. Normalised, every layer keeps a healthy spread of <b>1.00</b>.</p>
 </section>
+
+<section class="slide pic" data-part="5">
+  <img src="images/20_activations_zoo.png" alt="eight activation functions with their derivatives">
+  <p class="say">Eight ways to bend the line, each with its slope underneath. <b>RReLU</b> is Leaky with a random slope, picked per batch. The slope is what the gradient gets multiplied by, and <b>sigmoid&rsquo;s never exceeds 0.25</b> &mdash; twenty layers of that is 9e-13.</p>
+</section>
+
+<section class="slide pic" data-part="5">
+  <img src="images/21_vanishing.gif" alt="a gradient vanishing, exploding and holding">
+  <p class="say">The same gradient walked back through twenty layers. Sigmoid with Glorot fades to <b>2.4e-13</b>; <code>N(0, 1)</code> weights blow up to <b>6.2e+16</b>; ReLU with He init arrives at <b>0.63</b>.</p>
+</section>
+
+<section class="slide pic" data-part="5">
+  <img src="images/22_init.png" alt="the forward spread under three initialisations">
+  <p class="say">The forward pass has the same problem. <b>He</b> sizes the weights to the fan-in and holds the spread for twenty layers; Keras calls it <code>kernel_initializer="he_normal"</code>, and defaults to Glorot.</p>
+</section>
+
+<section class="slide pic" data-part="6">
+  <img src="images/23_optimisers.gif" alt="six optimisers descending one narrow valley">
+  <p class="say">Six optimisers, one valley, one tuned rate each. Plain <b>SGD never reaches the floor</b> in 60 steps; momentum carries it along the valley instead of across it; the adaptive ones scale each direction separately.</p>
+</section>
+
+<section class="slide pic" data-part="6">
+  <img src="images/24_lr_schedules.png" alt="four learning-rate schedules and the loss each produced">
+  <p class="say">The rate on the left, the loss it produced on the right. A high constant rate moves fast but <b>cannot settle</b> &mdash; it still jumps 0.0093 a step at the end, against 0.0002 for 1cycle.</p>
+</section>
+
+<section class="slide pic" data-part="6">
+  <img src="images/25_clipping.gif" alt="a run diverging without gradient clipping">
+  <p class="say">One cliff in the loss is enough: the unclipped run is thrown out to <b>|w| = 50</b> and never returns, while <code>clipvalue=5</code> walks down to 0.77. The cap is on the step, not on the loss.</p>
+</section>
+
 <section class="slide" data-part="6">
+  <h2>Which optimiser to use</h2>
+  <ul style="max-width:46ch">
+    <li><b>Adam</b> or <b>Nadam</b> &mdash; the default: it adapts per weight, so a rough rate still trains</li>
+    <li><b>AdamW</b> when you want weight decay done properly</li>
+    <li><b>SGD with momentum</b> still wins benchmarks, but you pay in tuning</li>
+    <li><b>The learning rate is the one that matters.</b> Try 1e-3, then 3&times; either way</li>
+  </ul>
+  <p class="wide" style="margin-top:22px">Clipping is for a run that explodes, not a default: <code>clipnorm=1.0</code> caps the whole gradient.</p>
+</section>
+<section class="slide" data-part="7">
   <h2 class="wide">Too simple, about right, too complex</h2>
   <img src="images/17_underfit_overfit.png" alt="the same data fitted by a 1-unit, a 12-unit and a 256-unit network">
   <p class="wide" style="margin-top:14px;max-width:none"><b>Underfitting</b> scores
@@ -391,21 +445,21 @@ Dense(10, "softmax")</pre>
   what it can see. <b>Overfitting</b> is perfect on training and worse on
   validation. The gap is the diagnostic; neither score means much alone.</p>
 </section>
-<section class="slide" data-part="6">
+<section class="slide" data-part="7">
   <h2 class="wide">When they separate, it is memorising</h2>
   <img src="images/06_overfitting.png" alt="training loss falling while validation loss rises">
   <p style="margin-top:16px;text-align:center;max-width:none">64 hidden units for
   40 noisy points. Validation bottoms at <b>epoch 63</b>, then climbs for the
   remaining 437 while training keeps falling.</p>
 </section>
-<section class="slide" data-part="6">
+<section class="slide" data-part="7">
   <h2>Dropout: a different half, every step</h2>
   <img src="images/07_dropout.gif" alt="a network with random units switched off each step">
   <p style="margin-top:14px;text-align:center;max-width:none">No unit can rely on
   any other being there, so none can become the one that memorises example 412.
   <b>At test time everything is back on.</b></p>
 </section>
-<section class="slide" data-part="6">
+<section class="slide" data-part="7">
   <h2 class="wide">How much dropout? Measure it</h2>
   <div class="row">
     <div class="col" style="flex:1.5"><img src="images/16_dropout_accuracy.png"
@@ -419,7 +473,7 @@ Dense(10, "softmax")</pre>
     </div>
   </div>
 </section>
-<section class="slide" data-part="6">
+<section class="slide" data-part="7">
   <h2>What to do about it, in this order</h2>
   <ul style="max-width:44ch">
     <li><b>More data</b> — always the best answer when you can get it</li>
@@ -433,17 +487,87 @@ Dense(10, "softmax")</pre>
   <p class="wide" style="margin-top:26px">Early stopping costs you 5,000 images
   you can never train on. It buys the only honest measurement you have.</p>
 </section>
-<section class="slide" data-part="7">
+
+<section class="slide pic" data-part="7">
+  <img src="images/26_regularisers.png" alt="weight histograms under four penalties">
+  <p class="say">The same network under four penalties. <b>l2</b> leaves no weight large, <b>l1</b> drives 99% of them to zero exactly &mdash; that is the one that prunes &mdash; and <b>max-norm</b> caps each unit's vector at 1.00.</p>
+</section>
+
+<section class="slide pic" data-part="8">
+  <img src="images/27_callbacks.gif" alt="a training run watched by two callbacks">
+  <p class="say">A real run, watched. Validation bottoms out at <b>epoch 41</b> and climbs; the checkpoint was written 32 times, the last one there; <code>EarlyStopping(patience=8)</code> stopped it at 49 and rewound.</p>
+</section>
+
+<section class="slide" data-part="8">
+  <h2>Three ways to build the same model</h2>
+  <ul style="max-width:46ch">
+    <li><b>Sequential</b> &mdash; a straight stack. Most of what you will build</li>
+    <li><b>Functional</b> &mdash; you wire the tensors, so a layer can take two inputs or feed two heads</li>
+    <li><b>Subclassing</b> &mdash; you write <code>call()</code>, so the graph can change per batch</li>
+    <li>Subclassing costs you <code>summary()</code>, plotting and some saving: Keras can no longer see the graph</li>
+  </ul>
+  <p class="wide" style="margin-top:22px">Use the simplest one the model allows.</p>
+</section>
+
+<section class="slide" data-part="8">
+  <h2>Saving, and the callbacks worth having</h2>
+  <ul style="max-width:46ch">
+    <li><code>model.save("m.keras")</code> writes architecture, weights and optimiser state</li>
+    <li><b>ModelCheckpoint(save_best_only=True)</b> &mdash; the file is the best epoch, not the last</li>
+    <li><b>EarlyStopping(patience, restore_best_weights=True)</b> &mdash; stop, then rewind</li>
+    <li><b>ReduceLROnPlateau</b> &mdash; its patience must be smaller than EarlyStopping's, or it never fires</li>
+    <li><b>A custom callback</b> is one <code>on_epoch_end(self, epoch, logs)</code></li>
+  </ul>
+</section>
+
+<section class="slide" data-part="8">
+  <h2>Which knobs to turn first</h2>
+  <ul style="max-width:46ch">
+    <li><b>Learning rate</b> &mdash; it moves the result more than everything else together</li>
+    <li><b>Number of layers</b> &mdash; deeper reuses features; add until validation stops improving</li>
+    <li><b>Neurons per layer</b> &mdash; too big is fine if you regularise, too small cannot be fixed</li>
+    <li><b>Batch size</b> &mdash; as large as memory allows, with a warmup</li>
+    <li>Everything else: take the defaults on the next slide</li>
+  </ul>
+  <p class="wide" style="margin-top:22px">Random search, not a grid: most hyperparameters do not matter.</p>
+</section>
+
+<section class="slide" data-part="8">
+  <h2>The default recipe</h2>
+  <ul style="max-width:46ch">
+    <li><b>He init</b> with <b>ReLU</b> &mdash; swap in ELU, GELU or Swish if it stalls</li>
+    <li><b>Batch normalisation</b> once it is deep, or the inputs are not scaled</li>
+    <li><b>Adam</b> at 1e-3, with a <b>1cycle</b> schedule</li>
+    <li><b>Early stopping</b> always; <b>l2</b> or <b>dropout</b> once you see it overfit</li>
+    <li><b>Transfer learning</b> before anything clever</li>
+  </ul>
+  <p class="wide" style="margin-top:22px">Change one thing at a time and let the validation curve decide.</p>
+</section>
+<section class="slide" data-part="9">
   <img class="fill" src="images/19_feature_extraction_vs_finetuning.png" alt="feature extraction with frozen layers beside fine-tuning with every layer trainable">
   <footer><span>Diagram: thuwarakesh.medium.com</span><span></span></footer>
 </section>
-<section class="slide" data-part="7">
+<section class="slide" data-part="9">
   <h2 class="wide">The order is the part people get wrong</h2>
   <img src="images/18_transfer_vs_finetune.png" alt="stage one trains only the head at a normal learning rate, stage two unfreezes the top at a much lower one">
   <p class="wide" style="margin-top:14px;max-width:none">Do stage 1 first. A brand
   new head sends <b>large</b> gradients backwards on its first steps, and unfreezing
   before it has settled wrecks the very features you borrowed. Then unfreeze &mdash;
   often only the top blocks &mdash; at a learning rate <b>10 to 100 times lower</b>.</p>
+</section>
+
+<section class="slide" data-part="9">
+  <h2>When there is no trained model to borrow</h2>
+  <ul style="max-width:46ch">
+    <li><b>Unsupervised pretraining</b> &mdash; plenty of unlabelled data, almost no labels: train an autoencoder or a
+      GAN on the lot, keep the lower layers, put a small head on top</li>
+    <li><b>Pretraining on an auxiliary task</b> &mdash; make a task you do have labels for. Faces: train on
+      &ldquo;are these two photos the same person&rdquo;, then reuse the features</li>
+    <li><b>Self-supervision</b> &mdash; the same idea, labels taken from the data itself: mask a word, hide a patch,
+      predict what was removed</li>
+  </ul>
+  <p class="wide" style="margin-top:22px">All three buy the same thing: layers that already know your kind of data,
+  so the labels you do have go on the part that is actually specific to your task.</p>
 </section>
 <section class="slide">
   <h2 class="wide">Your turn: train it on EMNIST</h2>
