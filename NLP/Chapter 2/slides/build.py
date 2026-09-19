@@ -295,8 +295,8 @@ for step in range(1, len(STEPS) + 1):
     f = frame("Stopwords: what removing them actually costs",
               "The same model, the same split, three vocabularies.", 470)
     f.text(24, 96, "one review, before and after", 13, "monob", INK)
-    f.text(24, 120, " ".join(sample_toks[:22]), 13, "mono", QUIET)
-    f.text(24, 144, " ".join(kept[:18]), 13, "mono", INK)
+    f.text(24, 120, wrap(f, " ".join(sample_toks[:24]), 900, 13, "mono")[0], 13, "mono", QUIET)
+    f.text(24, 144, wrap(f, " ".join(kept[:20]), 900, 13, "mono")[0], 13, "mono", INK)
     for i, (name, a, note) in enumerate(STEPS[:step]):
         y = 190 + i * 74
         f.rect(24, y, 936, y + 62, fill=blend(WHITE, MARK, .06), outline=RULE, r=4)
