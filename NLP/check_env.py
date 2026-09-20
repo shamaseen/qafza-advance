@@ -14,6 +14,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NEEDED = [("numpy", "1-6"), ("sklearn", "1-6"), ("nltk", "1-4"), ("PIL", "slides"),
           ("matplotlib", "notebooks"), ("bs4", "2"), ("torch", "5-6"),
           ("transformers", "3, 4, 6"), ("tokenizers", "6")]
+OPTIONAL = [("fastapi", "chapter 6, notebook 2"), ("uvicorn", "chapter 6, notebook 2"),
+            ("nest_asyncio", "chapter 6, notebook 2"), ("requests", "chapter 6, notebook 2"),
+            ("pytesseract", "chapter 2, the OCR appendix")]
 print("libraries")
 missing = []
 for name, chapters in NEEDED:
@@ -23,6 +26,14 @@ for name, chapters in NEEDED:
     except Exception as exc:
         missing.append(name)
         print("  MISSING  %-14s %-8s chapters %s   (%s)" % (name, "", chapters, type(exc).__name__))
+
+print("\noptional, for two notebooks")
+for name, why in OPTIONAL:
+    try:
+        importlib.import_module(name)
+        print("  ok       %-14s %s" % (name, why))
+    except Exception:
+        print("  MISSING  %-14s %-28s pip install %s" % (name, why, name))
 
 # ------------------- Corpora -------------------
 print("\ncorpora")
