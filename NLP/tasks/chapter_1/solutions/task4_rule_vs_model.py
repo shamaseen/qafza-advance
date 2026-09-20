@@ -45,10 +45,17 @@ print("model          %.1f%%   (%s features, learned from %d documents)"
 
 # ------------------- 4. The check -------------------
 assert rule_acc > 0.5, "your rule is no better than guessing - add better words"
-assert model_acc > rule_acc + 0.10, \
-    "the model should beat your rule by at least 10 points (rule %.1f%%, model %.1f%%)" \
-    % (100 * rule_acc, 100 * model_acc)
-print("\nthe model beats the rule by %.0f points" % (100 * (model_acc - rule_acc)))
+if tier.startswith("TINY"):
+    # the fallback corpus is 20 sentences: a hand-written rule can beat a model on that,
+    # and the check would be measuring the corpus rather than your work
+    print("\n%s: %+.0f points. Too few documents for this comparison to mean anything -"
+          % (tier, 100 * (model_acc - rule_acc)))
+    print("fetch the real corpus (python3 -m nltk.downloader movie_reviews) and run it again.")
+else:
+    assert model_acc > rule_acc + 0.10, \
+        "the model should beat your rule by at least 10 points (rule %.1f%%, model %.1f%%)" \
+        % (100 * rule_acc, 100 * model_acc)
+    print("\nthe model beats the rule by %.0f points" % (100 * (model_acc - rule_acc)))
 
 # ------------------- 5. What the model leans on -------------------
 names = tfidf.get_feature_names_out()

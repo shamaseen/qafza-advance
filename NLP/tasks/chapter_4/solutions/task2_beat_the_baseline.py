@@ -29,9 +29,18 @@ model_acc = clf.score(vec.transform(Xte), yte)
 print("your model: %.1f%%" % (100 * model_acc))
 
 # ------------------- 3. The check -------------------
-assert model_acc > baseline + 0.30, \
-    "you need to beat the baseline by 30 points; you have %+.1f" % (100 * (model_acc - baseline))
-print("\n%+.1f points over the baseline" % (100 * (model_acc - baseline)))
+if tier.startswith("TINY"):
+    # the fallback corpus is 20 documents: too few to train anything, and the check
+    # would be asserting a fact about the corpus rather than about your model
+    print("\n%+.1f points against the baseline - but this is the %s corpus."
+          % (100 * (model_acc - baseline), tier))
+    print("Twenty documents cannot support this comparison. Fetch the real corpus")
+    print("(python3 -m nltk.downloader movie_reviews, or let sklearn fetch 20 newsgroups)")
+    print("and run it again; the check below only runs on a real corpus.")
+else:
+    assert model_acc > baseline + 0.30, \
+        "you need to beat the baseline by 30 points; you have %+.1f" % (100 * (model_acc - baseline))
+    print("\n%+.1f points over the baseline" % (100 * (model_acc - baseline)))
 
 # ------------------- 4. Four settings, measured -------------------
 print("\n%-10s %-14s %s" % ("min_df", "sublinear_tf", "accuracy"))

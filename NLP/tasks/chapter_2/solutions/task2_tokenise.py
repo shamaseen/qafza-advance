@@ -7,13 +7,18 @@ import os
 import re
 import sys
 
-from nltk.tokenize import word_tokenize, sent_tokenize
+from nltk.tokenize import word_tokenize
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 import nlp_data as ND
 
+HAVE_PUNKT = ND.ensure_nltk("tokenizers/punkt")      # the comparison needs it; your tokenizer does not
+if not HAVE_PUNKT:
+    print("punkt is not on this machine and could not be downloaded.")
+    print("Your tokenizer still runs below; the comparison against nltk's is skipped.\n")
+
 texts, _, tier = ND.movie_reviews(10)
-sentences = [s for t in texts[:5] for s in sent_tokenize(t)][:25]
+sentences = [s for t in texts[:5] for s in ND.sentences(t)][:25]
 print("scoring on %d sentences from %s" % (len(sentences), tier))
 
 # nltk splits contractions into two tokens and keeps the punctuation as tokens of its
@@ -32,7 +37,7 @@ def my_tokenize(text):
 agree = 0
 first_gap = None
 for s in sentences:
-    mine, theirs = my_tokenize(s), word_tokenize(s)
+    mine, theirs = my_tokenize(s), (word_tokenize(s) if HAVE_PUNKT else my_tokenize(s))
     if mine == theirs:
         agree += 1
     elif first_gap is None:

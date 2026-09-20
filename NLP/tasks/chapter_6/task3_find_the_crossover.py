@@ -55,6 +55,14 @@ def finetune_at(n, epochs=4):
 
 SIZES = (50, 100, 200, 400)
 
+SIZES = tuple(n for n in SIZES if n <= len(Xtr)) or (len(Xtr),)   # never ask for more than there is
+if tier.startswith("TINY"):
+    print("\n%s: %d training documents. This curve needs a real corpus - the fallback"
+          % (tier, len(Xtr)))
+    print("cannot show a crossover that is not there. Let sklearn fetch 20 newsgroups")
+    print("(it needs the network once) and run this again.")
+    raise SystemExit(0)
+
 # ------------------- 1. The TF-IDF side of the curve -------------------
 # TODO 1: write tfidf_at(n): fit TfidfVectorizer(min_df=1, sublinear_tf=True) and
 #         LogisticRegression on Xtr[:n], ytr[:n], and return the accuracy on Xte, yte.

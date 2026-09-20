@@ -25,6 +25,11 @@ Xtr, Xrest, ytr, yrest = train_test_split(texts, labels, test_size=0.4, random_s
 Xval, Xte, yval, yte = train_test_split(Xrest, yrest, test_size=0.5, random_state=0,
                                         stratify=yrest)
 print("%s: %d train, %d validation, %d test" % (tier, len(Xtr), len(Xval), len(Xte)))
+if tier.startswith("TINY"):
+    print("\nA threshold needs a validation set with something in it: this fallback has %d"
+          % len(Xval))
+    print("documents. Let sklearn fetch 20 newsgroups once, then run this again.")
+    raise SystemExit(0)
 
 tok = AutoTokenizer.from_pretrained(MODEL)
 torch.manual_seed(0)

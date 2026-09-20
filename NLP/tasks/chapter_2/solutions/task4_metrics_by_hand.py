@@ -28,9 +28,11 @@ print("true negative %d   false positive %d" % (tn, fp))
 print("false negative %d   true positive %d" % (fn, tp))
 
 # ------------------- 2. By hand -------------------
-precision = tp / (tp + fp)
-recall = tp / (tp + fn)
-f1 = 2 * precision * recall / (precision + recall)
+# Each denominator can be zero - on a tiny corpus a class can go unpredicted entirely -
+# and sklearn defines every one of those cases as 0.0 rather than raising.
+precision = tp / (tp + fp) if (tp + fp) else 0.0
+recall = tp / (tp + fn) if (tp + fn) else 0.0
+f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else 0.0
 print("\nprecision %.4f   recall %.4f   F1 %.4f" % (precision, recall, f1))
 
 # ------------------- 3. The check -------------------

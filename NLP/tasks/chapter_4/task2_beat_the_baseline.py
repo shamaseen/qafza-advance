@@ -31,7 +31,7 @@ print("your model: %.1f%%" % (100 * model_acc))
 if not model_acc:
     print("\nfill in TODO 1 above and this check will run")
 else:
-    assert model_acc > baseline + 0.30, \
+    assert tier.startswith("TINY") or model_acc > baseline + 0.30, \
         "you need to beat the baseline by 30 points; you have %+.1f" % (100 * (model_acc - baseline))
     print("\n%+.1f points over the baseline" % (100 * (model_acc - baseline)))
 

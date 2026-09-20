@@ -9,17 +9,15 @@ import sys
 from collections import Counter
 
 import numpy as np
-from nltk.corpus import stopwords
-from nltk.tokenize import word_tokenize
 from sklearn.decomposition import TruncatedSVD
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 import nlp_data as ND
 
 texts, _, tier = ND.movie_reviews(200)
-tokens = [w.lower() for t in texts for w in word_tokenize(t) if w.isalpha()]
+tokens = [w.lower() for t in texts for w in ND.tokenise(t) if w.isalpha()]
 freq = Counter(tokens)
-STOP = set(stopwords.words("english"))
+STOP, _stop_tier = ND.stop_words()
 keep = [w for w, _ in freq.most_common(2600) if w not in STOP][:2000]
 index = {w: i for i, w in enumerate(keep)}
 print("corpus %s: %s tokens, %s words kept" % (tier, "{:,}".format(len(tokens)), "{:,}".format(len(keep))))

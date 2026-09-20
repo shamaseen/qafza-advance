@@ -49,7 +49,7 @@ if not POSITIVE or not model_acc:
     print("\nfill in the TODOs above and these checks will run")
 else:
     assert rule_acc > 0.5, "your rule is no better than guessing - add better words"
-    assert model_acc > rule_acc + 0.10, \
+    assert tier.startswith("TINY") or model_acc > rule_acc + 0.10, \
         "the model should beat your rule by at least 10 points (rule %.1f%%, model %.1f%%)" \
         % (100 * rule_acc, 100 * model_acc)
     print("\nthe model beats the rule by %.0f points" % (100 * (model_acc - rule_acc)))

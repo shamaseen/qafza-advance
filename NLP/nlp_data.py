@@ -74,6 +74,44 @@ def ensure_nltk(resource, package=None, tries=3):
     return False
 
 
+def tokenise(text):
+    """word_tokenize when punkt is here, a regex when it is not.
+
+    Chapter 2 teaches the difference between these two; everywhere else a task only needs
+    *some* tokens, and should not die on a machine that has never downloaded punkt.
+    """
+    if ensure_nltk("tokenizers/punkt"):
+        from nltk.tokenize import word_tokenize
+        return word_tokenize(text)
+    import re
+    return re.findall(r"\w+(?:'\w+)?|[^\w\s]", text)
+
+
+def sentences(text):
+    """sent_tokenize when punkt is here, a regex when it is not."""
+    if ensure_nltk("tokenizers/punkt"):
+        from nltk.tokenize import sent_tokenize
+        return sent_tokenize(text)
+    import re
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+
+
+# enough of a stop list to keep a task running when nltk's corpus is not on the machine
+FALLBACK_STOP = set("""a about after all also am an and any are as at be because been but by
+can do does for from had has have he her his how i if in into is it its me my no nor not of
+on or our out over own same she so some such than that the their them then there these they
+this those to too under until up very was we were what when where which who why will with
+you your""".split())
+
+
+def stop_words():
+    """(set, tier). nltk's English stop list, or the small one written above."""
+    if ensure_nltk("corpora/stopwords"):
+        from nltk.corpus import stopwords
+        return set(stopwords.words("english")), "nltk stopwords"
+    return set(FALLBACK_STOP), "FALLBACK (no stopwords corpus on this machine)"
+
+
 def movie_reviews(n_per_class=200, seed=0):
     """(texts, labels, tier). 2,000 real reviews, or the 20 sentences of TINY."""
     import random

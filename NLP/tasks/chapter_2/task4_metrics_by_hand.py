@@ -29,6 +29,9 @@ print("false negative %d   true positive %d" % (fn, tp))
 
 # ------------------- 2. By hand -------------------
 # TODO 1: work out precision, recall and F1 from tn, fp, fn and tp. No sklearn.
+#         Mind the zeros: every one of the three denominators can be zero, and sklearn
+#         defines all of those cases as 0.0 rather than raising or returning nan. If your
+#         F1 comes out nan, that is the case you have not handled.
 precision = 0.0
 recall = 0.0
 f1 = 0.0

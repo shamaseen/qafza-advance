@@ -18,9 +18,15 @@ hand Naive Bayes against `MultinomialNB`, a hand RNN cell against `nn.RNNCell`, 
 attention against `F.scaled_dot_product_attention`.
 
 Requirements: `pip install nltk scikit-learn`. Chapters 5 and 6 also need
-`torch transformers`. Nothing needs a GPU, and nothing needs the network after the first
-run: `nlp_data.py` falls back to a corpus written inside the file, so every task still
-runs and still asserts offline.
+`torch transformers`. Nothing needs a GPU.
+
+**Every task runs with no network.** `nlp_data.py` falls back to a 20-document corpus
+written inside the file, and every task was run that way. The checks that compare your
+arithmetic against a library still assert on that corpus — hand TF-IDF, Naive Bayes, the
+RNN cell, attention — because arithmetic does not need data. The checks that compare
+*models* stand down and say so: twenty documents cannot support "beat the baseline by 30
+points", and a task that asserted it would be measuring the fallback rather than your
+work. Fetch the real corpus and those checks come back.
 
 On this machine chapters 5 and 6 run in the `tf` conda environment, because the default
 python's torch cannot hand a tensor to NumPy:

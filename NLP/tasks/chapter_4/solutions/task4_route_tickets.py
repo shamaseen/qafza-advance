@@ -37,6 +37,10 @@ for t, cov, acc in rows:
     print("threshold %.2f   routed %5.1f%%   accuracy %5.1f%%" % (t, 100 * cov, 100 * acc))
 
 # ------------------- 3. The check -------------------
+if not rows:
+    print("\nthis queue is too small to route: every threshold left fewer than ten tickets")
+    print("to measure. Fetch the real corpus (sklearn's 20 newsgroups) and run it again.")
+    raise SystemExit(0)
 good = [r for r in rows if r[2] >= 0.95 and r[1] >= 0.50]
 assert good, ("find a threshold that holds 95%% accuracy on at least half the queue - "
               "the best you have is %.1f%% accuracy at %.0f%% coverage"

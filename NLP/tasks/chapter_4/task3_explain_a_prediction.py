@@ -34,7 +34,7 @@ def explain(doc, top=5):
 # Over 20 documents, removing the word your explanation ranks first should hurt the
 # model's confidence more than removing a word at random.
 top_drops, random_drops = [], []
-for i in range(20):
+for i in range(min(20, len(Xte))):
     doc = Xte[i]
     ranked = explain(doc)
     if not ranked:
