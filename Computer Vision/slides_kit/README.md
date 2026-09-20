@@ -14,6 +14,26 @@ of the functions it teaches. Open the HTML file in a browser.
 
 Copy a chapter's whole `slides/` folder, not just the HTML: the pictures load from `images/`.
 
+## The other courses built with this kit
+
+`deeplearning/slides.html` (43 slides) and the six NLP decks use the same toolkit. An NLP
+build adds this folder to `sys.path` through `NLP/slides_common.py`, which also carries a
+plot box and a measured text wrapper; nothing in `draw.py` or `deck.py` is duplicated.
+
+| chapter | deck | slides |
+|---|---|---|
+| NLP 1 Introduction to NLP | `NLP/Chapter 1/slides/chapter_1.html` | 16 |
+| NLP 2 The NLP pipeline | `NLP/Chapter 2/slides/chapter_2.html` | 18 |
+| NLP 3 Text representation | `NLP/Chapter 3/slides/chapter_3.html` | 18 |
+| NLP 4 Text classification | `NLP/Chapter 4/slides/chapter_4.html` | 17 |
+| NLP 5 Sequence models | `NLP/Chapter 5/slides/chapter_5.html` | 14 |
+| NLP 6 Transformers | `NLP/Chapter 6/slides/chapter_6.html` | 19 |
+
+Chapters 5 and 6 build in the `tf` conda environment (`~/anaconda3/envs/tf/bin/python
+build.py`) because they need torch to hand tensors to NumPy. The Arabic figures need
+Pillow built with **raqm** and `NotoNaskhArabic`, which `draw.py` exposes as the font
+kinds `"ar"` and `"arb"`; every build that draws Arabic asserts raqm is present.
+
 ## Keys
 
 | key | does |

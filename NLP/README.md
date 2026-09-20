@@ -11,14 +11,17 @@ an effect carries the measured number next to it.
 
 ## The six chapters
 
-| chapter | what it teaches | built |
-|---|---|---|
-| 1 Introduction to NLP | what language is, why it is hard, and the three kinds of program that read it | in progress |
-| 2 The NLP Pipeline | acquisition, cleanup, pre-processing, features, modelling, evaluation, and what happens after | not yet |
-| 3 Text Representation | one-hot, bag of words, n-grams, TF-IDF, embeddings, contextual vectors | not yet |
-| 4 Text Classification | Naive Bayes to a fine-tuned language model, and the baseline each must beat | not yet |
-| 5 Sequence Models | RNN, LSTM, GRU, seq2seq, attention | not yet |
-| 6 Transformers | self-attention, BERT and friends, tokenizers, fine-tuning, serving | not yet |
+| chapter | what it teaches | deck | scripts | tasks | notebooks |
+|---|---|---|---|---|---|
+| 1 Introduction to NLP | what language is, why it is hard, and the three kinds of program that read it | 16 slides | 4 | 4 | — |
+| 2 The NLP Pipeline | acquisition, cleanup, pre-processing, features, modelling, evaluation, and what happens after | 18 slides | 12 | 4 | 1 + an OCR appendix |
+| 3 Text Representation | one-hot, bag of words, n-grams, TF-IDF, embeddings, contextual vectors | 18 slides | 11 | 4 | 5 |
+| 4 Text Classification | Naive Bayes to a fine-tuned language model, and the baseline each must beat | 17 slides | 10 | 4 | 1 |
+| 5 Sequence Models | RNN, LSTM, GRU, seq2seq, attention | 14 slides | 10 | 4 | 1 |
+| 6 Transformers | self-attention, BERT and friends, tokenizers, fine-tuning, serving | 19 slides | 9 | 4 | 2 |
+
+**102 slides, 56 session scripts, 24 tasks with worked answers, 10 notebooks and an OCR appendix.** Every
+deck builds from its own `slides/build.py`; every script and every solution has been run.
 
 Each chapter keeps its original PowerPoint beside the deck (`Chapter N/*.pptx`) as source
 material and extended reading. The HTML deck is the spine you teach from; the pptx is
@@ -32,6 +35,11 @@ The reference book is `Practical Natural Language Processing (O'Reilly 2020).pdf
 ```bash
 python3 check_env.py          # what this machine can run, and what it still needs
 python3 nlp_data.py           # the corpora, and which tier each one came from
+```
+
+```bash
+cd "NLP/Chapter 5/slides" && ~/anaconda3/envs/tf/bin/python build.py   # rebuild a deck
+open "NLP/Chapter 5/slides/chapter_5.html"                             # teach from it
 ```
 
 Chapters 1–4 need only **nltk + scikit-learn**, on the CPU, in the default python.
