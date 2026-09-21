@@ -142,7 +142,7 @@ def gif_residual(out):
     frames = []
     for step in range(0, N + 1, 2):
         f = frame("Why a skip connection lets you go deeper",
-                  "The gradient starts at 1 at the output and is passed back layer by layer.", 470)
+                  "The gradient starts at 1 at the output and is passed back layer by layer.", 496)
         f.text(24, 92, "plain stack:     g  →  g x w", 14, "monob", FLAG)
         f.text(24, 116, "residual unit:  g  →  g x (1 + w)", 14, "monob", MARK)
         f.text(24, 140, "same w each time, drawn once from a fixed seed", 12.5, "mono", QUIET)

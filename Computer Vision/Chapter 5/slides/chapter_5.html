@@ -119,10 +119,10 @@ body.grid #bar{display:none}
   <h2>Five parts</h2>
   <nav class="toc">
     <a href="#3"><i>1</i><span><b>Why CNNs.</b> A dense layer cannot afford a photo.</span></a>
-    <a href="#5"><i>2</i><span><b>Convolution.</b> Windows, weights, strides, padding, feature maps.</span></a>
-    <a href="#13"><i>3</i><span><b>Pooling.</b> Throwing detail away on purpose.</span></a>
-    <a href="#19"><i>4</i><span><b>The architectures.</b> LeNet to SENet.</span></a>
-    <a href="#29"><i>5</i><span><b>Beyond classification.</b> Segmentation, and borrowing a trained model.</span></a>
+    <a href="#6"><i>2</i><span><b>Convolution.</b> Windows, weights, strides, padding, feature maps.</span></a>
+    <a href="#15"><i>3</i><span><b>Pooling.</b> Throwing detail away on purpose.</span></a>
+    <a href="#21"><i>4</i><span><b>The architectures.</b> LeNet to SENet.</span></a>
+    <a href="#32"><i>5</i><span><b>Beyond classification.</b> Segmentation, and borrowing a trained model.</span></a>
   </nav>
   <p style="margin-top:18px">Press a number to jump to a part. <b>d</b> draws on any slide; <b>b</b> opens a blank whiteboard.</p>
 </section>
@@ -137,6 +137,11 @@ body.grid #bar{display:none}
     <tr><td>Conv2D(64, 7) on any size</td><td><b>3,200</b> &mdash; the same 7 &times; 7 window reused at every position</td></tr>
   </table>
   <p style="margin-top:14px">And a dense layer learns <b>this pixel</b>, not <b>this pattern</b>: an eye in one corner teaches it nothing about an eye in the middle.</p>
+</section>
+
+<section class="slide pic" data-part="1">
+  <img src="images/rf_image.gif" alt="rf image">
+  <p class="say">The same idea on a real photograph: after seven layers one number depends on a 24 &times; 24 patch, and on nothing outside it.</p>
 </section>
 
 <section class="slide pic" data-part="1">
@@ -180,6 +185,11 @@ body.grid #bar{display:none}
 <section class="slide pic" data-part="2">
   <img src="images/fmap.jpg" alt="fmap">
   <p class="say">A filter's weights are a small picture; its output is a map of <b>where that picture was found</b>.</p>
+</section>
+
+<section class="slide pic" data-part="2">
+  <img src="images/conv_depth.gif" alt="conv depth">
+  <p class="say">The part a single channel hides: a 3 &times; 3 filter is 3 &times; 3 &times; <b>depth</b>, and it adds all three channels into one number.</p>
 </section>
 
 <section class="slide pic" data-part="2">
@@ -255,6 +265,11 @@ body.grid #bar{display:none}
 <section class="slide pic" data-part="4">
   <img src="images/aug.jpg" alt="aug">
   <p class="say">AlexNet's other trick: make more training pictures by shifting, flipping, rotating and relighting the ones you already have.</p>
+</section>
+
+<section class="slide pic" data-part="4">
+  <img src="images/volumes.gif" alt="volumes">
+  <p class="say">The whole of VGG16 as volumes: the picture shrinks 224 to 7 while the depth grows 3 to 512, and 89% of the weights sit at the end.</p>
 </section>
 
 <section class="slide pic" data-part="4">

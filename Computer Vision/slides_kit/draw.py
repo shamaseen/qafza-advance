@@ -62,6 +62,11 @@ class Frame:
     def poly(self, pts, fill=MARK, w=2.0):
         self.d.line([c for p in pts for c in self._p(*p)], fill=fill, width=max(1, round(w * SS)), joint="curve")
 
+    def shape(self, pts, fill=None, outline=None, w=1.0):
+        """A filled polygon - what an isometric volume is drawn from."""
+        self.d.polygon([c for p in pts for c in self._p(*p)], fill=fill, outline=outline,
+                       width=max(1, round(w * SS)))
+
     def rect(self, x0, y0, x1, y1, fill=None, outline=None, w=1.0, r=0):
         box = self._p(x0, y0, x1, y1)
         width = max(1, round(w * SS))

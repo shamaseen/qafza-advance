@@ -279,7 +279,9 @@ ALEX = [("Out", "fully connected", "&ndash;", "1,000", "&ndash;", "&ndash;"), ("
         ("In", "input", "3 (RGB)", "227" + X_ + "227", "&ndash;", "&ndash;")]
 # --------------------------------------------- the architecture animations
 import arch_gifs as AG
+import depth_gifs as DG
 
+DG.main(OUT)                    # the three depth figures
 AG.gif_invariance(OUT)
 AG.gif_inception(OUT)
 AG.gif_residual(OUT)
@@ -355,6 +357,7 @@ slides = [
                 ("Dense(64) on 28 &times; 28", "<b>50,240</b>"),
                 ("Conv2D(64, 7) on any size", "<b>3,200</b> &mdash; the same 7 &times; 7 window reused at every position")],
                "And a dense layer learns <b>this pixel</b>, not <b>this pattern</b>: an eye in one corner teaches it nothing about an eye in the middle."),
+    deck.pic(1, "rf_image.gif", "The same idea on a real photograph: after seven layers one number depends on a 24 &times; 24 patch, and on nothing outside it."),
     deck.pic(1, "receptive.gif", "Each neuron reads only a small window of the layer below. Stack the layers and the window grows: 3 &times; 3, then 5 &times; 5, then 7 &times; 7."),
     deck.pic(2, "kernels.png", "A convolution filter is chapter 4's kernel. The difference: a CNN is not told these nine numbers &mdash; it <b>learns</b> them."),
     deck.pic(2, "conv.gif", "At every stop the window multiplies, adds, adds a bias and applies ReLU. Each stop fills one cell of the <b>feature map</b>."),
@@ -368,6 +371,7 @@ slides = [
     deck.pic(2, "stride_pad.gif", "<b>strides</b> sets how far the window jumps; <b>padding=\"same\"</b> adds a ring of zeros so the edge pixels get a full turn."),
     deck.pic(2, "padding.png", "With a 6-wide window jumping 5, <code>\"valid\"</code> never looks at the last 2 pixels; <code>\"same\"</code> pads so every pixel counts."),
     deck.pic(2, "fmap.jpg", "A filter's weights are a small picture; its output is a map of <b>where that picture was found</b>."),
+    deck.pic(2, "conv_depth.gif", "The part a single channel hides: a 3 &times; 3 filter is 3 &times; 3 &times; <b>depth</b>, and it adds all three channels into one number."),
     deck.pic(2, "fmaps.gif", "A layer holds dozens of filters. Each makes one feature map, and the stack of maps is the layer's <b>depth</b>."),
     deck.table(2, "Cheap in weights, expensive in memory", ("Conv2D(200, 5, padding=\"same\") on 150 &times; 100 RGB", "how much"),
                [("weights", "(5 &times; 5 &times; 3 + 1) &times; 200 = <b>15,200</b>"),
@@ -389,6 +393,7 @@ slides = [
     spec(4, "LeNet-5, 1998: handwritten digits", LENET, "Read it bottom-up. The size keeps falling because there is no padding. tanh throughout &mdash; ReLU had not arrived.", style=True),
     spec(4, "AlexNet, 2012: the one that won", ALEX, "16.4% error against the runner-up's 26%, using dropout and data augmentation. <b>VGG</b> (2014) went further with nothing but 3 &times; 3 filters."),
     deck.pic(4, "aug.jpg", "AlexNet's other trick: make more training pictures by shifting, flipping, rotating and relighting the ones you already have."),
+    deck.pic(4, "volumes.gif", "The whole of VGG16 as volumes: the picture shrinks 224 to 7 while the depth grows 3 to 512, and 89% of the weights sit at the end."),
     deck.pic(4, "vgg.png", "VGGNet, the 2014 runner-up: no tricks, just 3 &times; 3 filters stacked deep. Simple enough to still be the first thing people copy."),
     deck.pic(4, "inception.gif", "GoogLeNet runs several window sizes side by side. The 1 &times; 1 layers shrink the depth first, so the big windows stay cheap."),
     deck.pic(4, "residual_grad.gif", "Stack plain layers and the gradient fades before it reaches the start. A <b>skip connection</b> gives it a road home."),
