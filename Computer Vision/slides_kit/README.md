@@ -34,6 +34,18 @@ build.py`) because they need torch to hand tensors to NumPy. The Arabic figures 
 Pillow built with **raqm** and `NotoNaskhArabic`, which `draw.py` exposes as the font
 kinds `"ar"` and `"arb"`; every build that draws Arabic asserts raqm is present.
 
+## The two helpers beside the kit
+
+| file | what it is for |
+|---|---|
+| `solid.py` | real 3D: rotate, project, sort far-to-near, shade by the face normal. A volume can be turned rather than implied - `Chapter 5/slides/depth_gifs.py` uses it for the VGG16 stack. No new dependency; it draws into the same `Frame`. |
+| `openimg.py` | a photograph from outside the course, legally: it searches Openverse (Creative Commons and public domain only), downloads one, and writes the required attribution into `CREDITS.md` beside it. Nothing is fetched without that line. |
+
+```bash
+python3 slides_kit/openimg.py "capybara" --licences cc0,pdm -n 5        # look
+python3 slides_kit/openimg.py "capybara" --pick 2 --name capy --into "Chapter 5/slides/images"
+```
+
 ## Keys
 
 | key | does |

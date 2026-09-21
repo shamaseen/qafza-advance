@@ -13,6 +13,7 @@ it is 9 x (input depth), and it reads every channel at once.
 
 Imported by build.py; run this file directly to rebuild only these three.
 """
+import math
 import os
 import sys
 
@@ -27,6 +28,7 @@ import numpy as np
 
 import draw as D
 from draw import Frame, INK, QUIET, RULE, FAINT, FIELD, WHITE, MARK, FLAG, GREEN, MARK_SOFT, FLAG_SOFT
+import solid as S
 
 W = 960
 CHANNEL_COLOUR = {"R": (198, 74, 60), "G": (76, 148, 92), "B": (58, 108, 184)}
@@ -185,33 +187,27 @@ def gif_volumes(out):
     acts = [(side * side * depth) for _, side, depth, _ in VGG16]
     stages = [(n, s, d, p) for (n, s, d, _), p in zip(VGG16, params)]
 
-    frames = []
-    for upto in range(1, len(stages) + 1):
-        f = frame("The tensor, drawn as a volume",
-                  "224 x 224 x 3 goes in. Every block trades width and height for depth.", 500)
-        f.text(24, 96, "the width and height of the picture, and one slice per filter",
-               13, "mono", QUIET)
-        x, MID = 34, 250
-        for i, (name, side, depth, p) in enumerate(stages):
-            on = i < upto
-            w = 18 + 52 * (side / 224.0) ** 0.5                  # so 224 and 7 both stay visible
-            d = 6 + 46 * (depth / 512.0) ** 0.5
-            face = blend(WHITE, MARK, .16 + .55 * (depth / 512.0)) if on else FIELD
-            box(f, x, MID - w / 2, w, w, d, face, outline=RULE if on else FAINT)
-            if on:
-                f.text(x + w / 2, MID - w / 2 - d * DY - 18, "%d" % depth, 11.5, "monob",
-                       MARK if i == upto - 1 else QUIET, anchor="ma")
-                f.text(x + w / 2, MID + w / 2 + 8, "%d" % side, 11.5, "mono",
-                       INK if i == upto - 1 else QUIET, anchor="ma")
-                if name.startswith("pool"):
-                    f.text(x + w / 2, MID + w / 2 + 26, "pool", 10.5, "mono", QUIET, anchor="ma")
-            x += w + d * DX + 16
-        f.text(34, 148, "depth", 11.5, "monob", QUIET)
-        f.text(34, 332, "side", 11.5, "mono", QUIET)
+    # the geometry once: one cuboid per stage, laid along x and centred on the origin
+    boxes, x = [], 0.0
+    for name, side, depth, p in stages:
+        w = 0.5 + 2.4 * (side / 224.0) ** 0.5                # so 224 and 7 are both visible
+        d = 0.25 + 1.9 * (depth / 512.0) ** 0.5
+        boxes.append((x, w, d, depth))
+        x += d + 0.5
+    span = x
+    solids_all = []
+    for (bx, w, d, depth) in boxes:
+        corners, faces = S.cuboid(bx - span / 2, -w / 2, -w / 2, d, w, w)
+        solids_all.append((corners, faces, blend(WHITE, MARK, .16 + .55 * (depth / 512.0))))
 
-        name, side, depth, p = stages[upto - 1]
+    def draw_stack(f, n_on, yaw_deg, pitch_deg=20):
+        return S.draw(f, solids_all[:n_on], yaw=math.radians(yaw_deg),
+                      pitch=math.radians(pitch_deg), scale=38, ox=480, oy=252)
+
+    def footer(f, i):
+        name, side, depth, p = stages[i]
         f.text(24, 376, "%s: %d x %d x %d = %s numbers held for the backward pass, %s"
-               % (name, side, side, depth, "{:,}".format(acts[upto - 1]),
+               % (name, side, side, depth, "{:,}".format(acts[i]),
                   "{:,}".format(p) if p else "no weights of its own"), 15.5, "serif", INK)
         f.text(24, 402, "The picture goes 224 to 7 while the depth goes 3 to 512: %s numbers at the "
                "start, %s at the end."
@@ -222,6 +218,39 @@ def gif_volumes(out):
                15.5, "serif", INK)
         f.text(24, 462, "the sum is %s, which is VGG16's published parameter count"
                % "{:,}".format(total), 13, "monob", GREEN)
+
+    frames = []
+    for upto in range(1, len(stages) + 1):                   # first it is built, one block at a time
+        f = frame("The tensor, drawn as a volume",
+                  "224 x 224 x 3 goes in. Every block trades width and height for depth.", 500)
+        f.text(24, 96, "the width and height of the picture, and one slice per filter",
+               13, "mono", QUIET)
+        flats = draw_stack(f, upto, 26)
+        cx, cy = S.centre_of(flats[-1])
+        name, side, depth, p = stages[upto - 1]
+        f.text(cx, cy - 58, "%d deep" % depth, 11.5, "monob", MARK, anchor="ma")
+        f.text(cx, cy + 46, "%d x %d" % (side, side), 11.5, "mono", INK, anchor="ma")
+        footer(f, upto - 1)
+        frames.append(f)
+
+    # then it rocks, which shows the depth without ever turning the row edge-on
+    ORBIT, SWING = 16, 26.0
+    for k in range(ORBIT):
+        t = 2 * math.pi * k / ORBIT
+        yaw = 30 + SWING * math.sin(t)
+        pitch = 20 + 5 * math.cos(t)
+        f = frame("The tensor, drawn as a volume",
+                  "The same eleven blocks, turned: the square face is the picture, the length "
+                  "is the depth.", 500)
+        f.text(24, 96, "rocking through %d degrees, so the depth is seen rather than inferred"
+               % round(2 * SWING), 13, "mono", QUIET)
+        flats = draw_stack(f, len(stages), yaw, pitch)
+        for idx in (0, len(stages) - 1):
+            cx, cy = S.centre_of(flats[idx])
+            f.text(cx, min(cy + 50, 344), "%d x %d x %d"
+                   % (stages[idx][1], stages[idx][1], stages[idx][2]), 11.5, "mono",
+                   INK if idx else QUIET, anchor="ma")
+        footer(f, len(stages) - 1)
         frames.append(f)
     D.save_gif(frames, os.path.join(out, "volumes.gif"), ms=900, hold_last=3200)
     return total, sum(params), dense
