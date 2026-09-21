@@ -22,12 +22,12 @@ plot box and a measured text wrapper; nothing in `draw.py` or `deck.py` is dupli
 
 | chapter | deck | slides |
 |---|---|---|
-| NLP 1 Introduction to NLP | `NLP/Chapter 1/slides/chapter_1.html` | 16 |
+| NLP 1 Introduction to NLP | `NLP/Chapter 1/slides/chapter_1.html` | 17 |
 | NLP 2 The NLP pipeline | `NLP/Chapter 2/slides/chapter_2.html` | 18 |
-| NLP 3 Text representation | `NLP/Chapter 3/slides/chapter_3.html` | 18 |
+| NLP 3 Text representation | `NLP/Chapter 3/slides/chapter_3.html` | 19 |
 | NLP 4 Text classification | `NLP/Chapter 4/slides/chapter_4.html` | 17 |
 | NLP 5 Sequence models | `NLP/Chapter 5/slides/chapter_5.html` | 14 |
-| NLP 6 Transformers | `NLP/Chapter 6/slides/chapter_6.html` | 19 |
+| NLP 6 Transformers | `NLP/Chapter 6/slides/chapter_6.html` | 21 |
 
 Chapters 5 and 6 build in the `tf` conda environment (`~/anaconda3/envs/tf/bin/python
 build.py`) because they need torch to hand tensors to NumPy. The Arabic figures need

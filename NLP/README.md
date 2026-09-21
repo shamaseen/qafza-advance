@@ -1,8 +1,9 @@
 # Natural Language Processing
 
-Six chapters, from counting words to fine-tuning a transformer. The shape matches the
-Computer Vision course: a slide deck you teach from, numbered session scripts you run
-live, notebooks for the longer work, and tasks whose solutions end in an assert.
+Six chapters, from counting words to fine-tuning a transformer. Each chapter is a slide
+deck you teach from, **one notebook you run live**, and four tasks whose solutions end in
+an assert. The notebook is the session: open it, run it top to bottom, and the chapter is
+taught.
 
 **Every figure in every deck is computed.** Nothing is drawn to look like a tokenizer or
 a TF-IDF matrix: the build runs the real call, and where a slide shows arithmetic the
@@ -11,17 +12,32 @@ an effect carries the measured number next to it.
 
 ## The six chapters
 
-| chapter | what it teaches | deck | scripts | tasks | notebooks |
-|---|---|---|---|---|---|
-| 1 Introduction to NLP | what language is, why it is hard, and the three kinds of program that read it | 16 slides | 4 | 4 | — |
-| 2 The NLP Pipeline | acquisition, cleanup, pre-processing, features, modelling, evaluation, and what happens after | 18 slides | 12 | 4 | 1 + an OCR appendix |
-| 3 Text Representation | one-hot, bag of words, n-grams, TF-IDF, embeddings, contextual vectors | 18 slides | 11 | 4 | 5 |
-| 4 Text Classification | Naive Bayes to a fine-tuned language model, and the baseline each must beat | 17 slides | 10 | 4 | 1 |
-| 5 Sequence Models | RNN, LSTM, GRU, seq2seq, attention | 14 slides | 10 | 4 | 1 |
-| 6 Transformers | self-attention, BERT and friends, tokenizers, fine-tuning, serving | 19 slides | 9 | 4 | 2 |
+| chapter | what it teaches | deck | notebook | tasks |
+|---|---|---|---|---|
+| 1 Introduction to NLP | what language is, why it is hard, and the three kinds of program that read it | 17 slides | `chapter_1.ipynb` | 4 |
+| 2 The NLP Pipeline | acquisition, cleanup, pre-processing, features, modelling, evaluation, and what happens after | 18 slides | `chapter_2.ipynb` (+ an OCR appendix) | 4 |
+| 3 Text Representation | one-hot, bag of words, n-grams, TF-IDF, embeddings, contextual vectors | 19 slides | `chapter_3.ipynb` | 4 |
+| 4 Text Classification | Naive Bayes to a fine-tuned language model, and the baseline each must beat | 17 slides | `chapter_4.ipynb` | 4 |
+| 5 Sequence Models | RNN, LSTM, GRU, seq2seq, attention | 14 slides | `chapter_5.ipynb` | 4 |
+| 6 Transformers | self-attention, BERT and friends, tokenizers, fine-tuning, serving | 21 slides | `chapter_6.ipynb` (+ `serving_fastapi.ipynb`) | 4 |
 
-**102 slides, 56 session scripts, 24 tasks with worked answers, 10 notebooks and an OCR appendix.** Every
-deck builds from its own `slides/build.py`; every script and every solution has been run.
+**106 slides, 6 chapter notebooks, 24 tasks with worked answers.** One notebook per
+chapter: open it, run it top to bottom, and you have taught the chapter. Every figure in
+it is the picture from the deck, and every number under the picture is computed while the
+notebook runs.
+
+```bash
+cd "NLP/Chapter 5/notebooks"
+jupyter lab chapter_5.ipynb          # or: jupyter notebook
+```
+
+Chapters 1-4 run in any python with nltk and scikit-learn. Chapters 5 and 6 need torch
+and transformers; on this machine that is the `tf` environment, registered as the
+**Python (tf)** kernel:
+
+```bash
+~/anaconda3/envs/tf/bin/python -m ipykernel install --user --name qafza-tf --display-name "Python (tf)"
+```
 
 Each chapter keeps its original PowerPoint beside the deck (`Chapter N/*.pptx`) as source
 material and extended reading. The HTML deck is the spine you teach from; the pptx is

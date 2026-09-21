@@ -27,3 +27,6 @@ NLP/**/nltk_data/
 NLP/**/runs/
 NLP/**/vectors/
 NLP/**/*.npz
+
+# LibreOffice lock files, left behind while a pptx is open
+.~lock.*#
