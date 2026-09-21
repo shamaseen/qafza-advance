@@ -122,7 +122,7 @@ body.grid #bar{display:none}
     <a href="#6"><i>2</i><span><b>Convolution.</b> Windows, weights, strides, padding, feature maps.</span></a>
     <a href="#16"><i>3</i><span><b>Pooling.</b> Throwing detail away on purpose.</span></a>
     <a href="#22"><i>4</i><span><b>The architectures.</b> LeNet to SENet.</span></a>
-    <a href="#34"><i>5</i><span><b>Beyond classification.</b> Segmentation, and borrowing a trained model.</span></a>
+    <a href="#36"><i>5</i><span><b>Beyond classification.</b> Segmentation, and borrowing a trained model.</span></a>
   </nav>
   <p style="margin-top:18px">Press a number to jump to a part. <b>d</b> draws on any slide; <b>b</b> opens a blank whiteboard.</p>
 </section>
@@ -255,15 +255,25 @@ body.grid #bar{display:none}
   <p class="say">ImageNet's error fell from 28% to 2.25% in eight years. From 2012 on, every winner is a CNN.</p>
 </section>
 
-<section class="slide" data-part="4"><style>.spec td{padding:4px 14px 4px 0!important;font-size:15px}.spec th{font-size:14px}</style>
+<section class="slide pic" data-part="4">
+  <img src="images/lenet_arch.png" alt="lenet arch">
+  <p class="say">LeNet-5 as Keras builds it: every block is sized from the layer's real output shape (log scale), not drawn by hand.</p>
+</section>
+
+<section class="slide" data-part="4"><style>.spec td{padding:3px 14px 3px 0!important;font-size:15px;line-height:1.25!important}.spec th{font-size:14px}</style>
   <h2>LeNet-5, 1998: handwritten digits</h2>
   <table class="t spec"><tr><th>layer</th><th>type</th><th>maps</th><th>size</th><th>kernel</th><th>stride</th></tr><tr><td>Out</td><td>fully connected</td><td>&ndash;</td><td>10</td><td>&ndash;</td><td>&ndash;</td></tr><tr><td>F6</td><td>fully connected</td><td>&ndash;</td><td>84</td><td>&ndash;</td><td>&ndash;</td></tr><tr><td>C5</td><td>convolution</td><td>120</td><td>1&times;1</td><td>5&times;5</td><td>1</td></tr><tr><td>S4</td><td>avg pooling</td><td>16</td><td>5&times;5</td><td>2&times;2</td><td>2</td></tr><tr><td>C3</td><td>convolution</td><td>16</td><td>10&times;10</td><td>5&times;5</td><td>1</td></tr><tr><td>S2</td><td>avg pooling</td><td>6</td><td>14&times;14</td><td>2&times;2</td><td>2</td></tr><tr><td>C1</td><td>convolution</td><td>6</td><td>28&times;28</td><td>5&times;5</td><td>1</td></tr><tr><td>In</td><td>input</td><td>1</td><td>32&times;32</td><td>&ndash;</td><td>&ndash;</td></tr></table>
   <p style="margin-top:12px;font-size:17px">Read it bottom-up. The size keeps falling because there is no padding. tanh throughout &mdash; ReLU had not arrived.</p>
 </section>
 
+<section class="slide pic" data-part="4">
+  <img src="images/alexnet_arch.png" alt="alexnet arch">
+  <p class="say">AlexNet from the model: 62.4 million weights, and nearly all of them in the three dense layers at the end.</p>
+</section>
+
 <section class="slide" data-part="4">
   <h2>AlexNet, 2012: the one that won</h2>
-  <table class="t spec"><tr><th>layer</th><th>type</th><th>maps</th><th>size</th><th>kernel</th><th>stride</th></tr><tr><td>Out</td><td>fully connected</td><td>&ndash;</td><td>1,000</td><td>&ndash;</td><td>&ndash;</td></tr><tr><td>F9</td><td>fully connected</td><td>&ndash;</td><td>4,096</td><td>&ndash;</td><td>&ndash;</td></tr><tr><td>F8</td><td>fully connected</td><td>&ndash;</td><td>4,096</td><td>&ndash;</td><td>&ndash;</td></tr><tr><td>C7</td><td>convolution</td><td>256</td><td>13&times;13</td><td>3&times;3</td><td>1</td></tr><tr><td>C6</td><td>convolution</td><td>384</td><td>13&times;13</td><td>3&times;3</td><td>1</td></tr><tr><td>C5</td><td>convolution</td><td>384</td><td>13&times;13</td><td>3&times;3</td><td>1</td></tr><tr><td>S4</td><td>max pooling</td><td>256</td><td>13&times;13</td><td>3&times;3</td><td>2</td></tr><tr><td>C3</td><td>convolution</td><td>256</td><td>27&times;27</td><td>5&times;5</td><td>1</td></tr><tr><td>S2</td><td>max pooling</td><td>96</td><td>27&times;27</td><td>3&times;3</td><td>2</td></tr><tr><td>C1</td><td>convolution</td><td>96</td><td>55&times;55</td><td>11&times;11</td><td>4</td></tr><tr><td>In</td><td>input</td><td>3 (RGB)</td><td>227&times;227</td><td>&ndash;</td><td>&ndash;</td></tr></table>
+  <table class="t spec"><tr><th>layer</th><th>type</th><th>maps</th><th>size</th><th>kernel</th><th>stride</th></tr><tr><td>Out</td><td>fully connected</td><td>&ndash;</td><td>1,000</td><td>&ndash;</td><td>&ndash;</td></tr><tr><td>F10</td><td>fully connected</td><td>&ndash;</td><td>4,096</td><td>&ndash;</td><td>&ndash;</td></tr><tr><td>F9</td><td>fully connected</td><td>&ndash;</td><td>4,096</td><td>&ndash;</td><td>&ndash;</td></tr><tr><td>S8</td><td>max pooling</td><td>256</td><td>6&times;6</td><td>3&times;3</td><td>2</td></tr><tr><td>C7</td><td>convolution</td><td>256</td><td>13&times;13</td><td>3&times;3</td><td>1</td></tr><tr><td>C6</td><td>convolution</td><td>384</td><td>13&times;13</td><td>3&times;3</td><td>1</td></tr><tr><td>C5</td><td>convolution</td><td>384</td><td>13&times;13</td><td>3&times;3</td><td>1</td></tr><tr><td>S4</td><td>max pooling</td><td>256</td><td>13&times;13</td><td>3&times;3</td><td>2</td></tr><tr><td>C3</td><td>convolution</td><td>256</td><td>27&times;27</td><td>5&times;5</td><td>1</td></tr><tr><td>S2</td><td>max pooling</td><td>96</td><td>27&times;27</td><td>3&times;3</td><td>2</td></tr><tr><td>C1</td><td>convolution</td><td>96</td><td>55&times;55</td><td>11&times;11</td><td>4</td></tr><tr><td>In</td><td>input</td><td>3 (RGB)</td><td>227&times;227</td><td>&ndash;</td><td>&ndash;</td></tr></table>
   <p style="margin-top:12px;font-size:17px">16.4% error against the runner-up's 26%, using dropout and data augmentation. <b>VGG</b> (2014) went further with nothing but 3 &times; 3 filters.</p>
 </section>
 
@@ -313,6 +323,11 @@ body.grid #bar{display:none}
 </section>
 
 <section class="slide pic" data-part="5">
+  <img src="images/gradcam.gif" alt="gradcam">
+  <p class="say">Where a trained ResNet18 looks, by Grad-CAM &mdash; and the occlusion test that shows one of its two heatmaps is evidence and the other is not.</p>
+</section>
+
+<section class="slide pic" data-part="5">
   <img src="images/seg.jpg" alt="seg">
   <p class="say">Semantic segmentation labels every pixel &ldquo;coin&rdquo;; instance segmentation says <b>which</b> coin &mdash; so it can count.</p>
 </section>
@@ -322,6 +337,11 @@ body.grid #bar{display:none}
   <p>A network trained on a million photos has already learned edges, textures and shapes in its early layers, and none of that is specific to its thousand classes.</p>
   <p>Keep those layers, replace the classifier, and train only the replacement: that is <b>transfer learning</b>.</p>
   <p>Freeze first and train the new head. Only then unfreeze the top of the base, at a learning rate <b>10 to 100 times lower</b> &mdash; or the fresh head's large gradients wreck the features you borrowed.</p>
+</section>
+
+<section class="slide pic" data-part="5">
+  <img src="images/transfer.png" alt="transfer">
+  <p class="say">The same two steps on the notebook's flower model: step 1 trains 0.05% of the weights; step 2 trains nearly all of them, twenty times more gently.</p>
 </section>
 </div>
 

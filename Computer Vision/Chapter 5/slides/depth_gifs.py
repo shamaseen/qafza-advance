@@ -158,12 +158,14 @@ def gif_conv_depth(out, img):
 
 
 # =================================================================== 2. the volumes
+# each conv entry is a whole block: n_conv 3x3 convolutions, so its weights are the block's
 VGG16 = [("input", 224, 3, None),
-         ("conv 3x3 x64", 224, 64, 2), ("pool", 112, 64, None),
-         ("conv 3x3 x128", 112, 128, 2), ("pool", 56, 128, None),
-         ("conv 3x3 x256", 56, 256, 3), ("pool", 28, 256, None),
-         ("conv 3x3 x512", 28, 512, 3), ("pool", 14, 512, None),
-         ("conv 3x3 x512", 14, 512, 3), ("pool", 7, 512, None)]
+         ("block 1, two 3x3 convs", 224, 64, 2), ("pool", 112, 64, None),
+         ("block 2, two 3x3 convs", 112, 128, 2), ("pool", 56, 128, None),
+         ("block 3, three 3x3 convs", 56, 256, 3), ("pool", 28, 256, None),
+         ("block 4, three 3x3 convs", 28, 512, 3), ("pool", 14, 512, None),
+         ("block 5, three 3x3 convs", 14, 512, 3), ("pool", 7, 512, None)]
+FOOT = 420                                                   # the first caption line
 
 
 def gif_volumes(out):
@@ -202,34 +204,39 @@ def gif_volumes(out):
 
     def draw_stack(f, n_on, yaw_deg, pitch_deg=20):
         return S.draw(f, solids_all[:n_on], yaw=math.radians(yaw_deg),
-                      pitch=math.radians(pitch_deg), scale=38, ox=480, oy=252)
+                      pitch=math.radians(pitch_deg), scale=34, ox=480, oy=240)
 
     def footer(f, i):
         name, side, depth, p = stages[i]
-        f.text(24, 376, "%s: %d x %d x %d = %s numbers held for the backward pass, %s"
+        f.text(24, FOOT, "%s: %d x %d x %d = %s numbers held for the backward pass, %s"
                % (name, side, side, depth, "{:,}".format(acts[i]),
-                  "{:,}".format(p) if p else "no weights of its own"), 15.5, "serif", INK)
-        f.text(24, 402, "The picture goes 224 to 7 while the depth goes 3 to 512: %s numbers at the "
+                  "{:,} weights".format(p) if p else "no weights of its own"), 15.5, "serif", INK)
+        f.text(24, FOOT + 26, "The picture goes 224 to 7 while the depth goes 3 to 512: %s numbers at the "
                "start, %s at the end."
                % ("{:,}".format(acts[0]), "{:,}".format(acts[-1])), 15.5, "serif", INK)
-        f.text(24, 428, "All the convolutions together hold %s weights. The three dense layers that "
+        f.text(24, FOOT + 52, "All the convolutions together hold %s weights. The three dense layers that "
                "follow hold %s - %.0f%% of the model."
                % ("{:,}".format(sum(params)), "{:,}".format(dense), 100 * dense / total),
                15.5, "serif", INK)
-        f.text(24, 462, "the sum is %s, which is VGG16's published parameter count"
+        f.text(24, FOOT + 84, "the sum is %s, which is VGG16's published parameter count"
                % "{:,}".format(total), 13, "monob", GREEN)
 
     frames = []
     for upto in range(1, len(stages) + 1):                   # first it is built, one block at a time
         f = frame("The tensor, drawn as a volume",
-                  "224 x 224 x 3 goes in. Every block trades width and height for depth.", 500)
+                  "224 x 224 x 3 goes in. Every block trades width and height for depth.", 540)
         f.text(24, 96, "the width and height of the picture, and one slice per filter",
                13, "mono", QUIET)
         flats = draw_stack(f, upto, 26)
+        assert max(p[1] for fl in flats for p in fl) < FOOT - 6, "a block reaches the captions"
         cx, cy = S.centre_of(flats[-1])
         name, side, depth, p = stages[upto - 1]
-        f.text(cx, cy - 58, "%d deep" % depth, 11.5, "monob", MARK, anchor="ma")
-        f.text(cx, cy + 46, "%d x %d" % (side, side), 11.5, "mono", INK, anchor="ma")
+        # measured from the block's own outline, so the big first block does not swallow them;
+        # the newest block is always the rightmost, so its right side is free
+        top = min(p[1] for p in flats[-1])
+        right = max(p[0] for p in flats[-1])
+        f.text(cx, top - 20, "%d deep" % depth, 11.5, "monob", MARK, anchor="ma")
+        f.text(right + 10, cy, "%d x %d" % (side, side), 11.5, "mono", INK, anchor="lm")
         footer(f, upto - 1)
         frames.append(f)
 
@@ -241,15 +248,14 @@ def gif_volumes(out):
         pitch = 20 + 5 * math.cos(t)
         f = frame("The tensor, drawn as a volume",
                   "The same eleven blocks, turned: the square face is the picture, the length "
-                  "is the depth.", 500)
-        f.text(24, 96, "rocking through %d degrees, so the depth is seen rather than inferred"
-               % round(2 * SWING), 13, "mono", QUIET)
+                  "is the depth.", 540)
+        # the two end shapes go in this fixed line: a label pinned to a rocking block lands
+        # on its neighbour at some angle
+        f.text(24, 96, "rocking through %d degrees: %d x %d x %d at the front, %d x %d x %d at the back"
+               % ((round(2 * SWING),) + (stages[0][1],) * 2 + (stages[0][2],)
+                  + (stages[-1][1],) * 2 + (stages[-1][2],)), 13, "mono", QUIET)
         flats = draw_stack(f, len(stages), yaw, pitch)
-        for idx in (0, len(stages) - 1):
-            cx, cy = S.centre_of(flats[idx])
-            f.text(cx, min(cy + 50, 344), "%d x %d x %d"
-                   % (stages[idx][1], stages[idx][1], stages[idx][2]), 11.5, "mono",
-                   INK if idx else QUIET, anchor="ma")
+        assert max(p[1] for fl in flats for p in fl) < FOOT - 6, "a block reaches the captions"
         footer(f, len(stages) - 1)
         frames.append(f)
     D.save_gif(frames, os.path.join(out, "volumes.gif"), ms=900, hold_last=3200)

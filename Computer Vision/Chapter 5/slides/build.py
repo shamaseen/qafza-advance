@@ -230,7 +230,7 @@ frames += [frames[-1]] * 2
 D.save_gif(frames, os.path.join(OUT, "fmaps.gif"), ms=1400)
 
 # ----------------------------------------------------------------------- deck
-SPEC_STYLE = "<style>.spec td{padding:4px 14px 4px 0!important;font-size:15px}.spec th{font-size:14px}</style>"
+SPEC_STYLE = "<style>.spec td{padding:3px 14px 3px 0!important;font-size:15px;line-height:1.25!important}.spec th{font-size:14px}</style>"
 
 
 def spec(part, heading, rows_, after, style=False):
@@ -245,21 +245,74 @@ LENET = [("Out", "fully connected", "&ndash;", "10", "&ndash;", "&ndash;"), ("F6
          ("C5", "convolution", "120", "1" + X_ + "1", "5" + X_ + "5", "1"), ("S4", "avg pooling", "16", "5" + X_ + "5", "2" + X_ + "2", "2"),
          ("C3", "convolution", "16", "10" + X_ + "10", "5" + X_ + "5", "1"), ("S2", "avg pooling", "6", "14" + X_ + "14", "2" + X_ + "2", "2"),
          ("C1", "convolution", "6", "28" + X_ + "28", "5" + X_ + "5", "1"), ("In", "input", "1", "32" + X_ + "32", "&ndash;", "&ndash;")]
-ALEX = [("Out", "fully connected", "&ndash;", "1,000", "&ndash;", "&ndash;"), ("F9", "fully connected", "&ndash;", "4,096", "&ndash;", "&ndash;"),
-        ("F8", "fully connected", "&ndash;", "4,096", "&ndash;", "&ndash;"), ("C7", "convolution", "256", "13" + X_ + "13", "3" + X_ + "3", "1"),
+ALEX = [("Out", "fully connected", "&ndash;", "1,000", "&ndash;", "&ndash;"), ("F10", "fully connected", "&ndash;", "4,096", "&ndash;", "&ndash;"),
+        ("F9", "fully connected", "&ndash;", "4,096", "&ndash;", "&ndash;"), ("S8", "max pooling", "256", "6" + X_ + "6", "3" + X_ + "3", "2"),
+        ("C7", "convolution", "256", "13" + X_ + "13", "3" + X_ + "3", "1"),
         ("C6", "convolution", "384", "13" + X_ + "13", "3" + X_ + "3", "1"), ("C5", "convolution", "384", "13" + X_ + "13", "3" + X_ + "3", "1"),
         ("S4", "max pooling", "256", "13" + X_ + "13", "3" + X_ + "3", "2"), ("C3", "convolution", "256", "27" + X_ + "27", "5" + X_ + "5", "1"),
         ("S2", "max pooling", "96", "27" + X_ + "27", "3" + X_ + "3", "2"), ("C1", "convolution", "96", "55" + X_ + "55", "11" + X_ + "11", "4"),
         ("In", "input", "3 (RGB)", "227" + X_ + "227", "&ndash;", "&ndash;")]
+
+# --------------------------------------------- the architectures, drawn from real models
+import json as _json
+ARCH = _json.load(open(os.path.join(HERE, "arch_models.json")))
+
+
+def arch_frame(key, raw, title, say, lines, out_name):
+    rep = ARCH[key]
+    im = cv2.imread(os.path.join(OUT, raw))
+    h, w = im.shape[:2]
+    scale = min(900.0 / w, 340.0 / h)
+    dw, dh = w * scale, h * scale
+    rows = lines(rep)
+    f = frame(title, int(92 + dh + 18 + 30 + 26 * len(rows) + 16))    # as tall as its content, no more
+    f.text(24, 56, say, 15.5, "serif", QUIET)
+    f.image(im, (W - dw) / 2, 92, dw, dh)
+    y = 92 + dh + 18
+    lx = 24                                     # the legend, in arch_models.py's own colours
+    for name, (fill, line) in ARCH["palette"].items():
+        rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+        f.rect(lx, y + 2, lx + 16, y + 16, fill=rgb(fill), outline=rgb(line), w=1.2)
+        f.text(lx + 24, y + 1, name, 13, "mono", INK)
+        lx += 40 + 9 * len(name) + 30
+    y += 30
+    for text_, kind, col in rows:
+        f.text(24, y, text_, 15.5 if kind == "serif" else 13, kind, col)
+        y += 26
+    D.save_png(f, os.path.join(OUT, out_name))
+
+
+arch_frame("LeNet5", "lenet5_arch_raw.png", "LeNet-5, 1998, drawn from the model itself",
+           "Every block is a real Keras layer, sized from the log of its real output shape. The input is a 32 x 32 digit.",
+           lambda r: [("Two convolutions and two average pools take 32 x 32 x 1 to 5 x 5 x 16; C5 "
+                       "turns that into 120 numbers, and two dense layers vote.", "serif", INK),
+                      ("%s weights in all. Keras counted them and the formula agrees." % "{:,}".format(r["params"]),
+                       "monob", GREEN)],
+           "lenet_arch.png")
+arch_frame("AlexNet", "alexnet_arch_raw.png", "AlexNet, 2012, drawn from the model itself",
+           "227 x 227 x 3 in, block sizes on a log scale: width and height shrink, depth grows, until S8 flattens them.",
+           lambda r: [("%s weights, and %.0f%% of them are in the three dense layers - the convolutions "
+                       "do the seeing almost for free." % ("{:,}".format(r["params"]), 100 * r["dense"] / r["params"]),
+                       "serif", INK),
+                      ("S8 pools 13 x 13 down to 6 x 6: without it F9 would need %s weights, "
+                       "not %s."
+                       % ("{:,}".format((13 * 13 * 256 + 1) * 4096), "{:,}".format((6 * 6 * 256 + 1) * 4096)),
+                       "serif", QUIET),
+                      ("every shape asserted against the published architecture; Keras' count = the formula",
+                       "monob", GREEN)],
+           "alexnet_arch.png")
+
 # --------------------------------------------- the architecture animations
 import arch_gifs as AG
 import depth_gifs as DG
 import wiring_gifs as WG
 import sees_gifs as SG
+import gradcam_gifs as GG
 
 DG.main(OUT)                    # the three depth figures
 WG.main(OUT)                    # layers and connections, drawn and counted
 SG.main(OUT)                    # a real VGG16, from vgg_sees.npz
+GG.main(OUT)                    # a real ResNet18's Grad-CAM, from gradcam.npz
 AG.gif_invariance(OUT)
 AG.gif_inception(OUT)
 AG.gif_residual(OUT)
@@ -319,6 +372,64 @@ f.text(GX + 116, GY + 82, "VGG16 comes to %.1fM weights, and %.0f%% of them are 
 D.save_png(f, os.path.join(OUT, "vgg.png"))
 print("VGG16 total %.1fM, first dense %.1fM" % (total / 1e6, dense[0] / 1e6))
 
+# ------------------------------------------------------------- transfer.png
+# Graphviz lays out the two training steps; every number comes from transfer.json, which
+# transfer.py measured on the notebook's own Xception + Dense(5) model
+import shutil
+import subprocess
+TR = _json.load(open(os.path.join(HERE, "transfer.json")))
+assert TR["frozen"] == TR["head"] == (TR["features"] + 1) * TR["classes"]
+assert TR["unfrozen"] + TR["bn_stats"] == TR["total"] == TR["base"] + TR["head"]
+lr_drop = TR["lr"][0] / TR["lr"][1]
+assert 10 <= lr_drop <= 100                     # the rule the text slide states
+ROW = """
+  subgraph cluster_{k} {{ label=<<b>{title}</b>>; labeljust=l; fontsize=17; fontname="STIX"; color="#d6dde1"; style="rounded";
+    i{k} [label="224 x 224 x 3\\nflower photo"];
+    b{k} [label=<<b>Xception base</b><br/>{layers} layers, {base} weights<br/>{state}>, {look}];
+    p{k} [label="GlobalAveragePooling2D\\n{h} x {w} x {d} -> {d}"];
+    h{k} [label=<<b>Dense({classes})</b><br/>{head} weights>, fillcolor="#d6e5f7", color="#2a78d6"];
+    n{k} [shape=plaintext, style="", label=<{note}>, fontname="STIX", fontsize=16];
+    i{k} -> b{k} -> p{k} -> h{k} -> n{k};
+  }}"""
+rows = ""
+for k, frozen in ((2, False), (1, True)):       # rankdir=LR stacks the first cluster lowest
+    h, w, d = TR["base_out"]
+    rows += ROW.format(
+        k=k, h=h, w=w, d=d, layers=TR["layers"], classes=TR["classes"],
+        base="{:,}".format(TR["base"]), head="{:,}".format(TR["head"]),
+        title="step 1: freeze the base, train the head" if frozen else "step 2: unfreeze, lower the rate",
+        state='<font color="#5a6b76">frozen: trainable = False</font>' if frozen
+        else '<font color="#2a78d6">trainable = True</font>',
+        look='fillcolor="#eceff2", color="#b6c0c6", style="rounded,filled,dashed"' if frozen
+        else 'fillcolor="#d6e5f7", color="#2a78d6"',
+        note="trains <b>%s</b> weights<br/>(%.2f%%) at lr %g" % ("{:,}".format(TR["frozen"]), 100 * TR["frozen"] / TR["total"], TR["lr"][0])
+        if frozen else "trains <b>%s</b><br/>at lr %g: %g x lower" % ("{:,}".format(TR["unfrozen"]), TR["lr"][1], lr_drop))
+dot = ('digraph T {\n  graph [rankdir=LR, newrank=true, bgcolor="#f7f8f9", nodesep=0.25, ranksep=0.35, pad=0.1];\n'
+       '  node [shape=box, style="rounded,filled", fontname="DejaVu Sans Mono", fontsize=13, color="#d6dde1", '
+       'fillcolor="#ffffff", fontcolor="#16242e", margin="0.14,0.08", penwidth=1.4];\n'
+       '  edge [color="#5a6b76", arrowsize=0.7, penwidth=1.2];' + rows + "\n}\n")
+raw = os.path.join(OUT, "transfer_raw.png")
+if shutil.which("dot"):                         # without Graphviz, keep the committed render
+    subprocess.run(["dot", "-Tpng", "-Gdpi=170", "-o", raw], input=dot.encode(), check=True)
+g = cv2.imread(raw)
+gw = 912
+gh = gw * g.shape[0] / g.shape[1]
+f = Frame(960, int(96 + gh + 136))
+f.text(24, 22, "Transfer learning: what each step trains", 22, "bold")
+f.text(24, 56, "The chapter notebook's model: a trained Xception base, and a new Dense(%d) head for %d kinds of flower."
+       % (TR["classes"], TR["classes"]), 15.5, "serif", QUIET)
+f.image(g, 24, 96, gw, gh)
+y = 96 + gh + 18
+f.text(24, y, "Step 1 trains only the head: (%s inputs + 1 bias) x %d = %s weights. The base keeps what ImageNet taught it."
+       % ("{:,}".format(TR["features"]), TR["classes"], "{:,}".format(TR["head"])), 15.5, "serif", INK)
+f.text(24, y + 24, "Step 2 lets the base move too, at a rate %g times lower, so the head's large early gradients cannot wreck it."
+       % lr_drop, 15.5, "serif", INK)
+f.text(24, y + 48, "%s numbers are never trained in either step: batch normalisation's running means and variances."
+       % "{:,}".format(TR["bn_stats"]), 15.5, "serif", QUIET)
+f.text(24, y + 80, "counted by Keras on the real model, frozen and unfrozen; laid out by Graphviz", 12.5, "monob", GREEN)
+D.save_png(f, os.path.join(OUT, "transfer.png"))
+print("transfer: step 1 trains %s, step 2 %s, lr %gx lower" % (TR["frozen"], TR["unfrozen"], lr_drop))
+
 slides = [
     deck.title("Qafza advanced course, Computer Vision chapter 5", "Deep Computer Vision with CNNs",
                "Filters that learn, pooling, the architectures that won ImageNet, and what comes after classification."),
@@ -368,7 +479,9 @@ slides = [
     deck.pic(3, "invar.png", "Move a shape one pixel and max pooling gives exactly the same answer. Move it a whole block, and the answer moves one cell."),
     deck.pic(3, "equi.jpg", "Classification wants the answer to stay still. Segmentation wants the mask to <b>move with</b> the object."),
     deck.pic(4, "ilsvrc.png", "ImageNet's error fell from 28% to 2.25% in eight years. From 2012 on, every winner is a CNN."),
+    deck.pic(4, "lenet_arch.png", "LeNet-5 as Keras builds it: every block is sized from the layer's real output shape (log scale), not drawn by hand."),
     spec(4, "LeNet-5, 1998: handwritten digits", LENET, "Read it bottom-up. The size keeps falling because there is no padding. tanh throughout &mdash; ReLU had not arrived.", style=True),
+    deck.pic(4, "alexnet_arch.png", "AlexNet from the model: 62.4 million weights, and nearly all of them in the three dense layers at the end."),
     spec(4, "AlexNet, 2012: the one that won", ALEX, "16.4% error against the runner-up's 26%, using dropout and data augmentation. <b>VGG</b> (2014) went further with nothing but 3 &times; 3 filters."),
     deck.pic(4, "aug.jpg", "AlexNet's other trick: make more training pictures by shifting, flipping, rotating and relighting the ones you already have."),
     deck.pic(4, "volumes.gif", "The whole of VGG16 as volumes: the picture shrinks 224 to 7 while the depth grows 3 to 512, and 89% of the weights sit at the end."),
@@ -379,10 +492,12 @@ slides = [
     deck.pic(4, "residual.png", "A residual unit: two convolutions, and a wire that adds the input straight to the output."),
     deck.pic(4, "separable.gif", "Which channel talks to which: a regular layer wires every channel to every channel; depthwise keeps R with R; pointwise then mixes them with single numbers."),
     deck.pic(4, "se.gif", "SENet adds a tiny side network that learns which feature maps matter right now, and turns the rest down."),
+    deck.pic(5, "gradcam.gif", "Where a trained ResNet18 looks, by Grad-CAM &mdash; and the occlusion test that shows one of its two heatmaps is evidence and the other is not."),
     deck.pic(5, "seg.jpg", "Semantic segmentation labels every pixel &ldquo;coin&rdquo;; instance segmentation says <b>which</b> coin &mdash; so it can count."),
     deck.text(5, "You will rarely train from scratch",
               ["A network trained on a million photos has already learned edges, textures and shapes in its early layers, and none of that is specific to its thousand classes.",
                "Keep those layers, replace the classifier, and train only the replacement: that is <b>transfer learning</b>.",
                "Freeze first and train the new head. Only then unfreeze the top of the base, at a learning rate <b>10 to 100 times lower</b> &mdash; or the fresh head's large gradients wreck the features you borrowed."]),
+    deck.pic(5, "transfer.png", "The same two steps on the notebook's flower model: step 1 trains 0.05% of the weights; step 2 trains nearly all of them, twenty times more gently."),
 ]
 deck.build(os.path.join(HERE, "chapter_5.html"), "Chapter 5, Deep Computer Vision with CNNs", slides, parts=5)

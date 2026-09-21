@@ -497,13 +497,13 @@ def fig_ilsvrc():
             (2013, 11.7, "ZFNet"), (2014, 6.7, "GoogLeNet"), (2015, 3.57, "ResNet"),
             (2016, 2.99, "Trimps"), (2017, 2.25, "SENet")]
     HUMAN = 5.1
-    W, H = 560, 346
+    W, H = 560, 358
     f = Fig(W, H)
     f.text(16, 12, "Eight years of ImageNet", 15, "bold")
     f.text(16, 36, "Top-five error on the ILSVRC classification task — the share of images whose correct",
            12.5, "serif", MUTED)
     f.text(16, 54, "label was missing from the model's five best guesses.", 12.5, "serif", MUTED)
-    PT, PB, PL, YMAX = 102, 246, 44, 30
+    PT, PB, PL, YMAX = 114, 258, 44, 30
     ypx = lambda v: PB - v / YMAX * (PB - PT)
     for g in (0, 10, 20, 30):
         f.line(PL, ypx(g), W - 16, ypx(g), FAINT if g else LINE, 1)
@@ -511,14 +511,15 @@ def fig_ilsvrc():
     yh = ypx(HUMAN)
     for xx in range(int(PL), W - 16, 8):
         f.line(xx, yh, min(xx + 4, W - 16), yh, RED, 1.2)
-    f.text(W - 18, 150, "people get about %.1f%% wrong" % HUMAN, 11.5, "serif", RED, anchor="ra")
+    f.text(W - 18, 162, "people get about %.1f%% wrong" % HUMAN, 11.5, "serif", RED, anchor="ra")
     slot = (W - 16 - PL) / len(data)
     bw = slot * 0.56
     for i, (yr, err, who) in enumerate(data):
         x, y = PL + i * slot + (slot - bw) / 2, ypx(err)
         deep = yr >= 2012
         f.rect(x, y, x + bw, PB, fill=ACC if deep else (176, 188, 197), r=2)
-        f.text(x + bw / 2, y - (25 if err < HUMAN else 15), "%g" % err, 11.5, "mono",
+        # a bar under the human line gets its label above the line, never struck through by it
+        f.text(x + bw / 2, (yh - 18) if err < HUMAN else (y - 15), "%g" % err, 11.5, "mono",
                ACC if deep else MUTED, anchor="ma")
         f.text(x + bw / 2, PB + 6, str(yr), 11.5, "serif", MUTED, anchor="ma")
         f.text(x + bw / 2, PB + 22, who, 11, "serif", INK if deep else MUTED, anchor="ma")
@@ -533,9 +534,9 @@ def fig_ilsvrc():
     f.text(x_post, PT - 32, "every winner is a convolutional network", 11.5, "serif", ACC, anchor="ma")
 
     drop = pre[-1][1] / post[-1][1]
-    f.text(16, 292, "2012 is where convolutional networks arrive, and the error falls %.0f-fold "
+    f.text(16, 304, "2012 is where convolutional networks arrive, and the error falls %.0f-fold "
            "in five years." % drop, 12.5, "serif", MUTED)
-    f.text(16, 310, "By 2015 the machines are past the human line - on this task, with these "
+    f.text(16, 322, "By 2015 the machines are past the human line - on this task, with these "
            "thousand classes.", 12.5, "serif", MUTED)
     return f
 

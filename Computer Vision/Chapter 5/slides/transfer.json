@@ -1,0 +1,20 @@
+{
+ "base": 20861480,
+ "head": 10245,
+ "total": 20871725,
+ "frozen": 10245,
+ "unfrozen": 20817197,
+ "bn_stats": 54528,
+ "features": 2048,
+ "classes": 5,
+ "lr": [
+  0.2,
+  0.01
+ ],
+ "layers": 132,
+ "base_out": [
+  7,
+  7,
+  2048
+ ]
+}
