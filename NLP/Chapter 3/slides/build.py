@@ -508,6 +508,66 @@ f.text(24, 428, "Two more warnings: the axes mean nothing, and the layout change
 f.text(24, 452, "Use it to look, never to conclude.", 15.5, "serif", QUIET)
 D.save_png(f, os.path.join(OUT, "tsne.png"))
 
+# ============================================ 10b. what the space looks like
+NORM = Win / (np.linalg.norm(Win, axis=1, keepdims=True) + 1e-9)
+
+
+def _near(word, k=5):
+    if word not in idx2:
+        return []
+    _s = NORM @ NORM[idx2[word]]
+    return [(keep2[j], float(_s[j])) for j in np.argsort(-_s)[1:k + 1]]
+
+
+SEEDS = [w for w in ("good", "bad", "film", "war", "funny", "police") if w in idx2][:4]
+CONSTELLATIONS = [(s, _near(s)) for s in SEEDS]
+
+f = frame("A map of meaning, drawn from the numbers",
+          "No dimension means anything on its own. Distance between whole vectors does.", 500)
+CELLS = [(70, 200), (360, 200), (70, 340), (360, 340)]      # fixed boxes, so nothing collides
+for k, (seed, near) in enumerate(CONSTELLATIONS):
+    sx, sy = CELLS[k % len(CELLS)]
+    f.dot(sx, sy, 5, MARK)
+    f.text(sx - 8, sy - 8, seed, 14, "monob", INK, anchor="rs")
+    for j, (w, _sim) in enumerate(near):
+        a2 = (j - (len(near) - 1) / 2) * 0.42                  # fan to the right
+        d = 42 + 70 * (1 - _sim)                               # nearer in cosine, nearer on the page
+        wx, wy = sx + d * math.cos(a2), sy + d * math.sin(a2)
+        f.line(sx, sy, wx, wy, blend(WHITE, RULE, .9))
+        f.dot(wx, wy, 2.5, blend(MARK, FLAG, .5))
+        f.text(wx + 5, wy - 6, "%s %.2f" % (w[:10], _sim), 10, "mono", QUIET)
+f.text(24, 96, "each word, with its five nearest by cosine", 13.5, "monob", INK)
+f.text(24, 118, "line length is 1 - cosine: nearer on the page means nearer in the space",
+       12.5, "mono", QUIET)
+
+# the analogy, attempted honestly on these vectors
+PROBES = [("man", "woman", "king"), ("good", "bad", "best"), ("he", "she", "his")]
+probe = next((p for p in PROBES if all(w in idx2 for w in p)), None)
+f.text(640, 96, "analogy arithmetic", 13.5, "monob", INK)
+if probe:
+    a, b, c = probe
+    target = NORM[idx2[c]] - NORM[idx2[a]] + NORM[idx2[b]]
+    target /= np.linalg.norm(target) + 1e-9
+    _sa = NORM @ target
+    ranked = [(keep2[j], float(_sa[j])) for j in np.argsort(-_sa)
+              if keep2[j] not in probe][:4]
+    f.text(640, 124, "%s - %s + %s = ?" % (c, a, b), 14, "mono", MARK)
+    for j, (w, _sim) in enumerate(ranked):
+        f.text(660, 154 + j * 26, "%-14s %.3f" % (w, _sim), 13.5, "mono", INK)
+    f.text(640, 274, "Those are the words our own vectors", 14, "serif", QUIET)
+    f.text(640, 296, "return, trained on %s tokens of" % "{:,}".format(len(w2v_tokens)),
+           14, "serif", QUIET)
+    f.text(640, 318, "film reviews. GloVe, trained on", 14, "serif", QUIET)
+    f.text(640, 340, "billions, answers 'queen' here.", 14, "serif", QUIET)
+    f.text(640, 370, "The arithmetic is not magic - it is", 14, "serif", QUIET)
+    f.text(640, 392, "a property a big corpus buys you.", 14, "serif", QUIET)
+f.text(24, 446, "Every number on this slide is a cosine between two vectors this build trained "
+       "a few slides ago.", 15.5, "serif", INK)
+f.text(24, 474, "The picture is arranged for reading; the numbers on it are the measurement.",
+       13, "monob", GREEN)
+D.save_png(f, os.path.join(OUT, "embedding_map.png"))
+
+
 # ==================================================================== 11. Arabic
 from PIL import features as pil_features
 
@@ -586,6 +646,7 @@ slides = [
     deck.pic(4, "doc_vectors.png", "Four ways to get one vector per document, scored by the same classifier under five-fold cross-validation."),
     deck.pic(4, "oov_subword.png", "The word you have never seen contributes nothing at all. Character n-grams do not have that problem."),
     deck.pic(4, "static_vs_contextual.png", "And the limit of every vector so far: one row per word. A transformer's <code>bank</code> changes with the sentence around it."),
+    deck.pic(5, "embedding_map.png", "What the space actually looks like: each word with its nearest neighbours, and the analogy arithmetic attempted on our own vectors."),
     deck.pic(5, "tsne.png", "Looking at the space. The clusters are real; the distances and the axes are not."),
     deck.pic(5, "arabic_vectors.png", "In Arabic the sub-word argument stops being theoretical: character n-grams beat a word vocabulary outright."),
     deck.text(5, "What to reach for, in order", [

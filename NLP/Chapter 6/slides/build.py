@@ -337,6 +337,78 @@ for li in range(n_layers):
         frames.append(f)
 D.save_gif(frames, os.path.join(OUT, "bert_heads.gif"), ms=1600, hold_last=3000)
 
+# ==================================== 6b. attention as lines, not a grid
+line_sent = "the tired man sat on the bank of the river"
+enc_l = tok(line_sent, return_tensors="pt")
+with torch.no_grad():
+    outs_l = encoder(**enc_l, output_attentions=True)
+toks_l = tok.convert_ids_to_tokens(enc_l["input_ids"][0])
+frames = []
+for li, att_l in enumerate(outs_l.attentions):
+    for hi in range(att_l.shape[1]):
+        a = att_l[0, hi].numpy()
+        f = frame("Where each word looks",
+                  "The same numbers as the grid, drawn the way people read them: a line per "
+                  "pair, dark where the weight is high.", 560)
+        f.text(24, 96, "layer %d, head %d" % (li + 1, hi + 1), 15, "bold", MARK)
+        n = len(toks_l)
+        step = min(34, int(380 / n))
+        LX, RX, TOP = 300, 640, 132
+        for i, t_ in enumerate(toks_l):
+            f.text(LX - 10, TOP + i * step, t_[:10], 13, "mono", INK, anchor="rm")
+            f.text(RX + 10, TOP + i * step, t_[:10], 13, "mono", QUIET, anchor="lm")
+        for i in range(n):
+            for j in range(n):
+                w_ = float(a[i, j])
+                if w_ < 0.06:
+                    continue
+                f.line(LX, TOP + i * step, RX, TOP + j * step,
+                       blend(WHITE, MARK, min(w_ * 1.5, .85)), w=max(0.7, 3.2 * w_))
+        f.text(LX - 10, TOP - 28, "from", 12, "monob", INK, anchor="rm")
+        f.text(RX + 10, TOP - 28, "to", 12, "monob", QUIET, anchor="lm")
+        f.text(24, 126, "lines under 0.06 are not drawn", 12, "mono", QUIET)
+        f.text(24, 486, "Each word on the left sends one unit of attention, split across the "
+               "words on the right. That split is", 15.5, "serif", INK)
+        f.text(24, 510, "the only way information moves between positions in a transformer - "
+               "there is no other path.", 15.5, "serif", INK)
+        frames.append(f)
+D.save_gif(frames, os.path.join(OUT, "attention_lines.gif"), ms=1500, hold_last=3000)
+
+# ==================================== 6c. the data flow, with real shapes
+flow_ids = tok("the film was good", return_tensors="pt")
+with torch.no_grad():
+    flow = encoder(**flow_ids, output_hidden_states=True)
+emb_w = encoder.embeddings.word_embeddings.weight.shape
+n_tok = flow_ids["input_ids"].shape[1]
+hid = flow.last_hidden_state.shape[-1]
+STAGES_F = [
+    ("text", '"the film was good"', "one string"),
+    ("tokens", " ".join(tok.convert_ids_to_tokens(flow_ids["input_ids"][0])), "%d pieces, [CLS] and [SEP] added" % n_tok),
+    ("ids", " ".join(str(i) for i in flow_ids["input_ids"][0].tolist()), "one row of the %s x %d table" % ("{:,}".format(emb_w[0]), emb_w[1])),
+    ("+ positions", "embedding + position + segment", "(%d, %d) - now order is visible" % (n_tok, hid)),
+    ("block 1", "attention, then feed-forward, twice residual", "(%d, %d) - same shape, new contents" % (n_tok, hid)),
+    ("block %d" % encoder.config.num_hidden_layers, "the identical block again", "(%d, %d)" % (n_tok, hid)),
+    ("head", "take [CLS], one linear layer", "(1, classes) - logits"),
+    ("softmax", "exp and normalise", "probabilities that sum to 1"),
+]
+frames = []
+for step in range(len(STAGES_F)):
+    f = frame("One sentence through the whole model",
+              "Every shape below came from a real bert-tiny forward pass.", 520)
+    for i, (name, what, shape) in enumerate(STAGES_F):
+        y = 104 + i * 48
+        on = i <= step
+        f.text(24, y, name, 13.5, "monob", MARK if i == step else (INK if on else FAINT))
+        f.text(170, y, what if on else "", 13, "mono", INK if on else FAINT)
+        f.text(620, y, shape if on else "", 13, "mono", QUIET if on else FAINT)
+        if i < len(STAGES_F) - 1:
+            f.line(40, y + 22, 40, y + 38, RULE if on else FAINT)
+    f.text(24, 496, "The stack is one block repeated %d times: the shape never changes, only "
+           "what is in it." % encoder.config.num_hidden_layers, 15.5, "serif", INK)
+    frames.append(f)
+D.save_gif(frames, os.path.join(OUT, "transformer_flow.gif"), ms=1300, hold_last=3200)
+
+
 # ================================================ 7. the training task itself
 mlm = AutoModelForMaskedLM.from_pretrained(MODEL)
 PAIRS = [("i drank a cup of [MASK] .", "the slot is narrow, and it gets it right"),
@@ -652,6 +724,7 @@ slides = [
                             (5, "Cost, Arabic, and what to ship.", "Latency, tokenizers, and the decision.")],
              "Press a number to jump to a part. <b>d</b> draws on any slide; <b>b</b> opens a blank whiteboard."),
     deck.pic(1, "why_transformers.png", "Chapter 5's two costs, both removed: one step between any two positions, and no loop to wait on."),
+    deck.pic(1, "transformer_flow.gif", "The whole model on one sentence: text, tokens, ids, vectors, two identical blocks, a head &mdash; with the real shape at every stage."),
     deck.pic(1, "posenc.png", "The price of removing the loop: the model cannot see order until you add it to the input."),
     deck.pic(2, "mha.gif", "Multi-head attention, worked out by hand and asserted equal to <code>nn.MultiheadAttention</code>."),
     deck.pic(2, "block.png", "The block, and the surprise in its parameter count: most of a transformer is not attention."),
@@ -663,6 +736,7 @@ slides = [
                 ("Layer norm", "keeps the activations at a stable scale so a deep stack can be trained at all"),
                 ("Positional encoding", "added once at the input, because attention itself is order-blind")]),
     deck.pic(3, "mlm.gif", "The whole pretraining objective: hide a word, predict it, on text nobody had to label."),
+    deck.pic(3, "attention_lines.gif", "The same weights drawn as lines: every word sends one unit of attention, split over the words it reads."),
     deck.pic(3, "bert_heads.gif", "Real attention from a real model &mdash; including how much of it goes nowhere in particular."),
     deck.pic(3, "families.png", "Encoder, decoder, encoder-decoder: the same block, with a different mask."),
     deck.table(3, "Which family for which job", ("model", "shape, and what it is for"),

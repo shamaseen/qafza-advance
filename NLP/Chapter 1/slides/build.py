@@ -426,6 +426,96 @@ print("chapter 1 figures: %s tokens / %s types, half the corpus in %s words | ru
          changed, len(ar_texts)))
 
 # ========================================================================= the deck
+# ======================================= the whole pipeline, on one sentence
+from sklearn.feature_extraction.text import CountVectorizer as _CV
+from sklearn.feature_extraction.text import TfidfVectorizer as _TV
+from sklearn.linear_model import LogisticRegression as _LR
+
+_docs, _labels, _tier = ND.movie_reviews(n_per_class=200)
+# a whole real review: a model trained on long documents is genuinely unsure about a
+# short made-up sentence, so scoring one would teach the wrong lesson here
+SENT = " ".join(_docs[3].split())
+SHOWN = SENT[:26]
+_cv = _CV().fit([SENT])
+_row = _cv.transform([SENT]).toarray()[0]
+_vocab = list(_cv.get_feature_names_out())
+_sents = ND.sentences(SENT)
+_toks = ND.tokenise(SENT)                       # nltk's tokens: punctuation and clitics kept
+
+# CountVectorizer does not use nltk. Its documented rule is: lowercase, then keep every
+# run of two or more word characters - so "it's" becomes "it", and "a" disappears.
+import re as _re
+_cv_toks = _re.findall(r"(?u)\b\w\w+\b", SENT.lower())
+_ids = [_vocab.index(t) if t in _vocab else -1 for t in _cv_toks]
+
+_hand = np.zeros(len(_vocab), int)
+for t in _cv_toks:
+    if t in _vocab:
+        _hand[_vocab.index(t)] += 1
+assert (_hand == _row).all(), "the hand count vector and CountVectorizer disagree"
+
+_clf = _LR(max_iter=1000)
+_tv = _TV(min_df=2, sublinear_tf=True)
+_clf.fit(_tv.fit_transform(_docs), _labels)
+_prob = float(_clf.predict_proba(_tv.transform([SENT]))[0][1])
+
+STAGES = [
+    ("1. a string", "what arrives: one string of %d characters" % len(SENT)),
+    ("2. sentences", "%d sentences, found by a trained splitter, not by a full stop" % len(_sents)),
+    ("3. tokens", "%d tokens: punctuation is separated, case is kept for now" % len(_toks)),
+    ("4. numbers", "lowercase, drop one-letter tokens, index the rest"),
+    ("5. a vector", "one number per vocabulary word - this is what the model sees"),
+    ("6. an answer", "positive, with probability"),
+]
+
+frames = []
+for step in range(len(STAGES)):
+    f = frame("From a sentence to an answer", 500,
+              "Every NLP system is this pipeline. The models change; the stages do not.")
+    for i, (name, note) in enumerate(STAGES):
+        y = 104 + i * 62
+        on = i <= step
+        f.text(24, y, name, 15, "monob", MARK if i == step else (INK if on else FAINT))
+        f.text(150, y, note if on else "", 14.5, "serif", INK if on else FAINT)
+        if i < len(STAGES) - 1:
+            f.text(40, y + 26, "|", 13, "mono", RULE if on else FAINT)
+
+    y = 104
+    if step == 0:
+        f.text(560, y, '"%s..."' % SHOWN, 13.5, "mono", INK)
+    if step >= 2:
+        x = 560
+        for t in _toks[:6]:
+            wdt = f.tw(t, 12.5, "mono") + 12
+            f.rect(x, 104 + 62 * 2 - 4, x + wdt, 104 + 62 * 2 + 18,
+                   fill=blend(WHITE, MARK, .18), outline=RULE)
+            f.text(x + 6, 104 + 62 * 2 - 2, t, 12.5, "mono", INK)
+            x += wdt + 5
+        f.text(x + 4, 104 + 62 * 2 - 2, "...", 12.5, "mono", QUIET)
+    if step >= 3:
+        f.text(560, 104 + 62 * 3 - 2, " ".join(str(i_) for i_ in _ids[:8]) + " ...", 12.5, "mono", INK)
+        f.text(560, 104 + 62 * 3 + 20, "%d of nltk's %d tokens survive that rule"
+               % (len(_cv_toks), len(_toks)), 11.5, "mono", QUIET)
+    if step >= 4:
+        _show = _row[:14]
+        f.grid(_show.reshape(1, -1), 560, 104 + 62 * 4 - 8, 26,
+               colour_of=lambda r, c, v: blend(WHITE, MARK, min(float(v) * .6, .7)),
+               text_of=lambda r, c, v: ("%d" % v, INK), px=11)
+        f.text(560, 104 + 62 * 4 + 22, "first 14 of %d" % len(_row), 11.5, "mono", QUIET)
+    if step >= 5:
+        f.rect(560, 104 + 62 * 5 - 6, 560 + 180 * _prob, 104 + 62 * 5 + 18,
+               fill=blend(WHITE, MARK, .55))
+        f.rect(560, 104 + 62 * 5 - 6, 740, 104 + 62 * 5 + 18, outline=RULE)
+        f.text(750, 104 + 62 * 5 - 4, "%.2f" % _prob, 13, "monob", INK)
+
+    f.text(24, 446, "The model is TF-IDF and logistic regression, trained on %s reviews while this "
+           "picture was drawn." % "{:,}".format(len(_docs)), 15, "serif", INK)
+    f.text(24, 474, "The count vector above was worked out by hand and asserted equal to "
+           "CountVectorizer's.", 13, "monob", GREEN)
+    frames.append(f)
+D.save_gif(frames, os.path.join(OUT, "nlp_pipeline_concept.gif"), ms=1500, hold_last=3200)
+
+
 slides = [
     deck.title("Qafza advanced course, NLP chapter 1", "Introduction to NLP",
                "What language is, why reading it is hard, and the three kinds of program that try."),
@@ -440,6 +530,7 @@ slides = [
                 ("Deep learning", "the part of machine learning that learns its own features, in layers"),
                 ("NLP", "any program that reads or writes human language &mdash; with rules, with ML, or with DL")],
                "This course uses all three, in that order, because that is the order you should try them in."),
+    deck.pic(1, "nlp_pipeline_concept.gif", "The whole of NLP in six stages, run on one sentence: string, sentences, tokens, numbers, vector, answer."),
     deck.pic(1, "text_is_numbers.gif", "Four sentences become four rows of counts. Note rows 1 and 2: <b>dog bites man</b> and <b>man bites dog</b> come out identical."),
     deck.table(1, "The five things people ask of text", ("task", "one product that is mostly this"),
                [("Classification", "the spam filter in your inbox, and every support-ticket router"),
