@@ -184,33 +184,7 @@ for k in range(len(pstops) + 6):
     frames.append(f)
 D.save_gif(frames, os.path.join(OUT, "pool.gif"), ms=650)
 
-# ------------------------------------------------------------- receptive.gif
-rows = [(9, 330, "input pixels"), (7, 230, "conv layer 1"), (5, 130, "conv layer 2")]
-cell, gap = 44, 5
-xs = {n: [(W - (n * cell + (n - 1) * gap)) / 2 + i * (cell + gap) for i in range(n)] for n, _, _ in rows}
-LIT = [({}, "Every neuron is wired to a 3-wide window of the layer below."),
-       ({5: {2}}, "Take one neuron at the top..."),
-       ({5: {2}, 7: {2, 3, 4}}, "...it reads three neurons in layer 1..."),
-       ({5: {2}, 7: {2, 3, 4}, 9: {2, 3, 4, 5, 6}}, "...and they read five pixels. Two layers deep, it sees a 5-wide patch.")]
-frames = []
-for lit, note in LIT:
-    f = frame("Stacked windows see further", 440)
-    for n, y, lab in rows:
-        for i, x in enumerate(xs[n]):
-            on = i in lit.get(n, ())
-            f.rect(x, y, x + cell, y + 34, fill=blend(WHITE, MARK, .3) if on else WHITE, outline=MARK if on else RULE, w=1.4 if on else 1, r=3)
-        f.text(xs[n][0] - 14, y + 17, lab, 14, "serif", QUIET, anchor="rm")
-    for n_top, n_bot in ((5, 7), (7, 9)):
-        y_top = [y for n, y, _ in rows if n == n_top][0]
-        y_bot = [y for n, y, _ in rows if n == n_bot][0]
-        for i in lit.get(n_top, ()):
-            if n_bot in lit:
-                for j in range(i, i + 3):
-                    f.arrow(xs[n_bot][j] + cell / 2, y_bot, xs[n_top][i] + cell / 2, y_top + 36, MARK, 1.3, 5)
-    f.text(24, 400, note, 17, "serif", INK)
-    frames.append(f)
-frames.append(frames[-1])
-D.save_gif(frames, os.path.join(OUT, "receptive.gif"), ms=1700)
+# receptive.gif and separable.gif are drawn in wiring_gifs.py, every connection counted
 
 # ---------------------------------------------------------------- fmaps.gif
 cg = MF.coins()
@@ -280,12 +254,15 @@ ALEX = [("Out", "fully connected", "&ndash;", "1,000", "&ndash;", "&ndash;"), ("
 # --------------------------------------------- the architecture animations
 import arch_gifs as AG
 import depth_gifs as DG
+import wiring_gifs as WG
+import sees_gifs as SG
 
 DG.main(OUT)                    # the three depth figures
+WG.main(OUT)                    # layers and connections, drawn and counted
+SG.main(OUT)                    # a real VGG16, from vgg_sees.npz
 AG.gif_invariance(OUT)
 AG.gif_inception(OUT)
 AG.gif_residual(OUT)
-AG.gif_separable(OUT)
 SE_PICK = (0, 1, 2, 4, 5, 6)
 AG.gif_se(OUT, [maps[i].astype(np.uint8) for i in SE_PICK],
           ["%d deg, %d x %d" % (BANK[i][2], BANK[i][1], BANK[i][1]) for i in SE_PICK])
@@ -358,7 +335,7 @@ slides = [
                 ("Conv2D(64, 7) on any size", "<b>3,200</b> &mdash; the same 7 &times; 7 window reused at every position")],
                "And a dense layer learns <b>this pixel</b>, not <b>this pattern</b>: an eye in one corner teaches it nothing about an eye in the middle."),
     deck.pic(1, "rf_image.gif", "The same idea on a real photograph: after seven layers one number depends on a 24 &times; 24 patch, and on nothing outside it."),
-    deck.pic(1, "receptive.gif", "Each neuron reads only a small window of the layer below. Stack the layers and the window grows: 3 &times; 3, then 5 &times; 5, then 7 &times; 7."),
+    deck.pic(1, "receptive.gif", "Every wire drawn: a dense layer needs 49, a convolution 15 &mdash; and only 3 distinct weights. Stack three and one unit sees 3, then 5, then 7 pixels."),
     deck.pic(2, "kernels.png", "A convolution filter is chapter 4's kernel. The difference: a CNN is not told these nine numbers &mdash; it <b>learns</b> them."),
     deck.pic(2, "conv.gif", "At every stop the window multiplies, adds, adds a bias and applies ReLU. Each stop fills one cell of the <b>feature map</b>."),
     deck.table(2, "What Conv2D asks you for", ("argument", "what it decides"),
@@ -395,11 +372,12 @@ slides = [
     spec(4, "AlexNet, 2012: the one that won", ALEX, "16.4% error against the runner-up's 26%, using dropout and data augmentation. <b>VGG</b> (2014) went further with nothing but 3 &times; 3 filters."),
     deck.pic(4, "aug.jpg", "AlexNet's other trick: make more training pictures by shifting, flipping, rotating and relighting the ones you already have."),
     deck.pic(4, "volumes.gif", "The whole of VGG16 as volumes: the picture shrinks 224 to 7 while the depth grows 3 to 512, and 89% of the weights sit at the end."),
+    deck.pic(4, "cnn_sees.gif", "How a CNN sees an image, from a real trained VGG16: the photograph as a volume, the 64 filters it learned, ReLU, then what each block responds to."),
     deck.pic(4, "vgg.png", "VGGNet, the 2014 runner-up: no tricks, just 3 &times; 3 filters stacked deep. Simple enough to still be the first thing people copy."),
     deck.pic(4, "inception.gif", "GoogLeNet runs several window sizes side by side. The 1 &times; 1 layers shrink the depth first, so the big windows stay cheap."),
     deck.pic(4, "residual_grad.gif", "Stack plain layers and the gradient fades before it reaches the start. A <b>skip connection</b> gives it a road home."),
     deck.pic(4, "residual.png", "A residual unit: two convolutions, and a wire that adds the input straight to the output."),
-    deck.pic(4, "separable.gif", "Xception splits one convolution into space first, then depth &mdash; 8.6 times fewer weights for the same output."),
+    deck.pic(4, "separable.gif", "Which channel talks to which: a regular layer wires every channel to every channel; depthwise keeps R with R; pointwise then mixes them with single numbers."),
     deck.pic(4, "se.gif", "SENet adds a tiny side network that learns which feature maps matter right now, and turns the rest down."),
     deck.pic(5, "seg.jpg", "Semantic segmentation labels every pixel &ldquo;coin&rdquo;; instance segmentation says <b>which</b> coin &mdash; so it can count."),
     deck.text(5, "You will rarely train from scratch",

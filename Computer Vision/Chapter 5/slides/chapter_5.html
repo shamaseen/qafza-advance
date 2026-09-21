@@ -122,7 +122,7 @@ body.grid #bar{display:none}
     <a href="#6"><i>2</i><span><b>Convolution.</b> Windows, weights, strides, padding, feature maps.</span></a>
     <a href="#16"><i>3</i><span><b>Pooling.</b> Throwing detail away on purpose.</span></a>
     <a href="#22"><i>4</i><span><b>The architectures.</b> LeNet to SENet.</span></a>
-    <a href="#33"><i>5</i><span><b>Beyond classification.</b> Segmentation, and borrowing a trained model.</span></a>
+    <a href="#34"><i>5</i><span><b>Beyond classification.</b> Segmentation, and borrowing a trained model.</span></a>
   </nav>
   <p style="margin-top:18px">Press a number to jump to a part. <b>d</b> draws on any slide; <b>b</b> opens a blank whiteboard.</p>
 </section>
@@ -146,7 +146,7 @@ body.grid #bar{display:none}
 
 <section class="slide pic" data-part="1">
   <img src="images/receptive.gif" alt="receptive">
-  <p class="say">Each neuron reads only a small window of the layer below. Stack the layers and the window grows: 3 &times; 3, then 5 &times; 5, then 7 &times; 7.</p>
+  <p class="say">Every wire drawn: a dense layer needs 49, a convolution 15 &mdash; and only 3 distinct weights. Stack three and one unit sees 3, then 5, then 7 pixels.</p>
 </section>
 
 <section class="slide pic" data-part="2">
@@ -278,6 +278,11 @@ body.grid #bar{display:none}
 </section>
 
 <section class="slide pic" data-part="4">
+  <img src="images/cnn_sees.gif" alt="cnn sees">
+  <p class="say">How a CNN sees an image, from a real trained VGG16: the photograph as a volume, the 64 filters it learned, ReLU, then what each block responds to.</p>
+</section>
+
+<section class="slide pic" data-part="4">
   <img src="images/vgg.png" alt="vgg">
   <p class="say">VGGNet, the 2014 runner-up: no tricks, just 3 &times; 3 filters stacked deep. Simple enough to still be the first thing people copy.</p>
 </section>
@@ -299,7 +304,7 @@ body.grid #bar{display:none}
 
 <section class="slide pic" data-part="4">
   <img src="images/separable.gif" alt="separable">
-  <p class="say">Xception splits one convolution into space first, then depth &mdash; 8.6 times fewer weights for the same output.</p>
+  <p class="say">Which channel talks to which: a regular layer wires every channel to every channel; depthwise keeps R with R; pointwise then mixes them with single numbers.</p>
 </section>
 
 <section class="slide pic" data-part="4">
