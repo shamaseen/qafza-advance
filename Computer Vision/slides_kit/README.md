@@ -46,6 +46,15 @@ python3 slides_kit/openimg.py "capybara" --licences cc0,pdm -n 5        # look
 python3 slides_kit/openimg.py "capybara" --pick 2 --name capy --into "Chapter 5/slides/images"
 ```
 
+## When a figure wants a renderer of its own
+
+| | |
+|---|---|
+| `solid.py` | first choice for 3D. Same `Frame`, same palette, no dependency, and the build stays offline |
+| **manim** | for a rendered 3D scene with depth-sorted transparency, in its own conda env: `conda create -n manim -c conda-forge manim`. `Chapter 5/slides/manim_conv3d.py` draws the numbers that `depth_gifs.manim_conv3d` computed and asserted. Rebuild with `python3 depth_gifs.py --manim`; without the env the committed `conv3d.mp4` is kept |
+| **video, not GIF** | the same manim scene is 1.2 MB as mp4 and 20 MB as a GIF. `deck.vid(part, "x.mp4", say, poster=...)` autoplays muted and loops; the poster is what a printed deck shows |
+| **mermaid** | installed (`npm i -g @mermaid-js/mermaid-cli`, render with `-p puppeteer.json` pointing at the system Chrome). Good for README and architecture docs. **Not for these slides:** its layout engine owns the aspect ratio - the same flowchart came out 13:1 and then 0.33:1, and a 16:9 slide needs about 2.2:1 |
+
 ## Keys
 
 | key | does |

@@ -371,6 +371,7 @@ slides = [
     deck.pic(2, "stride_pad.gif", "<b>strides</b> sets how far the window jumps; <b>padding=\"same\"</b> adds a ring of zeros so the edge pixels get a full turn."),
     deck.pic(2, "padding.png", "With a 6-wide window jumping 5, <code>\"valid\"</code> never looks at the last 2 pixels; <code>\"same\"</code> pads so every pixel counts."),
     deck.pic(2, "fmap.jpg", "A filter's weights are a small picture; its output is a map of <b>where that picture was found</b>."),
+    deck.vid(2, "conv3d.mp4", "The same window in three dimensions, rendered by manim and turned: three channel planes, one 3 &times; 3 &times; 3 window, one number out.", poster="conv3d_poster.png"),
     deck.pic(2, "conv_depth.gif", "The part a single channel hides: a 3 &times; 3 filter is 3 &times; 3 &times; <b>depth</b>, and it adds all three channels into one number."),
     deck.pic(2, "fmaps.gif", "A layer holds dozens of filters. Each makes one feature map, and the stack of maps is the layer's <b>depth</b>."),
     deck.table(2, "Cheap in weights, expensive in memory", ("Conv2D(200, 5, padding=\"same\") on 150 &times; 100 RGB", "how much"),

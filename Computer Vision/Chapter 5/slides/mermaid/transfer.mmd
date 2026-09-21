@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph S1["step 1 - freeze the base, train the head"]
+    direction TB
+    A["a model trained on ImageNet"] --> B["keep the convolutions,<br/>drop the classifier"]
+    B --> C["<tt>base.trainable = False</tt>"]
+    C --> D["train the head<br/>a few epochs, normal rate"]
+  end
+  subgraph S2["step 2 - only if it still needs more"]
+    direction TB
+    G["unfreeze the top blocks"] --> H["train again at a rate<br/>10 to 100 times lower"]
+    H --> I["a fresh head's large gradients<br/>would wreck the features"]
+  end
+  classDef keep fill:#e7f0fb,stroke:#2a78d6,color:#16242e;
+  classDef plain fill:#ffffff,stroke:#cbd4d9,color:#16242e;
+  classDef note fill:#f7f8f9,stroke:#cbd4d9,color:#5a6b76;
+  class A,B plain
+  class C,D,G,H keep
+  class I note

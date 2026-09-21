@@ -32,6 +32,18 @@ def pic(part, image, say, alt=None):
             '  <p class="say">%s</p>\n</section>' % (part, image, alt or image.split(".")[0].replace("_", " "), say))
 
 
+def vid(part, video, say, poster=None):
+    """A rendered animation. Video, not GIF: the same manim scene is 1.2 MB here and 20 MB as a GIF.
+
+    It autoplays muted and loops, which every browser allows; the poster frame is what a
+    printed deck and a headless screenshot show.
+    """
+    poster_attr = ' poster="images/%s"' % poster if poster else ""
+    return ('<section class="slide pic" data-part="%d">\n'
+            '  <video src="images/%s"%s autoplay loop muted playsinline></video>\n'
+            '  <p class="say">%s</p>\n</section>' % (part, video, poster_attr, say))
+
+
 def table(part, heading, head, rows, after=""):
     """Any number of columns; every row must have as many cells as the header."""
     assert all(len(r) == len(head) for r in rows), "row/header width mismatch"

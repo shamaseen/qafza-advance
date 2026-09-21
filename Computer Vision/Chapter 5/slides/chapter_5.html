@@ -27,7 +27,7 @@ body{margin:0;background:#0d1519;color:var(--ink);font-family:var(--serif);overf
 
 /* a slide that is one figure: the figure carries its own title */
 .slide.pic{justify-content:flex-start;padding-top:60px}
-.slide.pic img{width:960px;max-width:100%;height:auto;max-height:452px;object-fit:contain;
+.slide.pic img,.slide.pic video{width:960px;max-width:100%;height:auto;max-height:452px;object-fit:contain;
   margin:0 auto;display:block;border:0}
 .say{font-size:20px;line-height:1.5;color:var(--ink);margin:14px auto 0;max-width:62ch;text-align:center}
 .say b{font-weight:600}
@@ -120,9 +120,9 @@ body.grid #bar{display:none}
   <nav class="toc">
     <a href="#3"><i>1</i><span><b>Why CNNs.</b> A dense layer cannot afford a photo.</span></a>
     <a href="#6"><i>2</i><span><b>Convolution.</b> Windows, weights, strides, padding, feature maps.</span></a>
-    <a href="#15"><i>3</i><span><b>Pooling.</b> Throwing detail away on purpose.</span></a>
-    <a href="#21"><i>4</i><span><b>The architectures.</b> LeNet to SENet.</span></a>
-    <a href="#32"><i>5</i><span><b>Beyond classification.</b> Segmentation, and borrowing a trained model.</span></a>
+    <a href="#16"><i>3</i><span><b>Pooling.</b> Throwing detail away on purpose.</span></a>
+    <a href="#22"><i>4</i><span><b>The architectures.</b> LeNet to SENet.</span></a>
+    <a href="#33"><i>5</i><span><b>Beyond classification.</b> Segmentation, and borrowing a trained model.</span></a>
   </nav>
   <p style="margin-top:18px">Press a number to jump to a part. <b>d</b> draws on any slide; <b>b</b> opens a blank whiteboard.</p>
 </section>
@@ -185,6 +185,11 @@ body.grid #bar{display:none}
 <section class="slide pic" data-part="2">
   <img src="images/fmap.jpg" alt="fmap">
   <p class="say">A filter's weights are a small picture; its output is a map of <b>where that picture was found</b>.</p>
+</section>
+
+<section class="slide pic" data-part="2">
+  <video src="images/conv3d.mp4" poster="images/conv3d_poster.png" autoplay loop muted playsinline></video>
+  <p class="say">The same window in three dimensions, rendered by manim and turned: three channel planes, one 3 &times; 3 &times; 3 window, one number out.</p>
 </section>
 
 <section class="slide pic" data-part="2">

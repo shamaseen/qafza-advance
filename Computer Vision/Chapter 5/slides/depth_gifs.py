@@ -343,6 +343,59 @@ def gif_receptive_image(out, img):
 PHOTO = os.path.join(CV, "Chapter 4", "session 1", "images", "nature.jpg")
 
 
+# ===================================== 4. the same window, rendered in 3D by manim
+MANIM = os.path.expanduser("~/anaconda3/envs/manim/bin/manim")
+
+
+def manim_conv3d(out, img, n=7, k=3):
+    """Write the numbers the manim scene draws, then render it if manim is installed.
+
+    The arithmetic is done and checked here; manim only draws. The rendered mp4 is
+    committed, so a machine without manim still builds the deck - it just cannot
+    regenerate this one figure.
+    """
+    import json
+    import subprocess
+
+    x0, y0 = 118, 94
+    patch = img[y0:y0 + n, x0:x0 + n].astype(np.float32)
+    top = left = (n - k) // 2
+    win = patch[top:top + k, left:left + k]
+    rng = np.random.default_rng(1)
+    kernel = np.round(rng.normal(0, 0.6, (k, k, 3)), 1).astype(np.float32)
+    bias = 4.0
+    per = [float((win[:, :, c] * kernel[:, :, c]).sum()) for c in range(3)]
+    total = sum(per) + bias
+
+    ref = 0.0
+    for c in range(3):
+        full = cv2.filter2D(img[:, :, c].astype(np.float32), -1, kernel[:, :, c],
+                            borderType=cv2.BORDER_CONSTANT)
+        ref += float(full[y0 + top + 1, x0 + left + 1])
+    ref += bias
+    assert abs(total - ref) < 1e-3, "the hand sum and cv2.filter2D disagree in the 3D scene"
+
+    json.dump({"n": n, "k": k, "top": top, "left": left,
+               "patch": [patch[:, :, c].tolist() for c in range(3)],
+               "line_r": "R:  %+8.1f" % per[2], "line_g": "G:  %+8.1f" % per[1],
+               "line_b": "B:  %+8.1f" % per[0],
+               "line_sum": "sum + bias  =  %+.1f" % total,
+               "line_relu": "ReLU  ->  %.1f" % max(total, 0.0)},
+              open(os.path.join(HERE, "conv3d_data.json"), "w"), indent=1)
+
+    if not os.path.exists(MANIM):
+        print("manim not installed - conv3d.mp4 left as committed (data file refreshed)")
+        return total
+    media = os.path.join(HERE, "_manim")
+    subprocess.run([MANIM, "-qm", "--disable_caching", "--media_dir", media,
+                    "-o", "conv3d.mp4", os.path.join(HERE, "manim_conv3d.py"), "ConvDepth"],
+                   check=True, capture_output=True)
+    src = os.path.join(media, "videos", "manim_conv3d", "720p30", "conv3d.mp4")
+    subprocess.run(["cp", src, os.path.join(out, "conv3d.mp4")], check=True)
+    print("manim: rendered conv3d.mp4 (%.1f MB)" % (os.path.getsize(src) / 1e6))
+    return total
+
+
 def main(out, img=None):
     if img is None:
         img = cv2.imread(PHOTO)                     # BGR, like every other figure here
@@ -357,4 +410,9 @@ def main(out, img=None):
 
 
 if __name__ == "__main__":
-    main(os.path.join(HERE, "images"))
+    OUT_DIR = os.path.join(HERE, "images")
+    if "--manim" in sys.argv:                      # slow, and needs the manim environment
+        photo = cv2.resize(cv2.imread(PHOTO), (420, 420), interpolation=cv2.INTER_AREA)
+        manim_conv3d(OUT_DIR, photo)
+    else:
+        main(OUT_DIR)
