@@ -193,7 +193,7 @@ def gif_separable(out):
     STAGES = ["regular", "depthwise", "pointwise", "compare"]
     for stage in STAGES:
         f = frame("Separable convolution: space first, then depth",
-                  "The same input of %d maps, the same %d maps out, in one step or two." % (CIN, COUT), 492)
+                  "The same input of %d maps, the same %d maps out, in one step or two." % (CIN, COUT), 508)
         # a regular convolution, on top
         on = stage == "regular" or stage == "compare"
         f.text(24, 96, "a regular convolution", 15, "bold", INK if on else RULE)
@@ -217,15 +217,33 @@ def gif_separable(out):
         box(f, 820, 260, 116, 56, "%d maps" % COUT, "", fill=WHITE, on=p_on)
         f.text(190, 330, "%s weights" % "{:,}".format(depthwise), 13, "mono", INK if d_on else RULE)
         f.text(530, 330, "%s weights" % "{:,}".format(pointwise), 13, "mono", INK if p_on else RULE)
+        # the chart is present from the first frame and fills in with the diagram above it
+        sep = depthwise + pointwise
+        assert regular > sep, "the separable pair should be the cheaper one"
+        BX, BW, BH = 24, 660, 22                          # one scale for both bars
+        f.text(BX, 358, "where the weights go", 13, "monob", INK)
+        f.rect(BX, 378, BX + BW, 378 + BH, outline=FAINT, w=1)
+        f.rect(BX, 412, BX + BW, 412 + BH, outline=FAINT, w=1)
+        if on:
+            f.rect(BX, 378, BX + BW, 378 + BH, fill=blend(WHITE, FLAG, .55))
+            f.text(BX + 10, 380, "one filter, space and depth together", 12.5, "mono", INK)
+            f.text(BX + BW + 12, 380, "{:,}".format(regular), 13.5, "monob", FLAG)
+        w_d = BW * depthwise / regular
+        w_p = BW * pointwise / regular
+        if d_on:
+            f.rect(BX, 412, BX + w_d, 412 + BH, fill=blend(WHITE, MARK, .75))
+        if p_on:
+            f.rect(BX + w_d + 2, 412, BX + w_d + 2 + w_p, 412 + BH, fill=blend(WHITE, MARK, .40))
+            f.text(BX + w_d + 2 + w_p + 10, 414, "3 x 3 per channel %s  +  1 x 1 across channels %s"
+                   % ("{:,}".format(depthwise), "{:,}".format(pointwise)), 12.5, "mono", QUIET)
+            f.text(BX + BW + 12, 414, "{:,}".format(sep), 13.5, "monob", MARK)
+
         if stage == "compare":
-            sep = depthwise + pointwise
-            f.rect(24, 372, 24 + 700, 392, fill=blend(WHITE, FLAG, .55), outline=None)
-            f.rect(24, 400, 24 + 700 * sep / regular, 420, fill=blend(WHITE, MARK, .55), outline=None)
-            f.text(740, 374, "%s  regular" % "{:,}".format(regular), 13.5, "monob", FLAG)
-            f.text(740, 402, "%s  separable" % "{:,}".format(sep), 13.5, "monob", MARK)
-            f.text(24, 438, "Same input, same %d maps out, %.1fx fewer weights — and it usually scores better." % (COUT, regular / sep),
+            f.text(24, 452, "Same input, same %d maps out, and %.1f times fewer weights - the 1 x 1 "
+                   "carries %.0f%% of what is left." % (COUT, regular / sep, 100 * pointwise / sep),
                    15.5, "serif", INK)
-            f.text(24, 462, "A filter that mixes space and depth at once is doing two jobs with one set of numbers.", 15.5, "serif", QUIET)
+            f.text(24, 476, "A filter that mixes space and depth at once is doing two jobs with one "
+                   "set of numbers, and Xception scores better without it.", 15.5, "serif", QUIET)
         frames.append(f)
     return D.save_gif(frames, os.path.join(out, "separable.gif"), ms=1500, hold_last=3000)
 

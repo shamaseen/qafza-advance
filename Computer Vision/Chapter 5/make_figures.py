@@ -199,56 +199,97 @@ def fig_stride():
 #  figure 3 — padding
 # --------------------------------------------------------------------------- #
 def fig_padding():
+    """The two padding modes, with the output size derived rather than asserted."""
     IN_N, K, S = 13, 6, 5
-    valid_stops = list(range(0, IN_N - K + 1, S))
+
+    # the ground truth: slide the window and see where it can actually stand
+    valid_stops = [i for i in range(0, IN_N) if i + K <= IN_N and i % S == 0]
+    assert valid_stops == list(range(0, IN_N - K + 1, S))
+    n_valid = len(valid_stops)
+    assert n_valid == math.floor((IN_N - K) / S) + 1, "the valid formula disagrees with the window"
     ignored = IN_N - (valid_stops[-1] + K)
+
     out_same = math.ceil(IN_N / S)
     pad_total = max((out_same - 1) * S + K - IN_N, 0)
-    pad_l, pad_r = pad_total // 2, pad_total - pad_total // 2
+    pad_l, pad_r = pad_total // 2, pad_total - pad_total // 2      # TensorFlow puts the extra on the right
     same_stops = list(range(0, out_same * S, S))
+    padded_n = IN_N + pad_total
+    assert all(st + K <= padded_n for st in same_stops), "a same-padded window ran off the end"
+    assert len(same_stops) == out_same
 
-    W, H = 560, 392
+    W, H = 1120, 516
     f = Fig(W, H)
-    CELL, GAP = 26, 2
+    CELL, GAP = 30, 3
     PITCH = CELL + GAP
-    f.text(16, 12, "padding decides what happens at the edge", 15, "bold")
-    f.text(16, 36, "A 13-pixel row, a 6-wide window, jumping 5 at a time.", 12.5, "serif", MUTED)
+    rng = np.random.default_rng(5)
+    pixels = rng.integers(20, 250, IN_N)
 
-    def case(y0, label, sub, stops, n_cells, x_start, zeros=(), cross=(), col=ACC):
-        f.text(16, y0, label, 12, "mono", INK)
-        f.text(16 + f.tw(label, 12, "mono") + 10, y0 + 1, "gives " + sub, 12.5, "serif", MUTED)
-        y_out, y_bar, y_in = y0 + 24, y0 + 60, y0 + 96
+    f.text(24, 16, "padding decides what happens at the edge", 20, "bold")
+    f.text(24, 46, "One row of %d pixels, a %d-wide window, jumping %d at a time. The only "
+           "difference below is the padding." % (IN_N, K, S), 13.5, "serif", MUTED)
+
+    def case(y0, label, stops, n_cells, x_start, n_out, zeros=(), cross=(), col=ACC, pad_left=0):
+        f.text(24, y0, label, 14, "mono", INK)
+        f.text(24 + f.tw(label, 14, "mono") + 14, y0 + 1, "%d outputs" % n_out, 13.5, "serif", col)
+        y_out, y_bar, y_in = y0 + 28, y0 + 66, y0 + 104
         xs = [x_start + i * PITCH for i in range(n_cells)]
         for i, x in enumerate(xs):
             z = i in zeros
-            f.rect(x, y_in, x + CELL, y_in + 26, fill=(238, 241, 243) if z else SURF,
+            val = None if z else pixels[i - pad_left]          # the same pixels, shifted by the pad
+            f.rect(x, y_in, x + CELL, y_in + 30, fill=(238, 241, 243) if z else SURF,
                    outline=LINE, w=0.8, r=2)
-            if z:
-                f.text(x + CELL / 2, y_in + 13, "0", 12, "mono", MUTED, anchor="mm")
+            f.text(x + CELL / 2, y_in + 15, "0" if z else str(int(val)), 11.5, "mono",
+                   MUTED if z else INK, anchor="mm")
             if i in cross:
-                f.line(x + 6, y_in + 6, x + CELL - 6, y_in + 20, (206, 148, 150), 1.4)
-                f.line(x + CELL - 6, y_in + 6, x + 6, y_in + 20, (206, 148, 150), 1.4)
+                f.line(x + 6, y_in + 7, x + CELL - 6, y_in + 23, (206, 148, 150), 1.6)
+                f.line(x + CELL - 6, y_in + 7, x + 6, y_in + 23, (206, 148, 150), 1.6)
         tints = [(224, 235, 250), (236, 243, 252)]
         for k, st in enumerate(stops):
             xa, xb = xs[st], xs[st + K - 1] + CELL
-            yb = y_bar + (0 if k % 2 == 0 else 11)
-            f.rect(xa, yb, xb, yb + 9, fill=tints[k % 2], outline=col, w=0.9, r=3)
+            yb = y_bar + (0 if k % 2 == 0 else 12)
+            f.rect(xa, yb, xb, yb + 10, fill=tints[k % 2], outline=col, w=1.0, r=3)
             cx = (xa + xb) / 2
-            f.rect(cx - CELL / 2, y_out, cx + CELL / 2, y_out + 24,
+            f.rect(cx - CELL * 0.9, y_out, cx + CELL * 0.9, y_out + 26,
                    fill=(233, 241, 252), outline=col, w=1.3, r=2)
-            arr(f, cx, yb - 1, cx, y_out + 26, col, 1, 3.5)
-            arr(f, cx, y_in - 1, cx, yb + 11.5, col, 1, 3.5)
+            f.text(cx, y_out + 13, "out %d" % (k + 1), 11, "mono", col, anchor="mm")
+            arr(f, cx, yb - 1, cx, y_out + 28, col, 1, 3.5)
+            arr(f, cx, y_in - 1, cx, yb + 12, col, 1, 3.5)
         return y_in
 
-    x_real = 16 + pad_l * PITCH
-    y1 = case(68, 'padding="valid"', "%d outputs" % len(valid_stops), valid_stops, IN_N, x_real,
+    y1 = case(90, 'padding="valid"', valid_stops, IN_N, 24, n_valid,
               cross=set(range(valid_stops[-1] + K, IN_N)), col=ACC)
-    f.text(16, y1 + 32, "The window runs out of room, so the last %d pixels are never looked at." % ignored,
-           12.5, "serif", RED)
-    y2 = case(238, 'padding="same"', "%d outputs" % out_same, same_stops, IN_N + pad_total, 16,
-              zeros=set(range(pad_l)) | set(range(pad_l + IN_N, pad_l + IN_N + pad_r)), col=GREEN)
-    f.text(16, y2 + 32, "Keras pads with %d zero on the left and %d on the right, so every pixel gets its turn."
-           % (pad_l, pad_r), 12.5, "serif", MUTED)
+    f.text(24, y1 + 40, "The window runs out of room, so the last %d pixels are never read: "
+           "the row shrinks from %d to %d." % (ignored, IN_N, n_valid), 13.5, "serif", RED)
+
+    y2 = case(290, 'padding="same"', same_stops, padded_n, 24, out_same,
+              zeros=set(range(pad_l)) | set(range(pad_l + IN_N, padded_n)), col=GREEN, pad_left=pad_l)
+    f.text(24, y2 + 40, "%d zero on the left and %d on the right, so every pixel gets a full "
+           "turn and the row keeps its length." % (pad_l, pad_r), 13.5, "serif", GREEN)
+
+    # the arithmetic, on the right, so the rule travels off this slide
+    bx = 700
+    f.rect(bx - 16, 84, W - 24, 434, fill=(250, 251, 252), outline=FAINT, w=1, r=6)
+    f.text(bx, 100, "the rule, for any row", 13, "mono", INK)
+    rows = [('padding="valid"', "out = floor((n - k) / s) + 1",
+             "= floor((%d - %d) / %d) + 1 = %d" % (IN_N, K, S, n_valid)),
+            ("", "pixels never read = n - (last stop + k)", "= %d" % ignored),
+            ('padding="same"', "out = ceil(n / s)", "= ceil(%d / %d) = %d" % (IN_N, S, out_same)),
+            ("", "pad = (out - 1) * s + k - n", "= (%d - 1) * %d + %d - %d = %d"
+             % (out_same, S, K, IN_N, pad_total)),
+            ("", "left = pad // 2, right = the rest", "= %d and %d" % (pad_l, pad_r))]
+    y = 124
+    for head, rule, value in rows:
+        if head:
+            f.text(bx, y, head, 12.5, "mono", ACC if "valid" in head else GREEN)
+            y += 22
+        f.text(bx + 8, y, rule, 12, "mono", MUTED)
+        f.text(bx + 8, y + 18, value, 12, "mono", INK)
+        y += 40
+    f.text(bx, y + 4, "At stride 1 both modes give the same count;", 12.5, "serif", MUTED)
+    f.text(bx, y + 22, "striding is what makes the choice matter.", 12.5, "serif", MUTED)
+
+    f.text(24, 476, "The stops above were found by sliding the window; the formulas on the right "
+           "were checked against them.", 13, "mono", GREEN)
     return f
 
 
@@ -456,13 +497,13 @@ def fig_ilsvrc():
             (2013, 11.7, "ZFNet"), (2014, 6.7, "GoogLeNet"), (2015, 3.57, "ResNet"),
             (2016, 2.99, "Trimps"), (2017, 2.25, "SENet")]
     HUMAN = 5.1
-    W, H = 560, 318
+    W, H = 560, 346
     f = Fig(W, H)
     f.text(16, 12, "Eight years of ImageNet", 15, "bold")
     f.text(16, 36, "Top-five error on the ILSVRC classification task — the share of images whose correct",
            12.5, "serif", MUTED)
     f.text(16, 54, "label was missing from the model's five best guesses.", 12.5, "serif", MUTED)
-    PT, PB, PL, YMAX = 86, 232, 44, 30
+    PT, PB, PL, YMAX = 102, 246, 44, 30
     ypx = lambda v: PB - v / YMAX * (PB - PT)
     for g in (0, 10, 20, 30):
         f.line(PL, ypx(g), W - 16, ypx(g), FAINT if g else LINE, 1)
@@ -470,7 +511,7 @@ def fig_ilsvrc():
     yh = ypx(HUMAN)
     for xx in range(int(PL), W - 16, 8):
         f.line(xx, yh, min(xx + 4, W - 16), yh, RED, 1.2)
-    f.text(W - 18, 156, "people get about %.1f%% wrong" % HUMAN, 11.5, "serif", RED, anchor="ra")
+    f.text(W - 18, 150, "people get about %.1f%% wrong" % HUMAN, 11.5, "serif", RED, anchor="ra")
     slot = (W - 16 - PL) / len(data)
     bw = slot * 0.56
     for i, (yr, err, who) in enumerate(data):
@@ -481,9 +522,21 @@ def fig_ilsvrc():
                ACC if deep else MUTED, anchor="ma")
         f.text(x + bw / 2, PB + 6, str(yr), 11.5, "serif", MUTED, anchor="ma")
         f.text(x + bw / 2, PB + 22, who, 11, "serif", INK if deep else MUTED, anchor="ma")
-    f.text(16, 278, "2012 is where convolutional networks arrive. Every winner after it is one, and by 2015",
-           12.5, "serif", MUTED)
-    f.text(16, 296, "the machines are past the human line.", 12.5, "serif", MUTED)
+    # name the two groups on the plot: the colour is carrying meaning, so it needs a label
+    pre = [d for d in data if d[0] < 2012]
+    post = [d for d in data if d[0] >= 2012]
+    x_pre = PL + (len(pre) / 2.0) * slot
+    x_post = PL + (len(pre) + len(post) / 2.0) * slot
+    f.line(PL + 4, PT - 16, PL + len(pre) * slot - 4, PT - 16, (176, 188, 197), 1.4)
+    f.line(PL + len(pre) * slot + 4, PT - 16, W - 20, PT - 16, ACC, 1.4)
+    f.text(x_pre, PT - 32, "before CNNs", 11.5, "serif", MUTED, anchor="ma")
+    f.text(x_post, PT - 32, "every winner is a convolutional network", 11.5, "serif", ACC, anchor="ma")
+
+    drop = pre[-1][1] / post[-1][1]
+    f.text(16, 292, "2012 is where convolutional networks arrive, and the error falls %.0f-fold "
+           "in five years." % drop, 12.5, "serif", MUTED)
+    f.text(16, 310, "By 2015 the machines are past the human line - on this task, with these "
+           "thousand classes.", 12.5, "serif", MUTED)
     return f
 
 
