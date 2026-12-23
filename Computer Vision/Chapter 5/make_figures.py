@@ -285,8 +285,18 @@ def fig_padding():
         f.text(bx + 8, y, rule, 12, "mono", MUTED)
         f.text(bx + 8, y + 18, value, 12, "mono", INK)
         y += 40
-    f.text(bx, y + 4, "At stride 1 both modes give the same count;", 12.5, "serif", MUTED)
-    f.text(bx, y + 22, "striding is what makes the choice matter.", 12.5, "serif", MUTED)
+    # the textbook forms, which are these same two rules with the stride set to 1
+    one_valid = IN_N - K + 1
+    p_same = (K - 1) // 2
+    one_same = IN_N + 2 * p_same - K + 1
+    assert one_valid == math.floor((IN_N - K) / 1) + 1
+    assert one_same == IN_N - (K - 1) % 2                   # odd k keeps the length, even k loses one
+    f.text(bx, y + 4, "at stride 1, the forms you will see in books:", 12.5, "serif", MUTED)
+    f.text(bx + 8, y + 26, "out = n - f + 1 = %d - %d + 1 = %d" % (IN_N, K, one_valid), 12, "mono", ACC)
+    f.text(bx + 8, y + 46, "out = n + 2p - f + 1 = %d + %d - %d + 1 = %d"
+           % (IN_N, 2 * p_same, K, one_same), 12, "mono", GREEN)
+    f.text(bx, y + 68, "An even window has no symmetric padding that", 12.5, "serif", MUTED)
+    f.text(bx, y + 86, "keeps the length: %d, not %d. Striding matters too." % (one_same, IN_N), 12.5, "serif", MUTED)
 
     f.text(24, 476, "The stops above were found by sliding the window; the formulas on the right "
            "were checked against them.", 13, "mono", GREEN)
@@ -445,8 +455,8 @@ def fig_invariance():
 # --------------------------------------------------------------------------- #
 def fig_equivariance():
     src = np.asarray(Image.open(os.path.join(CV, "Chapter 4", "coins.jpg")).convert("L"), dtype=np.float64)
-    coin = src[28:114, 84:170]                      # one coin, measured off the photo
-    paper = float(np.median(src[130:135, 0:40]))
+    coin = src[154:220, 313:382]                      # one coin, measured off the photo
+    paper = float(np.median(src[16:21, 8:48]))
     SHIFT, TW, TH = 26, 150, 110
 
     def tile_at(x):
@@ -456,7 +466,10 @@ def fig_equivariance():
         return t
 
     pair = [tile_at(10), tile_at(10 + SHIFT)]
-    masks = [(p < 190).astype(np.uint8) for p in pair]          # the coin is darker than the paper
+    # the threshold comes from the two greys themselves, so it holds whichever is the brighter
+    cut = (float(coin.mean()) + paper) / 2
+    darker = float(coin.mean()) < paper
+    masks = [((p < cut) if darker else (p > cut)).astype(np.uint8) for p in pair]
     cx = [np.nonzero(m)[1].mean() for m in masks]
     assert abs((cx[1] - cx[0]) - SHIFT) < 0.6, "the mask did not follow the input exactly"
 
@@ -787,20 +800,14 @@ def fig_senet():
 #  render everything and drop it back into the guide
 # --------------------------------------------------------------------------- #
 #  name in the CSS      builder            how to compress it
+#  (the figures the manim scenes replaced were removed: a build that draws what no slide
+#   shows is a build nobody checks)
 FIGURES = [
-    ("im-rf",         fig_rf,           "png"),
-    ("im-stride",     fig_stride,       "png"),
     ("im-padding",    fig_padding,      "png"),
     ("im-fmap",       fig_filters,      "jpg"),
-    ("im-bank",       fig_maps,         "jpg"),
-    ("im-invar",      fig_invariance,   "png"),
     ("im-equi",       fig_equivariance, "jpg"),
     ("im-ilsvrc",     fig_ilsvrc,       "png"),
     ("im-aug",        fig_augment,      "jpg"),
-    ("im-inception",  fig_inception,    "png"),
-    ("im-residual",   fig_residual,     "png"),
-    ("im-separable",  fig_separable,    "png"),
-    ("im-senet",      fig_senet,        "png"),
 ]
 
 

@@ -1,0 +1,330 @@
+{
+ "rows": [
+  {
+   "name": "conv1",
+   "kind": "stem",
+   "text": "7 x 7 conv, 64, /2",
+   "shape": [
+    64,
+    112,
+    112
+   ],
+   "params": 9408,
+   "stride": 2,
+   "out": 64
+  },
+  {
+   "name": "maxpool",
+   "kind": "pool",
+   "text": "max pool 3 x 3, /2",
+   "shape": [
+    64,
+    56,
+    56
+   ],
+   "params": 0,
+   "stride": 2,
+   "out": 64
+  },
+  {
+   "name": "layer1.0.conv1",
+   "kind": "conv",
+   "text": "3 x 3 conv, 64",
+   "shape": [
+    64,
+    56,
+    56
+   ],
+   "params": 36864,
+   "stride": 1,
+   "out": 64
+  },
+  {
+   "name": "layer1.0.conv2",
+   "kind": "conv",
+   "text": "3 x 3 conv, 64",
+   "shape": [
+    64,
+    56,
+    56
+   ],
+   "params": 36864,
+   "stride": 1,
+   "out": 64
+  },
+  {
+   "name": "layer1.1.conv1",
+   "kind": "conv",
+   "text": "3 x 3 conv, 64",
+   "shape": [
+    64,
+    56,
+    56
+   ],
+   "params": 36864,
+   "stride": 1,
+   "out": 64
+  },
+  {
+   "name": "layer1.1.conv2",
+   "kind": "conv",
+   "text": "3 x 3 conv, 64",
+   "shape": [
+    64,
+    56,
+    56
+   ],
+   "params": 36864,
+   "stride": 1,
+   "out": 64
+  },
+  {
+   "name": "layer2.0.conv1",
+   "kind": "conv",
+   "text": "3 x 3 conv, 128, /2",
+   "shape": [
+    128,
+    28,
+    28
+   ],
+   "params": 73728,
+   "stride": 2,
+   "out": 128
+  },
+  {
+   "name": "layer2.0.conv2",
+   "kind": "conv",
+   "text": "3 x 3 conv, 128",
+   "shape": [
+    128,
+    28,
+    28
+   ],
+   "params": 147456,
+   "stride": 1,
+   "out": 128
+  },
+  {
+   "name": "layer2.1.conv1",
+   "kind": "conv",
+   "text": "3 x 3 conv, 128",
+   "shape": [
+    128,
+    28,
+    28
+   ],
+   "params": 147456,
+   "stride": 1,
+   "out": 128
+  },
+  {
+   "name": "layer2.1.conv2",
+   "kind": "conv",
+   "text": "3 x 3 conv, 128",
+   "shape": [
+    128,
+    28,
+    28
+   ],
+   "params": 147456,
+   "stride": 1,
+   "out": 128
+  },
+  {
+   "name": "layer3.0.conv1",
+   "kind": "conv",
+   "text": "3 x 3 conv, 256, /2",
+   "shape": [
+    256,
+    14,
+    14
+   ],
+   "params": 294912,
+   "stride": 2,
+   "out": 256
+  },
+  {
+   "name": "layer3.0.conv2",
+   "kind": "conv",
+   "text": "3 x 3 conv, 256",
+   "shape": [
+    256,
+    14,
+    14
+   ],
+   "params": 589824,
+   "stride": 1,
+   "out": 256
+  },
+  {
+   "name": "layer3.1.conv1",
+   "kind": "conv",
+   "text": "3 x 3 conv, 256",
+   "shape": [
+    256,
+    14,
+    14
+   ],
+   "params": 589824,
+   "stride": 1,
+   "out": 256
+  },
+  {
+   "name": "layer3.1.conv2",
+   "kind": "conv",
+   "text": "3 x 3 conv, 256",
+   "shape": [
+    256,
+    14,
+    14
+   ],
+   "params": 589824,
+   "stride": 1,
+   "out": 256
+  },
+  {
+   "name": "layer4.0.conv1",
+   "kind": "conv",
+   "text": "3 x 3 conv, 512, /2",
+   "shape": [
+    512,
+    7,
+    7
+   ],
+   "params": 1179648,
+   "stride": 2,
+   "out": 512
+  },
+  {
+   "name": "layer4.0.conv2",
+   "kind": "conv",
+   "text": "3 x 3 conv, 512",
+   "shape": [
+    512,
+    7,
+    7
+   ],
+   "params": 2359296,
+   "stride": 1,
+   "out": 512
+  },
+  {
+   "name": "layer4.1.conv1",
+   "kind": "conv",
+   "text": "3 x 3 conv, 512",
+   "shape": [
+    512,
+    7,
+    7
+   ],
+   "params": 2359296,
+   "stride": 1,
+   "out": 512
+  },
+  {
+   "name": "layer4.1.conv2",
+   "kind": "conv",
+   "text": "3 x 3 conv, 512",
+   "shape": [
+    512,
+    7,
+    7
+   ],
+   "params": 2359296,
+   "stride": 1,
+   "out": 512
+  },
+  {
+   "name": "avgpool",
+   "kind": "pool",
+   "text": "global average pool",
+   "shape": [
+    512,
+    1,
+    1
+   ],
+   "params": 0,
+   "stride": 1,
+   "out": 512
+  },
+  {
+   "name": "fc",
+   "kind": "dense",
+   "text": "fully connected, 1000",
+   "shape": [
+    1000
+   ],
+   "params": 513000,
+   "stride": 1,
+   "out": 1000
+  }
+ ],
+ "units": [
+  {
+   "group": 1,
+   "unit": 0,
+   "from": 2,
+   "to": 3,
+   "projection": null,
+   "weights": 73984
+  },
+  {
+   "group": 1,
+   "unit": 1,
+   "from": 4,
+   "to": 5,
+   "projection": null,
+   "weights": 73984
+  },
+  {
+   "group": 2,
+   "unit": 0,
+   "from": 6,
+   "to": 7,
+   "projection": "1 x 1 conv, 128, /2",
+   "weights": 230144
+  },
+  {
+   "group": 2,
+   "unit": 1,
+   "from": 8,
+   "to": 9,
+   "projection": null,
+   "weights": 295424
+  },
+  {
+   "group": 3,
+   "unit": 0,
+   "from": 10,
+   "to": 11,
+   "projection": "1 x 1 conv, 256, /2",
+   "weights": 919040
+  },
+  {
+   "group": 3,
+   "unit": 1,
+   "from": 12,
+   "to": 13,
+   "projection": null,
+   "weights": 1180672
+  },
+  {
+   "group": 4,
+   "unit": 0,
+   "from": 14,
+   "to": 15,
+   "projection": "1 x 1 conv, 512, /2",
+   "weights": 3673088
+  },
+  {
+   "group": 4,
+   "unit": 1,
+   "from": 16,
+   "to": 17,
+   "projection": null,
+   "weights": 4720640
+  }
+ ],
+ "total": 11689512,
+ "conv_and_fc": 18
+}

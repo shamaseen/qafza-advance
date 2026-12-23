@@ -1,0 +1,201 @@
+{
+ "total": 6624904,
+ "stages": [
+  "conv1",
+  "maxpool1",
+  "conv2",
+  "conv3",
+  "maxpool2",
+  "inception3a",
+  "inception3b",
+  "maxpool3",
+  "inception4a",
+  "inception4b",
+  "inception4c",
+  "inception4d",
+  "inception4e",
+  "maxpool4",
+  "inception5a",
+  "inception5b",
+  "avgpool",
+  "fc"
+ ],
+ "shapes": {
+  "conv1": [
+   64,
+   112,
+   112
+  ],
+  "maxpool1": [
+   64,
+   56,
+   56
+  ],
+  "conv2": [
+   64,
+   56,
+   56
+  ],
+  "conv3": [
+   192,
+   56,
+   56
+  ],
+  "maxpool2": [
+   192,
+   28,
+   28
+  ],
+  "inception3a": [
+   256,
+   28,
+   28
+  ],
+  "inception3b": [
+   480,
+   28,
+   28
+  ],
+  "maxpool3": [
+   480,
+   14,
+   14
+  ],
+  "inception4a": [
+   512,
+   14,
+   14
+  ],
+  "inception4b": [
+   512,
+   14,
+   14
+  ],
+  "inception4c": [
+   512,
+   14,
+   14
+  ],
+  "inception4d": [
+   528,
+   14,
+   14
+  ],
+  "inception4e": [
+   832,
+   14,
+   14
+  ],
+  "maxpool4": [
+   832,
+   7,
+   7
+  ],
+  "inception5a": [
+   832,
+   7,
+   7
+  ],
+  "inception5b": [
+   1024,
+   7,
+   7
+  ],
+  "avgpool": [
+   1024,
+   1,
+   1
+  ],
+  "fc": [
+   1000
+  ]
+ },
+ "params": {
+  "conv1": 9536,
+  "maxpool1": 0,
+  "conv2": 4224,
+  "conv3": 110976,
+  "maxpool2": 0,
+  "inception3a": 155872,
+  "inception3b": 340224,
+  "maxpool3": 0,
+  "inception4a": 364512,
+  "inception4b": 425232,
+  "inception4c": 486192,
+  "inception4d": 573312,
+  "inception4e": 803840,
+  "maxpool4": 0,
+  "inception5a": 978944,
+  "inception5b": 1347040,
+  "avgpool": 0,
+  "fc": 1025000
+ },
+ "inception": [
+  "inception3a",
+  "inception3b",
+  "inception4a",
+  "inception4b",
+  "inception4c",
+  "inception4d",
+  "inception4e",
+  "inception5a",
+  "inception5b"
+ ],
+ "branches": {
+  "inception3a": [
+   64,
+   128,
+   32,
+   32
+  ],
+  "inception3b": [
+   128,
+   192,
+   96,
+   64
+  ],
+  "inception4a": [
+   192,
+   208,
+   48,
+   64
+  ],
+  "inception4b": [
+   160,
+   224,
+   64,
+   64
+  ],
+  "inception4c": [
+   128,
+   256,
+   64,
+   64
+  ],
+  "inception4d": [
+   112,
+   288,
+   64,
+   64
+  ],
+  "inception4e": [
+   256,
+   320,
+   128,
+   128
+  ],
+  "inception5a": [
+   256,
+   320,
+   128,
+   128
+  ],
+  "inception5b": [
+   384,
+   384,
+   128,
+   128
+  ]
+ },
+ "inception_share": 0.8264524285936823
+}

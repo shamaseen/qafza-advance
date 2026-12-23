@@ -1,0 +1,166 @@
+{
+ "k_dense.png": {
+  "title": "A dense layer cannot afford a photograph",
+  "sub": ""
+ },
+ "k_pyramid.png": {
+  "title": "Three layers of small filters: a receptive field of 7 pixels",
+  "sub": ""
+ },
+ "k_wires.png": {
+  "title": "A convolution has far fewer connections, and it shares its weights",
+  "sub": ""
+ },
+ "k_bricks.png": {
+  "title": "A CNN is built from three kinds of layer",
+  "sub": ""
+ },
+ "typical_cnn.png": {
+  "title": "The usual drawing of a CNN: from picture to answer",
+  "sub": ""
+ },
+ "k_kernels.png": {
+  "title": "A filter is chapter 4's kernel; a CNN learns its numbers",
+  "sub": ""
+ },
+ "k_stop.png": {
+  "title": "One output is nine multiplies and one add",
+  "sub": ""
+ },
+ "k_sobel.png": {
+  "title": "Nobody gave VGG16 Sobel; it learned it anyway",
+  "sub": ""
+ },
+ "k_api.png": {
+  "title": "Conv2D asks for five choices; training fills in the weights",
+  "sub": ""
+ },
+ "k_memory.png": {
+  "title": "Cheap in weights, expensive in memory",
+  "sub": ""
+ },
+ "k_vggmem.png": {
+  "title": "VGG16: early maps fill the memory, dense layers hold the weights",
+  "sub": ""
+ },
+ "k_pool_api.png": {
+  "title": "MaxPooling2D needs one number: the block size",
+  "sub": ""
+ },
+ "k_shrink.png": {
+  "title": "At 56 × 56 still a capybara; at 14 × 14 only blobs",
+  "sub": ""
+ },
+ "k_equi.png": {
+  "title": "Classification wants invariance; segmentation wants equivariance",
+  "sub": ""
+ },
+ "k_head.png": {
+  "title": "The head: flatten or average, then one score per class",
+  "sub": ""
+ },
+ "dropout_net.png": {
+  "title": "Dropout switches off random units at every training step",
+  "sub": ""
+ },
+ "k_dropout.png": {
+  "title": "Dropout cuts the overfitting gap from 12.8 to 7.5 points",
+  "sub": ""
+ },
+ "k_augment.png": {
+  "title": "Augmentation: six training pictures from one photo",
+  "sub": ""
+ },
+ "k_ilsvrc.png": {
+  "title": "These layers cut ImageNet's error 11-fold by 2017",
+  "sub": ""
+ },
+ "k_lenet.png": {
+  "title": "LeNet-5, 1998: the first famous CNN",
+  "sub": ""
+ },
+ "k_classic.png": {
+  "title": "LeNet-5 and AlexNet: one layer after another",
+  "sub": ""
+ },
+ "k_vgg.png": {
+  "title": "VGG: two 3 × 3 filters beat one 5 × 5",
+  "sub": ""
+ },
+ "k_vgg16.png": {
+  "title": "VGG16: five blocks of 3 × 3, then three dense layers",
+  "sub": ""
+ },
+ "k_ladder.png": {
+  "title": "One cell of block 5 has a receptive field of 196 × 196 pixels",
+  "sub": ""
+ },
+ "k_distill.png": {
+  "title": "Feature hierarchy: edges, textures, patterns, parts, objects",
+  "sub": ""
+ },
+ "k_ladder_old.png": {
+  "title": "The same hierarchy on our photo: VGG16, block by block",
+  "sub": ""
+ },
+ "k_signal.png": {
+  "title": "A plain stack, no batch norm: the gradient vanishes",
+  "sub": ""
+ },
+ "k_deeper.png": {
+  "title": "Without skip connections, 34 layers do worse than 18",
+  "sub": ""
+ },
+ "k_resnet18.png": {
+  "title": "ResNet18: eight residual units, eighteen layers",
+  "sub": ""
+ },
+ "k_cams.png": {
+  "title": "Two names, one place: both heatmaps pass the test",
+  "sub": ""
+ },
+ "k_hook.png": {
+  "title": "No ‘capybara’ in ResNet18: keep its base, swap its head",
+  "sub": ""
+ },
+ "k_copy.png": {
+  "title": "Fine-tuning: copy every layer but the last one",
+  "sub": ""
+ },
+ "k_transfer.png": {
+  "title": "Transfer learning, counted: train 0.05% first, then fine-tune the rest",
+  "sub": ""
+ },
+ "k_detect.png": {
+  "title": "Detection: a class and four numbers per object",
+  "sub": ""
+ },
+ "k_segment.png": {
+  "title": "Segmentation: a label for every pixel",
+  "sub": ""
+ },
+ "k_zoo.png": {
+  "title": "Appendix: eight kernels written by hand, and their answers",
+  "sub": ""
+ },
+ "k_fmap.png": {
+  "title": "Appendix: a filter's weights are a small picture",
+  "sub": ""
+ },
+ "k_shift3.png": {
+  "title": "Appendix: a shifted digit through two poolings",
+  "sub": ""
+ },
+ "k_stacked.png": {
+  "title": "Appendix: every VGG16 block of the photograph, stacked",
+  "sub": ""
+ },
+ "k_se.png": {
+  "title": "Appendix: the squeeze-and-excitation block",
+  "sub": ""
+ },
+ "k_fields.png": {
+  "title": "Appendix: two classical tools and a CNN",
+  "sub": ""
+ }
+}

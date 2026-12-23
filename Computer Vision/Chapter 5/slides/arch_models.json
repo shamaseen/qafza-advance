@@ -6,6 +6,11 @@
    720,
    285
   ],
+  "input": [
+   32,
+   32,
+   1
+  ],
   "layers": [
    [
     "C1",
@@ -66,6 +71,125 @@
     ],
     850
    ]
+  ],
+  "spec": [
+   {
+    "name": "C1",
+    "shape": [
+     28,
+     28,
+     6
+    ],
+    "params": 156,
+    "kind": "convolution",
+    "kernel": [
+     5,
+     5
+    ],
+    "stride": [
+     1,
+     1
+    ],
+    "activation": "tanh"
+   },
+   {
+    "name": "S2",
+    "shape": [
+     14,
+     14,
+     6
+    ],
+    "params": 0,
+    "kind": "avg pooling",
+    "kernel": [
+     2,
+     2
+    ],
+    "stride": [
+     2,
+     2
+    ],
+    "activation": ""
+   },
+   {
+    "name": "C3",
+    "shape": [
+     10,
+     10,
+     16
+    ],
+    "params": 2416,
+    "kind": "convolution",
+    "kernel": [
+     5,
+     5
+    ],
+    "stride": [
+     1,
+     1
+    ],
+    "activation": "tanh"
+   },
+   {
+    "name": "S4",
+    "shape": [
+     5,
+     5,
+     16
+    ],
+    "params": 0,
+    "kind": "avg pooling",
+    "kernel": [
+     2,
+     2
+    ],
+    "stride": [
+     2,
+     2
+    ],
+    "activation": ""
+   },
+   {
+    "name": "C5",
+    "shape": [
+     1,
+     1,
+     120
+    ],
+    "params": 48120,
+    "kind": "convolution",
+    "kernel": [
+     5,
+     5
+    ],
+    "stride": [
+     1,
+     1
+    ],
+    "activation": "tanh"
+   },
+   {
+    "name": "F6",
+    "shape": [
+     84
+    ],
+    "params": 10164,
+    "kind": "fully connected",
+    "kernel": null,
+    "stride": null,
+    "activation": "tanh"
+   },
+   {
+    "name": "Out",
+    "shape": [
+     10
+    ],
+    "params": 850,
+    "kind": "fully connected",
+    "kernel": null,
+    "stride": null,
+    "activation": "softmax"
+   }
   ]
  },
  "AlexNet": {
@@ -74,6 +198,11 @@
   "size": [
    957,
    338
+  ],
+  "input": [
+   227,
+   227,
+   3
   ],
   "layers": [
    [
@@ -169,6 +298,193 @@
     ],
     4097000
    ]
+  ],
+  "spec": [
+   {
+    "name": "C1",
+    "shape": [
+     55,
+     55,
+     96
+    ],
+    "params": 34944,
+    "kind": "convolution",
+    "kernel": [
+     11,
+     11
+    ],
+    "stride": [
+     4,
+     4
+    ],
+    "activation": "relu"
+   },
+   {
+    "name": "S2",
+    "shape": [
+     27,
+     27,
+     96
+    ],
+    "params": 0,
+    "kind": "max pooling",
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": [
+     2,
+     2
+    ],
+    "activation": ""
+   },
+   {
+    "name": "C3",
+    "shape": [
+     27,
+     27,
+     256
+    ],
+    "params": 614656,
+    "kind": "convolution",
+    "kernel": [
+     5,
+     5
+    ],
+    "stride": [
+     1,
+     1
+    ],
+    "activation": "relu"
+   },
+   {
+    "name": "S4",
+    "shape": [
+     13,
+     13,
+     256
+    ],
+    "params": 0,
+    "kind": "max pooling",
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": [
+     2,
+     2
+    ],
+    "activation": ""
+   },
+   {
+    "name": "C5",
+    "shape": [
+     13,
+     13,
+     384
+    ],
+    "params": 885120,
+    "kind": "convolution",
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": [
+     1,
+     1
+    ],
+    "activation": "relu"
+   },
+   {
+    "name": "C6",
+    "shape": [
+     13,
+     13,
+     384
+    ],
+    "params": 1327488,
+    "kind": "convolution",
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": [
+     1,
+     1
+    ],
+    "activation": "relu"
+   },
+   {
+    "name": "C7",
+    "shape": [
+     13,
+     13,
+     256
+    ],
+    "params": 884992,
+    "kind": "convolution",
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": [
+     1,
+     1
+    ],
+    "activation": "relu"
+   },
+   {
+    "name": "S8",
+    "shape": [
+     6,
+     6,
+     256
+    ],
+    "params": 0,
+    "kind": "max pooling",
+    "kernel": [
+     3,
+     3
+    ],
+    "stride": [
+     2,
+     2
+    ],
+    "activation": ""
+   },
+   {
+    "name": "F9",
+    "shape": [
+     4096
+    ],
+    "params": 37752832,
+    "kind": "fully connected",
+    "kernel": null,
+    "stride": null,
+    "activation": "relu"
+   },
+   {
+    "name": "F10",
+    "shape": [
+     4096
+    ],
+    "params": 16781312,
+    "kind": "fully connected",
+    "kernel": null,
+    "stride": null,
+    "activation": "relu"
+   },
+   {
+    "name": "Out",
+    "shape": [
+     1000
+    ],
+    "params": 4097000,
+    "kind": "fully connected",
+    "kernel": null,
+    "stride": null,
+    "activation": "softmax"
+   }
   ]
  },
  "palette": {
