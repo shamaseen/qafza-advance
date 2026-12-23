@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chapter 4, Sessions 3 and 4</title>
+<title>Chapter 4, sessions 3 and 4: edges, contours and the count</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Arabic:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 :root{
   --field:#f7f8f9; --rule:#dfe5e8; --ink:#16242e; --quiet:#5a6b76;
@@ -27,13 +27,13 @@ body{margin:0;background:#0d1519;color:var(--ink);font-family:var(--serif);overf
 
 /* a slide that is one figure: the figure carries its own title */
 .slide.pic{justify-content:flex-start;padding-top:60px}
-.slide.pic img{width:960px;max-width:100%;height:auto;max-height:452px;object-fit:contain;
+.slide.pic img,.slide.pic video{width:960px;max-width:100%;height:auto;max-height:452px;object-fit:contain;
   margin:0 auto;display:block;border:0}
 .say{font-size:20px;line-height:1.5;color:var(--ink);margin:14px auto 0;max-width:62ch;text-align:center}
 .say b{font-weight:600}
 
 .axis{position:absolute;top:24px;left:72px;right:72px;height:20px;display:flex;
-  align-items:flex-start;font-family:var(--mono);font-size:12px;color:var(--quiet)}
+  align-items:flex-start;font-family:var(--mono);font-size:14px;color:var(--quiet)}
 .axis .bar{position:absolute;left:0;right:0;top:9px;height:1px;background:var(--rule)}
 .axis span{position:relative;width:2.2em;text-align:center;padding-top:14px}
 .axis span::before{content:"";position:absolute;top:5px;left:50%;width:1px;height:5px;background:var(--rule)}
@@ -55,12 +55,91 @@ code{font-family:var(--mono);font-size:.85em;background:rgba(22,36,46,.06);paddi
 .toc a i{font-family:var(--mono);font-size:15px;font-style:normal;color:var(--mark);width:1.4em}
 .toc a b{font-weight:600;color:var(--ink)}
 .toc a code{font-size:14px}
+.toc.long a{padding:7px 4px;font-size:19px}   /* eight parts and a closing line do not fit at the usual spacing */
 
 table.t{border-collapse:collapse;width:100%;font-size:18px}
 table.t th{text-align:left;font-weight:600;color:var(--ink);border-bottom:1px solid var(--ink);padding:0 16px 8px 0;font-size:16px}
 table.t td{padding:9px 16px 9px 0;border-bottom:1px solid var(--rule);color:var(--quiet);vertical-align:top;line-height:1.4}
 table.t td:first-child{font-family:var(--mono);font-size:15px;color:var(--mark);white-space:nowrap}
 table.t td b{color:var(--ink);font-weight:600}
+
+/* ---- the shapes a lecture needs beyond a table ------------------------------------
+   A part opener, a row of cards, numbered steps, columns set against each other, a
+   formula with its terms named, and a worked example read left to right. Every one is
+   sized to leave the part axis alone (it sits in the top 58px) and to stop short of the
+   bottom edge; slides_kit/overflow.py is the check, and deck.py caps how much each one
+   holds so a deck cannot quietly overflow.
+   .row/.col/.big/.tag/ul.plain came from deeplearning/Chapter 1/slides/chapter_1.html, which proved them. */
+
+.row{display:flex;gap:44px;align-items:center}
+.row.top{align-items:flex-start}
+.col{flex:1;min-width:0}
+.tag{font-size:18px;line-height:1.5;color:var(--quiet);max-width:34ch}
+:not(body).big{font-family:var(--serif);font-size:72px;line-height:1;color:var(--ink);font-weight:600;
+  font-variant-numeric:tabular-nums}
+ul.plain{margin:0;padding:0;list-style:none;font-size:21px;line-height:1.6;max-width:44ch}
+ul.plain li{padding-left:26px;position:relative;color:var(--quiet);margin-bottom:8px}
+ul.plain li::before{content:"";position:absolute;left:2px;top:13px;width:10px;height:2px;background:var(--mark)}
+
+/* a part opener: which part, what it is called, and what is in it */
+.divider .n{font-family:var(--mono);font-size:15px;color:var(--mark);margin:0 0 18px;letter-spacing:.08em}
+.divider h2{font-size:56px;margin-bottom:18px}
+.divider .lead{font-size:25px;line-height:1.45;color:var(--quiet);max-width:46ch;margin:0}
+.divider .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.divider .chips span{font-family:var(--mono);font-size:14px;color:var(--quiet);
+  border:1px solid var(--rule);border-radius:13px;padding:5px 13px;background:rgba(255,255,255,.6)}
+
+/* 2 to 4 panels: the pro/con series, the kinds-of-thing series */
+.cards{display:flex;gap:20px;align-items:stretch}
+.cards .card{flex:1;min-width:0;border:1px solid var(--rule);border-top:2px solid var(--mark);
+  border-radius:3px;padding:16px 18px 18px;background:rgba(255,255,255,.62)}
+.cards.warn .card{border-top-color:var(--flag)}
+.cards .card .eyebrow{display:block;font-family:var(--mono);font-size:14px;color:var(--mark);
+  letter-spacing:.06em;margin-bottom:9px;font-weight:400}
+.cards.warn .card .eyebrow{color:var(--flag)}
+.cards .card h3{font-size:20px;line-height:1.25;margin:0 0 9px;font-weight:600;color:var(--ink)}
+.cards .card p{font-size:16.5px;line-height:1.45;color:var(--quiet);margin:0 0 7px;max-width:none}
+.cards .card p:last-child{margin-bottom:0}
+
+/* numbered rows, with the thread running down through the numbers */
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:1px;
+  background:rgba(42,120,214,.28)}   /* the thread: --rule on --field is a 3% difference, invisible */
+.steps li{display:flex;gap:20px;align-items:flex-start;padding:0 0 15px}
+.steps li:last-child{padding-bottom:0}
+.steps li .n{flex:0 0 31px;height:31px;border-radius:50%;background:var(--field);
+  border:1px solid var(--mark);color:var(--mark);font-family:var(--mono);font-size:14px;
+  display:grid;place-items:center;position:relative;z-index:1}
+.steps.key li .n{border-color:var(--rule);color:var(--quiet)}
+.steps.key::before{background:rgba(90,107,118,.22)}
+.steps li h3{font-size:21px;line-height:1.2;margin:3px 0 4px;font-weight:600;color:var(--ink)}
+.steps li p{font-size:17.5px;line-height:1.45;color:var(--quiet);margin:0;max-width:76ch}
+
+/* two or three columns set against each other */
+.compare{display:flex;align-items:stretch}
+.compare .cmp{flex:1;min-width:0;padding:0 26px}
+.compare .cmp:first-child{padding-left:0}
+.compare .cmp:last-child{padding-right:0}
+.compare .cmp + .cmp{border-left:1px solid var(--rule)}
+.compare .cmp h3{font-size:22px;line-height:1.2;margin:0 0 5px;font-weight:600;color:var(--ink)}
+.compare .cmp .sub{font-family:var(--mono);font-size:14px;color:var(--mark);margin:0 0 14px}
+.compare .cmp:nth-child(2) .sub{color:var(--flag)}
+.compare .cmp p{font-size:17px;line-height:1.45;color:var(--quiet);margin:0 0 10px;max-width:none}
+
+/* one formula, its terms named, a worked case beside it */
+.fx{font-family:var(--mono);font-size:25px;line-height:1.5;color:var(--ink);margin:0 0 20px;max-width:none}
+.fx em{font-style:normal;color:var(--mark)}
+.worked{border-left:2px solid var(--rule);padding-left:26px}
+.worked .hd{font-family:var(--mono);font-size:14px;color:var(--quiet);letter-spacing:.06em;margin:0 0 12px}
+
+/* input, arrow, output - the worked example read left to right */
+.example{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}
+.example .ex{border:1px solid var(--rule);border-radius:3px;padding:12px 16px;
+  background:rgba(255,255,255,.62);min-width:0}
+.example .ex b{display:block;font-family:var(--mono);font-size:14px;color:var(--mark);
+  letter-spacing:.05em;margin-bottom:6px;font-weight:400}
+.example .ex span{display:block;font-size:19px;line-height:1.4;color:var(--ink)}
+.example .to{color:var(--quiet);font-size:22px;flex:0 0 auto}
 
 footer{position:absolute;left:72px;right:72px;bottom:26px;display:flex;justify-content:space-between;
   font-size:16px;color:var(--quiet)}
@@ -75,6 +154,221 @@ footer{position:absolute;left:72px;right:72px;bottom:26px;display:flex;justify-c
 #help td:first-child{color:#7fd0e0;text-align:right}
 #help tr.gap td{padding-top:14px}
 
+/* =====================================================================================
+   The dark theme, from the course author's own "Text Representation" deck. Every colour
+   below was read out of that .pptx, not picked: #0D1B3E is its canvas, #2D3A5E its panel
+   border, #0D9488 its teal, #8CA9C5 its subtitle grey. Calibri and Consolas are what it
+   sets, so Carlito and a mono stack stand in where those are not installed.
+
+   It is opt-in - deck.build(..., theme="dark") - because the Computer Vision decks are
+   built from a different deck of the author's, a light one, and must not move.
+   Each part carries its own accent, as the sections of that deck do.
+   ===================================================================================== */
+body.dark{
+  /* The canvas and the type are the course's live deck, sampled from it rather than picked:
+     #121212 behind everything, #dddddd on top, and headings at weight 400. The accents stay
+     the author's, from Text Representation.pptx. */
+  --field:#121212; --panel:#181818; --panel2:#1d1d1d; --cell:#0a0a0a;
+  --rule:#2c2c2c; --ink:#dddddd; --white:#f2f2f2; --quiet:#9a9a9a; --dim:#8a8a8a;
+  --teal:#0D9488; --amber:#F59E0B; --green:#22C55E; --red:#E53E3E;
+  --purple:#A855F7; --rose:#EC4899;
+  --teal-t:#2DD4BF; --amber-t:#F59E0B; --green-t:#22C55E; --purple-t:#C084FC; --rose-t:#F472B6;   /* the same, as text */
+  --accent-t:var(--teal-t);
+  --mark:var(--teal); --flag:var(--amber); --accent:var(--teal);
+  --serif:Carlito,Calibri,Inter,"Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  background:#080808;
+}
+body.dark a{color:#e7c58c;text-underline-offset:3px}
+body.dark a:visited{color:#d7b8e8}
+/* "dark paper": the same layouts and reveals as the dark theme, on a light page - cream
+   canvas, navy type, orange and teal accents and no blue, to match the icon infographics
+   the light NLP lessons are drawn with (slides_kit/infographic.py) */
+body.dark.paper{
+  --field:#FBF8F2; --panel:#FFFFFF; --panel2:#F5F0E6; --cell:#EFEAE0;
+  --rule:#E2DACB; --ink:#2B3550; --white:#1F2A44; --quiet:#5B6478; --dim:#667085;
+  /* teal, orange, purple and wine pass the colour-blind and contrast checks in every pair (dataviz validator,
+     2026-12-22); the -t ones are for text, 4.6:1 or better on the cream page */
+  --teal:#008E8C; --amber:#DD6227; --green:#3F8F4E; --red:#8E2148; --purple:#6F4BA8; --rose:#8E2148;
+  --teal-t:#0B6E70; --amber-t:#B4541F; --green-t:#2F7A3E; --purple-t:#6F4BA8; --rose-t:#8E2148;
+  --serif:Inter,Carlito,"Segoe UI",system-ui,sans-serif;
+  background:#E9E4DA;
+}
+body.dark.paper a{color:#B4541F}
+body.dark.paper a:visited{color:#7D5BA6}
+body.dark.paper .slide{box-shadow:0 8px 30px rgba(31,42,68,.18)}
+body.dark.paper .sequence .frames{border:1px solid var(--rule)}
+body.dark.paper .chip.cut{color:#9A3412}
+body.dark.paper .chip.new{color:#14532D}
+body.dark .slide{background:var(--field);box-shadow:0 10px 44px rgba(0,0,0,.6)}
+body.dark .slide[data-part]{border-left:9px solid var(--accent)}
+body.dark .slide[data-part="1"]{--accent:var(--teal);--accent-t:var(--teal-t)}
+body.dark .slide[data-part="2"]{--accent:var(--amber);--accent-t:var(--amber-t)}
+body.dark .slide[data-part="3"]{--accent:var(--purple);--accent-t:var(--purple-t)}
+body.dark .slide[data-part="4"]{--accent:var(--green);--accent-t:var(--green-t)}
+body.dark .slide[data-part="5"]{--accent:var(--rose);--accent-t:var(--rose-t)}
+
+body.dark h1,body.dark h2{color:var(--white);font-weight:700;letter-spacing:-.005em}
+body.dark h2{font-size:38px;line-height:1.15;margin-bottom:8px}
+body.dark .slide > p.sub{font-style:italic;font-size:19px;line-height:1.4;color:var(--quiet);
+  margin:0 0 15px;max-width:92ch}
+/* the formula slide is the tallest shape and .slide.on centres its content, so anything
+   over 630 spills out of both ends at once. It pays for its subtitle out of its own
+   spacing: a narrower gap so the two columns are wider and wrap less, and a size that
+   keeps the formula on one line. */
+body.dark .fx{margin-bottom:12px;padding:12px 18px;font-size:21px;line-height:1.4}
+body.dark .worked{padding:12px 18px}
+body.dark .row{gap:30px}
+body.dark .worked p,body.dark .col > p{margin-bottom:7px;line-height:1.45}
+body.dark .lead,body.dark .byline{color:var(--quiet)}
+body.dark p b{color:var(--white)}
+body.dark code{background:rgba(141,169,197,.14);color:var(--ink)}
+
+/* the part opener: a pill, the name, one line, and the chips */
+body.dark .divider .n{align-self:flex-start;font-family:var(--serif);font-weight:700;font-size:14px;
+  letter-spacing:.09em;color:var(--field);background:var(--accent-t);border-radius:14px;padding:5px 15px;
+  margin:0}   /* .slide.on is a column flexbox: without align-self the pill stretches */
+body.dark .divider h2{font-size:54px;margin-top:20px}
+body.dark .divider .chips span{background:var(--panel);border-color:var(--rule);color:var(--ink)}
+
+/* every panel is the same object: panel fill, hairline border, rounded */
+body.dark .cards .card,body.dark .example .ex{background:var(--panel);border:1px solid var(--rule);
+  border-top:3px solid var(--accent);border-radius:8px}
+body.dark .cards.warn .card{border-top-color:var(--red)}
+body.dark .cards .card h3,body.dark .compare .cmp h3{color:var(--white);font-weight:700}
+body.dark .cards .card .eyebrow,body.dark .example .ex b{display:table;font-family:var(--serif);
+  font-weight:700;font-size:14px;letter-spacing:.07em;color:#08131f;background:var(--accent);
+  border-radius:10px;padding:3px 10px;margin-bottom:10px}
+body.dark .cards.warn .card .eyebrow{background:var(--red);color:#fff}
+
+body.dark .compare .cmp{background:var(--panel);border:1px solid var(--rule);border-radius:8px;
+  padding:18px 20px;margin-right:16px}
+body.dark .compare .cmp:last-child{margin-right:0}
+body.dark .compare .cmp + .cmp{border-left:1px solid var(--rule)}
+body.dark .compare .cmp:first-child{border-top:3px solid var(--teal)}
+body.dark .compare .cmp:nth-child(2){border-top:3px solid var(--amber)}
+body.dark .compare .cmp:nth-child(3){border-top:3px solid var(--purple)}
+body.dark .compare .cmp .sub{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--teal-t)}
+body.dark .compare .cmp:nth-child(2) .sub{color:var(--amber-t)}
+body.dark .compare .cmp:nth-child(3) .sub{color:var(--purple-t)}
+
+/* numbered rows: the thread and the numbers take the part's accent */
+/* the head (badge, subtitle, define band) costs about a row, so the rows give one back */
+body.dark .steps li{padding-bottom:9px}
+body.dark .steps li p{line-height:1.38}
+body.dark .steps li h3{margin:2px 0 3px}
+body.dark .steps::before{background:var(--rule)}
+body.dark .steps li .n{background:var(--panel);border-color:var(--accent);color:var(--accent-t);font-weight:700}
+body.dark .steps.key li .n{border-color:var(--rule);color:var(--quiet)}
+body.dark .steps li h3{color:var(--white);font-weight:700}
+
+/* the formula, and the worked case beside it in its own panel */
+body.dark .fx{color:var(--white);background:var(--cell);border:1px solid var(--rule);border-radius:8px;
+  padding:18px 22px}
+body.dark .fx em{color:var(--teal-t)}
+body.dark .worked{background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--accent);
+  border-radius:8px;padding:16px 20px}
+body.dark .worked .hd{font-family:var(--serif);font-weight:700;letter-spacing:.07em;color:var(--accent-t)}
+body.dark .big{color:var(--white)}
+
+/* a table is a dark header row over tinted rows */
+body.dark table.t th{color:var(--white);border-bottom:2px solid var(--accent);padding-bottom:10px}
+body.dark table.t td{border-bottom:1px solid var(--rule);color:var(--ink)}
+body.dark table.t tr:nth-child(even) td{background:rgba(141,169,197,.05)}
+body.dark table.t td:first-child{color:var(--accent-t);font-weight:600}
+body.dark table.t td b{color:var(--white)}
+
+/* the line under a shape is the deck's conclusion bar */
+body.dark .slide:not(.pic) > .say{background:var(--panel);border-left:3px solid var(--accent);
+  border-radius:0 6px 6px 0;padding:11px 18px;max-width:none;text-align:left;color:var(--ink);
+  font-size:18px;margin:20px 0 0}   /* .say centres itself with margin:auto; this is a strip */
+
+body.dark .toc{border-top-color:var(--rule)}
+body.dark .toc a{border-bottom-color:var(--rule);color:var(--quiet)}
+body.dark .toc a b{color:var(--white)}
+body.dark .toc a i{color:var(--teal-t)}
+body.dark .toc a:hover,body.dark .toc a:focus-visible{color:var(--white);background:rgba(13,148,136,.12)}
+body.dark .axis{color:var(--dim)}
+body.dark .axis .bar,body.dark .axis span::before{background:var(--rule)}
+body.dark .axis span.at{color:var(--accent-t)}
+body.dark .axis span.at::before{background:var(--accent)}
+body.dark footer{color:var(--dim)}
+body.dark #bar{background:var(--teal)}
+body.dark ul.plain li::before{background:var(--accent)}
+body.dark ul.plain li{color:var(--ink)}
+body.dark .tag{color:var(--quiet)}
+
+/* A figure is the slide. The slide is 1120 x 630, which is exactly 16:9, so a manim frame
+   fills it edge to edge instead of being letterboxed into a 960 x 452 box and scaled to 42%
+   of what it was drawn at. That is where the author's own deck puts its diagrams. */
+body.dark .slide.pic{padding:0;justify-content:center}
+body.dark .slide.pic img,body.dark .slide.pic video{width:100%;height:100%;max-height:none;
+  object-fit:cover;border-radius:0}
+body.dark .slide.pic[data-part]{border-left:0}
+body.dark .slide.pic .axis{display:none}   /* the figure has its own title where the axis sits */
+body.dark .slide.pic > .say{position:absolute;left:0;right:0;bottom:0;margin:0;padding:12px 28px;
+  background:rgba(6,8,15,.82);border-left:9px solid var(--accent);text-align:left;max-width:none}
+
+/* ---- the shapes the author's deck is actually made of --------------------------------
+   A badge saying where in a topic's sequence this slide is, a band holding the sentence
+   that defines the thing, rows of token boxes, a data grid with a colour per column, and
+   a flow of boxes. Dark theme only: these are the NLP decks' vocabulary. */
+
+body.dark .badge{align-self:flex-start;font-family:var(--serif);font-weight:700;font-size:14px;
+  letter-spacing:.09em;color:#08131f;background:var(--accent);border-radius:12px;padding:4px 13px;
+  margin:0 0 8px;text-transform:uppercase}
+body.dark .define{background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--accent);
+  border-radius:0 7px 7px 0;padding:10px 18px;margin:0 0 15px;max-width:none;
+  font-size:19px;line-height:1.45;color:var(--ink);font-style:normal}
+
+/* token boxes: a word, and what a step did to it. Each row is a band with a plain-language
+   label on the left, and a small arrow joins one row to the next, so a slide reads top to
+   bottom as "this, then this". Colours carry the meaning: green kept or good, red removed
+   or bad, teal the word being talked about. */
+body.dark .toks{display:flex;flex-direction:column;gap:6px}
+body.dark .crow{display:flex;align-items:center;gap:18px;background:var(--panel);border:1px solid var(--rule);
+  border-radius:10px;padding:6px 14px;position:relative}
+body.dark .crow + .crow{margin-top:14px}
+body.dark .crow + .crow::before{content:"\2193";position:absolute;top:-19px;left:64px;color:var(--quiet);
+  font-size:18px;line-height:1}
+body.dark .crow .rl{flex:0 0 140px;font-family:var(--sans,inherit);font-size:16px;font-weight:600;
+  color:var(--white);text-align:left;line-height:1.25}
+body.dark .crow .cs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+body.dark .toks .c{font-family:var(--mono);font-size:18px;line-height:1.2;color:var(--ink);
+  background:var(--field);border:1px solid var(--rule);border-radius:7px;padding:5px 11px;
+  display:flex;flex-direction:column;align-items:center;gap:3px}
+body.dark .toks .c i{font-family:inherit;font-style:normal;font-size:14px;letter-spacing:.02em;
+  color:var(--quiet);text-transform:uppercase}
+body.dark .toks .c.hot{background:var(--accent-t);border-color:var(--accent-t);color:var(--field);font-weight:700}
+body.dark .toks .c.hot i{color:inherit}
+body.dark .toks .c.cut{text-decoration:line-through;text-decoration-thickness:2px;color:#fecaca;
+  background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.55)}
+body.dark .toks .c.cut i{text-decoration:none;color:#fca5a5}   /* strike the word, not the label under it */
+body.dark .toks .c.new{background:rgba(34,197,94,.18);border-color:var(--green);color:#bbf7d0;font-weight:600}
+body.dark .toks .c.dim{opacity:.34}
+body.dark .clegend{display:flex;gap:10px;margin-top:8px;align-items:center}
+body.dark .clegend::before{content:"key";font-size:14px;color:var(--quiet);margin-right:4px}
+body.dark .clegend .c{font-size:14px;padding:4px 10px}
+
+/* the data grid: one colour per column, an empty cell for a zero */
+body.dark table.g{border-collapse:separate;border-spacing:5px;margin:0 auto;font-family:var(--mono)}
+body.dark table.g th{font-size:15px;font-weight:700;color:#08131f;background:var(--c);
+  border-radius:5px;padding:6px 14px;text-align:center;line-height:1.15}
+body.dark table.g td{font-size:21px;text-align:center;padding:7px 13px;border-radius:5px;
+  background:var(--cell);color:var(--quiet);border:1px solid var(--rule);min-width:58px}
+body.dark table.g td.on{background:var(--c);color:#08131f;font-weight:700;border-color:var(--c)}
+body.dark table.g td.rh{background:none;border:0;color:var(--ink);font-size:15px;text-align:right;
+  padding-right:10px;min-width:0;white-space:nowrap}
+body.dark .gnote{font-size:16px;color:var(--quiet);margin:11px 0 0;text-align:center;max-width:none}
+
+/* boxes with arrows between them */
+body.dark .flow{display:flex;gap:10px;align-items:stretch;justify-content:center;flex-wrap:wrap}
+body.dark .flow .fb{flex:1 1 0;min-width:0;background:var(--panel);border:1px solid var(--rule);
+  border-top:3px solid var(--accent);border-radius:8px;padding:14px 16px;text-align:center}
+body.dark .flow .fb b{display:block;font-size:19px;font-weight:700;color:var(--white);margin-bottom:6px}
+body.dark .flow .fb span{display:block;font-size:15px;line-height:1.4;color:var(--quiet)}
+body.dark .flow .to{align-self:center;color:var(--accent-t);font-size:26px;flex:0 0 auto}
+
 /* whiteboard: draw on any slide with a mouse, pen or finger */
 #wb{position:fixed;inset:0;width:100vw;height:100vh;z-index:25;pointer-events:none;touch-action:none}
 body.drawing #wb{pointer-events:auto;cursor:crosshair}
@@ -87,6 +381,175 @@ body.drawing #wbar{display:flex}
 #wbar button[data-c]{width:28px;padding:0;background:var(--c)}
 #wbar button[aria-pressed=true]{outline:2px solid #e7edf0;outline-offset:1px}
 
+/* ---- the lighter hand ----------------------------------------------------------------
+   Taken from the course's own live deck: a regular-weight heading rather than a bold one,
+   smaller type with more air under it, and no filled panel where a rule will do. The
+   structure stays - badge, definition, chips, grid - it is only drawn with less ink. */
+body.dark h2{font-weight:400;font-size:31px;letter-spacing:0;margin-bottom:6px}
+body.dark .divider h2{font-weight:400;font-size:46px}
+body.dark h1{font-weight:400}
+body.dark .slide > p.sub{font-size:16px;line-height:1.5;margin-bottom:14px}
+body.dark p,body.dark .tag{font-size:16px;line-height:1.7}
+body.dark .define{background:none;border:0;border-left:2px solid var(--accent);
+  border-radius:0;padding:2px 0 2px 14px;margin:0 0 20px;font-size:17px;line-height:1.6}
+body.dark .badge{background:none;color:var(--accent-t);padding:0;font-size:14px;
+  letter-spacing:.1em;margin-bottom:8px}
+
+body.dark .cards .card{background:none;border:0;border-top:1px solid var(--rule);
+  border-radius:0;padding:13px 16px 0 0}
+body.dark .cards.warn .card{border-top-color:var(--rule)}
+body.dark .cards .card h3,body.dark .compare .cmp h3,body.dark .steps li h3{font-weight:600;font-size:18px}
+body.dark .cards .card .eyebrow,body.dark .example .ex b{background:none;color:var(--accent-t);
+  padding:0;font-size:14px;letter-spacing:.08em;margin-bottom:7px}
+body.dark .cards.warn .card .eyebrow{background:none;color:var(--red)}
+body.dark .cards .card p{font-size:15px;line-height:1.6}
+
+body.dark .compare .cmp{background:none;border:0;border-top:1px solid var(--rule);
+  border-radius:0;padding:13px 22px 0 0;margin-right:0}
+body.dark .compare .cmp + .cmp{border-left:0;padding-left:22px}
+body.dark .compare .cmp:first-child,body.dark .compare .cmp:nth-child(2),
+body.dark .compare .cmp:nth-child(3){border-top:1px solid var(--rule)}
+body.dark .compare .cmp p{font-size:15px;line-height:1.6}
+body.dark .compare .cmp .sub{font-size:14px;letter-spacing:.08em;font-style:normal;text-transform:uppercase}
+
+body.dark .steps li .n{background:none;border:0;color:var(--accent-t);font-weight:400;
+  justify-content:flex-start}
+body.dark .steps::before{display:none}
+body.dark .steps li p{font-size:15px;line-height:1.6}
+
+body.dark .worked{background:none;border:0;border-left:2px solid var(--rule);border-radius:0;
+  padding:2px 0 2px 18px}
+body.dark .fx{background:none;border:0;border-radius:0;padding:0;font-size:22px;color:var(--white)}
+body.dark .flow .fb{background:none;border:0;border-top:1px solid var(--rule);border-radius:0;
+  padding:12px 12px 0;text-align:left}
+body.dark .flow .fb b{font-weight:600;font-size:17px}
+body.dark .flow .fb span{font-size:14px}
+body.dark .example .ex{background:none;border:0;border-top:1px solid var(--rule);border-radius:0}
+body.dark .slide:not(.pic) > .say{background:none;border-left:2px solid var(--accent);
+  border-radius:0;padding:2px 0 2px 14px;font-size:16px;margin-top:18px}
+body.dark table.t td,body.dark table.t th{font-size:15.5px}
+body.dark .divider .chips span{background:none;border-color:var(--rule);color:var(--quiet)}
+
+/* the chapter on one page: three dense columns of term and value */
+body.dark .sheet{display:flex;gap:30px;align-items:flex-start}
+body.dark .sheet .shcol{flex:1;min-width:0;border-top:1px solid var(--rule);padding-top:12px}
+body.dark .sheet .shcol h3{font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent-t);margin:0 0 11px}
+body.dark .sheet .shcol p{display:flex;gap:10px;font-size:14px;line-height:1.45;margin:0 0 8px;
+  max-width:none;align-items:baseline}
+body.dark .sheet .shcol p b{flex:0 0 33%;color:var(--white);font-weight:600;font-family:var(--mono);
+  font-size:14px}
+body.dark .sheet .shcol p span{flex:1;color:var(--quiet)}
+
+/* a figure slide like every other slide: heading and line in type, then the picture in the
+   space that is left - all of it, at whatever size keeps its shape */
+body.dark .slide.fig{justify-content:flex-start}
+body.dark .slide.fig .figbox{flex:1 1 auto;min-height:0;display:flex;align-items:center;
+  justify-content:center;margin-top:6px}
+body.dark .slide.fig .figbox img{width:100%;height:100%;object-fit:contain;display:block;
+  border-radius:6px}  /* small reference diagrams scale up to the space, keeping their shape */
+body.dark .slide.fig > .say{margin-top:14px}
+
+/* a card with a photograph of the thing it is about: the picture first, the words under it,
+   and the credit on the picture where it belongs */
+body.dark .cards .card.has-pic{padding-top:0;overflow:hidden}
+body.dark .cards .card .cpic{position:relative;margin:0 0 12px;height:138px;border-radius:6px;overflow:hidden;
+  background:var(--cell)}
+body.dark .cards .card .cpic img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+body.dark .cards .card .cpic figcaption{position:absolute;right:0;bottom:0;max-width:100%;
+  font-family:var(--serif);font-size:14px;line-height:1.3;color:#fff;background:rgba(0,0,0,.72);
+  padding:2px 6px;border-top-left-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* a diagram with its few words beside it (deck.aside): the words on the left arrive one at
+   a time, the drawing on the right is there from the start, on white like a page */
+body.dark .aside{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:38% 1fr;
+  grid-template-rows:minmax(0,1fr);gap:30px;align-items:center;margin-top:10px}
+body.dark .aside .steps{margin:0}
+body.dark .aside .apic{position:relative;margin:0;height:100%;min-height:0;display:flex;
+  align-items:center;justify-content:center}
+body.dark .aside .apic img{max-width:100%;max-height:100%;object-fit:contain;display:block;
+  border-radius:6px;background:#fff}
+body.dark .aside .apic figcaption{position:absolute;right:0;bottom:-20px;font-family:var(--serif);
+  font-size:14px;color:var(--quiet)}
+
+/* the chapter's new words (deck.glossary): a picture, the word, one plain line */
+body.dark .glossary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px;margin-top:14px}
+body.dark .glossary .gl{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+body.dark .glossary .gl img,body.dark .glossary .gl-none{width:100%;height:64px;object-fit:contain;
+  background:#fff;border-radius:5px;display:block;margin-bottom:8px}
+body.dark .glossary .gl-none{background:var(--cell)}
+body.dark .glossary .gl b{display:block;color:var(--white);font-size:16px;margin-bottom:3px}
+body.dark .glossary .gl p{margin:0;font-size:14px;line-height:1.35;color:var(--quiet)}
+
+/* Learner-paced pictures: one frame at a time, no timer or autoplay. */
+.slide.sequence{justify-content:flex-start}
+.sequence .frames{flex:1;min-height:0;position:relative;background:#fff;border-radius:8px;overflow:hidden}
+.sequence .frames img{display:none;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.sequence .frames img.current{display:block}
+.film .frames video{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;cursor:pointer}
+.filmsteps{list-style:none;display:flex;gap:6px;margin:8px 0 0;padding:0}
+.filmsteps li{flex:1 1 0;min-width:0;font-size:14px;line-height:1.3;padding:5px 8px;border:1px solid var(--rule);
+  border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--quiet)}
+.filmsteps li b{margin-right:6px;color:var(--accent-t);font-weight:600}
+.filmsteps li.current{background:var(--accent-t,var(--mark));color:#fff;border-color:var(--accent-t,var(--mark))}
+.filmsteps li.current b{color:inherit}
+body .slide.film p.filmcap{font-size:14px;line-height:1.4;color:var(--quiet);margin:6px 0 0;max-width:none;
+  min-height:2.8em;text-align:center}
+body .slide.film p.say{margin-top:4px;font-size:18px}
+/* A film takes the slide: the picture on the left, from the heading down to the narration; the definition, every
+   step in full and the caption in a column beside it. z, a double-click or the corner button zooms the slide to the
+   whole screen. */
+body .slide.film.on{display:grid;grid-template-columns:minmax(0,1fr) 232px;column-gap:18px;align-content:stretch;
+  grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto}
+.slide.film > h2,.slide.film > .badge,.slide.film > .sub{grid-column:1 / -1}
+.slide.film > .frames{grid-column:1;grid-row:2 / 6;margin:0;background:var(--field)}
+body.dark .slide.film > .define{grid-column:2;grid-row:2;font-size:14px;line-height:1.4;margin:0 0 8px;padding:6px 10px}
+.slide.film > .filmsteps{grid-column:2;grid-row:3;flex-direction:column;margin:0;gap:4px}
+.slide.film .filmsteps li{flex:none;white-space:normal;font-size:14px;line-height:1.3;padding:4px 9px}
+.slide.film .filmsteps:has(li:nth-child(6)) li{padding:3px 8px;font-size:14px;line-height:1.25}   /* six steps or more */
+body .slide.film p.filmcap{grid-column:2;grid-row:4;text-align:left;margin:8px 0 0;font-size:14px;line-height:1.35;min-height:0}
+body .slide.film p.say{grid-column:1 / -1;grid-row:7;margin-top:10px;font-size:17px}
+/* the key: what each symbol in the film stands for, right under the film (Mayer: words next to the picture) */
+.slide.film > .filmkey{grid-column:1 / -1;grid-row:6;display:flex;flex-wrap:wrap;gap:1px 16px;margin:5px 0 0;
+  font-size:14px;line-height:1.3;color:var(--quiet)}
+.slide.film > .filmkey ~ p.say{margin-top:6px}
+.filmkey div{display:flex;gap:6px}
+.filmkey dt{font-weight:700;color:var(--ink);white-space:nowrap}
+.filmkey dd{margin:0}
+.slide.film:fullscreen .filmkey{font-size:15px}
+.film .frames .filmzoom{position:absolute;top:8px;right:8px;z-index:2;border:1px solid var(--rule);border-radius:6px;
+  background:rgba(255,255,255,.88);color:#16242e;font:600 13px/1 Inter,system-ui,sans-serif;padding:6px 9px;cursor:pointer}
+/* zoomed: the film slide alone, at the screen's own resolution (the browser drops the slide's scale) */
+.slide.film:fullscreen{padding:22px 34px 26px;grid-template-columns:minmax(0,1fr) 300px}
+.slide.film:fullscreen .axis{display:none}
+.slide.film:fullscreen .filmsteps li{font-size:15px}
+body .slide.film:fullscreen p.filmcap{font-size:16px}
+body.grid .film .frames .filmzoom{display:none}
+@media print{.film .frames .filmzoom{display:none}}
+body.grid .sequence .frames img{display:none}
+body.grid .sequence .frames img:last-child{display:block}
+@media print{
+  .sequence .frames img{display:none!important}
+  .sequence .frames img:last-child{display:block!important}
+}
+
+/* ---- progressive reveal -------------------------------------------------------------
+   One idea at a time: a slide's cards, rows and chips arrive on the right arrow rather
+   than all at once, so the room cannot read ahead of the person talking. An element opts
+   in with data-click="n"; deck.py puts those on the repeated children of every shape.
+   Everything is visible in the grid overview, in print, and for a reader who has asked
+   their system for reduced motion. */
+[data-click]{transition:opacity .22s ease}
+body.dark .slide.on [data-click]:not(.shown){opacity:0;pointer-events:none}
+/* the newest point is marked, and the earlier ones stay fully readable - dimming them
+   makes the finished slide, the printed deck and the contact sheet unreadable */
+body.dark .slide.on [data-click].now > h3,body.dark .slide.on [data-click].now > div > h3,
+body.dark .slide.on [data-click].now > b,body.dark .slide.on .crow.now .rl{color:var(--accent-t)}
+body.dark .slide.on .steps li.now .n{color:var(--accent-t);font-weight:700}
+body.grid [data-click],body.grid [data-click]:not(.shown){opacity:1!important}
+@media print{[data-click],[data-click]:not(.shown){opacity:1!important}}
+@media (prefers-reduced-motion:reduce){[data-click]{transition:none}}
+
 body.grid{overflow:auto}
 body.grid #stage{position:static;display:grid;grid-template-columns:repeat(auto-fill,325px);gap:14px;padding:20px;place-items:start}
 body.grid .slide{display:flex!important;transform:scale(.29)!important;transform-origin:top left;
@@ -94,8 +557,10 @@ body.grid .slide{display:flex!important;transform:scale(.29)!important;transform
 body.grid .slide.on{outline:2px solid var(--mark)}
 body.grid #bar{display:none}
 
-@media (max-width:1200px){ body:not(.grid) .slide{transform:scale(.78);transform-origin:center} }
-@media (max-width:940px){ body:not(.grid) .slide{transform:scale(.58)} }
+/* A slide is 1120 x 630 and the window is whatever it is, so it is scaled to fit - up as
+   well as down. It used to only ever scale down, which left a 1120-wide rectangle marooned
+   in the middle of a 1920 screen. fit() sets --scale; the grid overview sets its own. */
+body:not(.grid) .slide{transform:scale(var(--scale,1));transform-origin:center}
 @media print{
   body{overflow:visible;background:#fff;height:auto}
   #stage{position:static;display:block}
@@ -106,135 +571,341 @@ body.grid #bar{display:none}
 :focus-visible{outline:2px solid var(--mark);outline-offset:3px}
 </style>
 </head>
-<body>
+<body class="dark big">
 <div id="stage">
-
-<section class="slide on">
-  <p class="byline">Qafza advanced course, Computer Vision chapter 4</p>
-  <h1>Sessions 3 and 4</h1>
-  <p class="lead" style="margin-top:22px">Gradients and the Canny edge detector &mdash;
-  how a computer finds an edge, one step at a time.</p>
+<section class="slide on haspic">
+  <figure class="ph full"><img data-photo="1" src="photos/dirhams_title.jpg" alt=""></figure><small class="cr">silver dirhams from Iraq: W.carter, CC BY-SA 4.0</small>
+  <p class="byline">Qafza course · Computer Vision chapter 4 · sessions 3 and 4</p>
+  <h1>Edges, contours and the count</h1>
+  <p class="lead" data-click="1" style="margin-top:22px">Find where a coin ends, follow its contour (its outline), and count.</p>
   <footer><span>press &rarr; to start, <b>d</b> to draw, <b>b</b> for a whiteboard</span><span>? for every key</span></footer>
+<style>
+/* CV 1-4 (2026-12): a GIF figure is a <video> inside the figure box, sized like an <img> there */
+body.dark .slide.fig .figbox video{width:100%;height:100%;object-fit:contain;display:block;border-radius:6px}
+body.dark .slide.fig .figbox{background:none}
+body.big.dark .slide.fig > p.say{font-size:19px}
+body.big.dark .slide.film .frames video{border-radius:6px}
+</style>
+<aside class="notes" data-h="b4e841a0b45b"><div class="notes-en"><p>In chapter 1 a program looked at a photo and printed 24. At the end of today you have written every line of it.</p> <p>These two sessions are about the place where a thing ends. First we measure how fast the brightness changes. Then we turn that into thin lines, called edges. After that we follow the border of every white region and get one contour, its outline, for each object. Contours can be counted, measured and even straightened.</p> <p>The coins here are silver dirhams, made in Iraq more than a thousand years ago and found in a treasure in Sweden. A museum put a year under each one. Our program is more modest: it will say how many there are on a table.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بالفصل 1 برنامج تطلّع على صورة وطبع 24. بآخر اليوم بتكونوا كتبتوا كل سطر فيه.</p> <p>هالجلستين عن المكان اللي الإشي بيخلص فيه. أول إشي بنقيس قدّيش الإضاءة بتتغيّر بسرعة. بعدين بنحوّل هاد لخطوط رفيعة، اسمها edges. وبعدها بنمشي على حدّ كل منطقة بيضا وبيطلع معنا contour واحد لكل إشي. والـ contours بنقدر نعدّهم ونقيسهم وحتى نعدّل ميلانهم.</p> <p>القطع هون دراهم فضة، انعملت بالعراق قبل أكثر من ألف سنة وانلقت بكنز بالسويد. المتحف حاطط سنة تحت كل وحدة. برنامجنا أبسط: بس بيحكي كم وحدة عالطاولة.</p></div></aside>
 </section>
 
-<section class="slide">
-  <h2>Four parts, four scripts</h2>
-  <nav class="toc">
-    <a href="#3"><i>1</i><span><b>Sobel and Scharr.</b> Measuring how fast brightness changes. <code>01_opencv_sobel_scharr.py</code></span></a>
-    <a href="#6"><i>2</i><span><b>Magnitude and orientation.</b> How strong an edge is, and which way it faces. <code>02_opencv_magnitude_orientation.py</code></span></a>
-    <a href="#8"><i>3</i><span><b>Inside Canny.</b> Blur, gradient, thin, and two thresholds. <code>01_opencv_canny.py</code></span></a>
-    <a href="#10"><i>4</i><span><b>Thresholds, then contours.</b> Wide, mid, tight, letting the image decide &mdash; and findContours. <code>02_auto_canny.py</code></span></a>
-  </nav>
-  <p style="margin-top:18px">An <b>edge</b> is simply a place where the brightness changes quickly.
-  Everything in these two sessions is a way of measuring that change.</p>
+<section class="slide fig">
+  <h2>A clean mask says which pixels are coin, not how many coins</h2>
+  <div class="figbox"><img src="images/bridge_count.png" alt="A clean mask says which pixels are coin, not how many coins"></div>
+  <p class="say" data-click="1">Orange: table beside the photo's black corner, not a coin.</p>
+<aside class="notes" data-h="565380aaafb2"><div class="notes-en"><p>Sessions 1 and 2 ended with this mask. It looks finished, but it cannot answer the question "how many?"</p> <p>On the left the mask has 25 white blobs for 24 coins. The orange one is plain table. The photo has a black corner beside it, and the black pulls the average of the window down, so the table there counts as bright. So counting blobs gives a wrong number, and we need a rule about size.</p> <p>On the right we pushed two coins together until they touch. For us they are two coins. In the mask they are one white shape, because a mask only says coin or not coin. It never says which coin.</p> <p>Today we get one contour for each shape. That solves the first problem completely. The second one stays, and we will measure it.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الجلستين 1 و2 خلصوا بهالـ mask. شكلها جاهزة، بس ما بتقدر تجاوب على سؤال "كم وحدة؟"</p> <p>عاليسار الـ mask فيها 25 blobs بيضا لـ 24 قطعة. البرتقالية طاولة عادية. جنبها الصورة إلها زاوية سودا، والأسود بينزّل معدّل الـ window، فالطاولة هناك بتنحسب فاتحة. يعني عدّ الـ blobs بيعطي رقم غلط، وبدنا قاعدة عن الحجم.</p> <p>عاليمين دفشنا قطعتين لبعض لحد ما لمسوا. إلنا هدول قطعتين. بالـ mask هم شكل أبيض واحد، لأنه الـ mask بس بتحكي قطعة أو مش قطعة. عمرها ما بتحكي أي قطعة.</p> <p>اليوم بيطلع معنا contour لكل شكل. هاد بيحل المشكلة الأولى بالكامل. والثانية بتضلّ، ورح نقيسها ونشوف قدّيش بتخرب.</p></div></aside>
 </section>
 
-<!-- ============================== 1 sobel ============================== -->
-<section class="slide pic" data-part="1">
-  <img src="images/sobel.gif" alt="the Sobel x kernel sliding over real pixels">
-  <p class="say">The same sliding window as a blur &mdash; but instead of averaging, it <b>subtracts the left from the right</b>.
-  A big answer means a big change: an edge.</p>
+<section class="slide fig">
+  <h2>You are here: boxes 6 and 7, contours and count</h2>
+  <div class="figbox"><img src="images/spine_4b.png" alt="You are here: boxes 6 and 7, contours and count"></div>
+  <p class="say" data-click="1">Chapter 1's promise ends here.</p>
+<aside class="notes" data-h="eb7ac4ce49d4"><div class="notes-en"><p>This is the same map again, now with its last two boxes lit. Boxes 1 to 5 took us from a file to a clean black and white mask.</p> <p>Box 6 finds the contour of every white region with cv2.findContours. Box 7 counts the contours that are big enough to be a coin, and prints 24.</p> <p>Before we open box 6, we take the time to understand edges. A contour is the line where a coin stops and the table begins, and in the photo that is a place where the brightness jumps. Finding such jumps is one of the oldest ideas in computer vision, and the networks of chapter 5 begin with the same idea.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي نفس الخريطة كمان مرة، هلأ آخر مربعين مضويين. المربعات 1 لـ 5 أخذونا من ملف لـ mask نظيفة أبيض وأسود.</p> <p>المربع 6 بيلاقي الـ contour لكل منطقة بيضا بـ cv2.findContours. المربع 7 بيعدّ الـ contours اللي كبيرة كفاية تكون قطعة، وبيطبع 24.</p> <p>قبل ما نفتح المربع 6، بنوخذ وقتنا نفهم الـ edges. الـ contour هو الخط اللي القطعة بتوقف عنده والطاولة بتبلّش، وبالصورة هاد مكان الإضاءة بتقفز فيه. إنه نلاقي هالقفزات هاي من أقدم الأفكار بالـ computer vision، والشبكات بالفصل 5 ببلّشوا بنفس الفكرة.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="1">
-  <img src="images/sobel_xy.png" alt="Sobel in x, in y, and combined">
-  <p class="say">Run it once across (x) and once down (y). Each finds the edges the other misses; <code>addWeighted</code> puts them together.</p>
+<section class="slide fig">
+  <h2>Two ways to the contours, mask or edges; the counter uses the mask</h2>
+  <div class="figbox"><img src="images/roads.png" alt="Two ways to the contours, mask or edges; the counter uses the mask"></div>
+  <p class="say" data-click="1">4 and 5: the parts of today that use them.</p>
+<aside class="notes" data-h="e19f9c70afd9"><div class="notes-en"><p>There are two ways to reach a contour, and today they meet.</p> <p>The teal way is finished: blur, threshold and clean gave us a mask. The orange way is new. Parts 1 and 2 use Sobel to measure how fast the brightness changes and in which direction. Part 3 uses Canny to turn that into thin lines.</p> <p>In part 4 both pictures go into the same function, cv2.findContours, because for that function a mask and an edge picture are the same thing: white on black. Part 5 counts.</p> <p>Our counter takes the teal way. We use the orange way as a second opinion: it finds the same 24 coins, and the centres are never more than 3.3 pixels apart. When two different methods agree, we can trust the answer more.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>في طريقين نوصل فيهم للـ contour، واليوم بيلتقوا.</p> <p>الطريق الـ teal خلّصناه: blur وthreshold وتنظيف أعطونا mask. الطريق البرتقالي جديد. الجزئين 1 و2 بيستخدموا Sobel عشان نقيس قدّيش الإضاءة بتتغيّر بسرعة وبأي اتجاه. الجزء 3 بيستخدم Canny عشان يحوّلها لخطوط رفيعة.</p> <p>بالجزء 4 الصورتين بيفوتوا على نفس الدالة، cv2.findContours، لأنه إلها الـ mask وصورة الـ edges نفس الإشي: أبيض على أسود. والجزء 5 بيعدّ.</p> <p>عدّادنا بيمشي بالطريق الـ teal. والبرتقالي بنستخدمه كرأي ثاني: بيلاقي نفس الـ 24 قطعة، والمراكز ما بتبعد عن بعض أكثر من 3.3 pixels. لما طريقتين مختلفات يتفقوا، بنثق بالجواب أكثر.</p></div></aside>
+</section>
+
+<section class="slide haspic divider" data-part="1">
+  <figure class="ph side"><img data-photo="1" src="photos/zebra.jpg" alt="the black and white stripes of a zebra" style="object-position:center"></figure><small class="cr">Bernard Spragg, CC0</small>
+  <p class="n">PART 1</p>
+  <h2>Sobel: how fast brightness changes</h2>
+  <p class="lead" data-click="1">Session 3. Where does one thing end and the next begin?</p>
+  <div class="chips" data-click="2"><span>Across</span><span>Down</span><span>The sign</span></div>
+<aside class="notes" data-h="3f65e836099c"><div class="notes-en"><p>Session 3 starts with one question: where does one thing end and the next one begin?</p> <p>Look at the zebra. You see the stripes at once, and what you really see is the places where black meets white. Inside a black stripe nothing happens. At its border the brightness jumps within a pixel or two.</p> <p>A computer can find such places without knowing what a zebra is. It only has to compare each pixel with its neighbours and ask how big the difference is. The tool is Sobel, and it uses the sliding kernel from session 1 with other numbers inside. We measure two directions, across and down, because a border can run either way.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الجلسة 3 بتبلّش بسؤال واحد: وين بيخلص إشي وبيبلّش اللي بعده؟</p> <p>تطلّعوا على الحمار الوحشي. بتشوفوا الخطوط فوراً، واللي بتشوفوه عن جد هو المحلات اللي الأسود بيلتقي فيها بالأبيض. جوّا الخط الأسود ما بيصير إشي. عند حدّه الإضاءة بتقفز خلال pixel أو ثنتين.</p> <p>الكمبيوتر بيقدر يلاقي هالمحلات بدون ما يعرف شو يعني حمار وحشي. بس لازم يقارن كل pixel بجيرانه ويسأل قدّيش الفرق كبير. الأداة هي Sobel، وبتستخدم الـ kernel اللي بيزحلق من الجلسة 1 بس بأرقام ثانية جوّاتها. بنقيس باتجاهين، بالعرض وبالطول، لأنه الحد ممكن يكون بأي اتجاه.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="1">
+  <h2>A threshold gives regions; an edge is where brightness changes fast</h2>
+  <div class="figbox"><img src="images/regions_edges.png" alt="A threshold gives regions; an edge is where brightness changes fast"></div>
+<aside class="notes" data-h="04b4dd57ec74"><div class="notes-en"><p>The same photo, two different answers.</p> <p>The threshold answers "which pixels are coin?" It gives filled white regions. We know this picture well by now.</p> <p>The edge picture answers "where does something end?" It is white only where the brightness jumps, so each coin becomes a thin ring. You also see lines inside the coins: hair, faces, letters. They are jumps in brightness too, and the edge tool does not know that we only care about the rim.</p> <p>Both pictures can lead us to the contour of a coin. The mask is easier for our coins. Edges work in more cases, for example when the thing and its background have a similar brightness but there is a clear line between them.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>نفس الصورة، وجوابين مختلفين.</p> <p>الـ threshold بيجاوب على "أي pixels هم قطعة؟" وبيعطي مناطق بيضا معبّاية. هالصورة صرنا نعرفها منيح.</p> <p>صورة الـ edges بتجاوب على "وين الإشي بيخلص؟" بيضا بس محل ما الإضاءة بتقفز، فكل قطعة بتصير حلقة رفيعة. وبتشوفوا كمان خطوط جوّا القطع: شعر، ووجوه، وحروف. هدول كمان قفزات بالإضاءة، وأداة الـ edges ما بتعرف إنه إحنا بس بدنا الحافة.</p> <p>الصورتين بيقدروا يوصّلونا لـ contour القطعة. الـ mask أسهل لقطعنا. الـ edges بيزبطوا بحالات أكثر، مثلاً لما الإشي وخلفيته إضاءتهم متقاربة بس في خط واضح بينهم.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="1">
+  <h2>An edge is a steep change in brightness, so the gradient (its slope) peaks there</h2>
+  <div class="figbox"><img src="images/edge_slope.png" alt="An edge is a steep change in brightness, so the gradient (its slope) peaks there"></div>
+  <small class="cr">after the OpenCV Sobel tutorial</small>
+<aside class="notes" data-h="921ebbf09235"><div class="notes-en"><p>What does "fast" mean? We take one row of pixels across a plain coin, the blue line on the photo, and draw its brightness as a curve.</p> <p>In the blue curve the dark table is low and the coin is high. Between them the curve climbs, and that steep piece is the edge. On the other side of the coin it falls again.</p> <p>The orange curve below shows the slope of the blue one, called the gradient, measured by Sobel. Where the brightness is flat, on the table and on the coin, it stays near 0. At the left rim it jumps to plus 304, because we go from dark to bright. At the right rim it drops to minus 329, because we go from bright to dark.</p> <p>So finding an edge means finding a peak of the gradient, up or down. The dashed lines mark both of them.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>شو يعني "بسرعة"؟ بنوخذ صف pixels واحد بيقطع قطعة سادة، الخط الأزرق عالصورة، وبنرسم إضاءته كمنحنى.</p> <p>بالمنحنى الأزرق الطاولة الغامقة تحت والقطعة فوق. وبينهم المنحنى بيطلع، وهالطلعة القوية هي الـ edge. وعالجهة الثانية من القطعة بينزل كمان مرة.</p> <p>المنحنى البرتقالي اللي تحت بيورجي ميل الأزرق، واسمه gradient، وSobel هو اللي قاسه. محل ما الإضاءة مستوية، عالطاولة وعالقطعة، بيضلّ قريب من 0. عند الحافة اليسار بيقفز لزائد 304، لأنه رايحين من غامق لفاتح. وعند اليمين بينزل لناقص 329، لأنه رايحين من فاتح لغامق.</p> <p>يعني لما ندوّر على edge، إحنا بندوّر على قمة بالـ gradient، لفوق أو لتحت. والخطوط المقطّعة معلّمة عليهم الثنتين.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="1">
+  <h2>Sobel is another kernel, but it subtracts: right minus left is gX</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv4_sobel.mp4" poster="images/anim_cv4_sobel.jpg" muted playsinline preload="auto" aria-label="Sobel is another kernel, but it subtracts: right minus left is gX"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="Nine pixels again, on the flat table first."><b>01</b>Another kernel</li><li data-frame="1" data-t="3.100" title="Sobel&#x27;s weights: negative on the left, positive on the right. It subtracts left from right."><b>02</b>New weights</li><li data-frame="2" data-t="4.800" title="Left and right are the same, so the answer is close to 0: −5."><b>03</b>Flat: about 0</li><li data-frame="3" data-t="6.500" title="Dark on the left, bright on the right: 465."><b>04</b>On the rim: big</li><li data-frame="4" data-t="8.200" title="The big answers stand in one line: the rim of the coin."><b>05</b>Every pixel: gX</li><li data-frame="5" data-t="9.900" title="Bright means a big change across, plus or minus."><b>06</b>On the photo</li></ol><p class="filmcap" aria-live="polite">Nine pixels again, on the flat table first.</p>
+<aside class="notes" data-h="b04ee60a46eb"><div class="notes-en"><p>These are the same pixels we blurred in session 1: table on the left, coin on the right.</p> <ol><li>The kernel starts on the flat table. Its pixels are almost equal.</li> <li>The purple numbers are Sobel's weights: negative on the left, zero in the middle, plus on the right. So the kernel subtracts its left side from its right side.</li> <li>On the flat table both sides cancel, and the answer is -5, close to zero.</li> <li>On the rim the left side is dark and the right side is bright: 465.</li> <li>After every pixel, the big answers stand in one line. That line is the rim.</li></ol> <p>We call this answer gX, the change across. When we go from bright to dark, the answer is negative. The last picture drops the sign, so both rims of each coin are bright.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي نفس الـ pixels اللي عملنا إلها blur بالجلسة 1: طاولة عاليسار، وقطعة عاليمين.</p> <ol><li>الـ kernel بيبلّش على الطاولة المستوية. الـ pixels تبعتها تقريباً متساويين.</li> <li>الأرقام البنفسجية هي أوزان Sobel: ناقص عاليسار، صفر بالنص، زائد عاليمين. يعني الـ kernel بيطرح جهته اليسار من جهته اليمين.</li> <li>عالطاولة المستوية الجهتين بيلغوا بعض، والجواب -5، قريب من الصفر.</li> <li>عند الحافة اليسار غامق واليمين فاتح: 465.</li> <li>بعد كل الـ pixels، الأجوبة الكبيرة واقفة بخط واحد. وهالخط هو الحافة.</li></ol> <p>هالجواب بنسمّيه gX، التغيّر بالعرض. لما نروح من فاتح لغامق، الجواب بيطلع سالب. آخر صورة بترمي الإشارة، عشان هيك حافتين كل قطعة مضويين.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="1">
+  <h2>gX finds left and right rims, gY top and bottom; addWeighted joins them</h2>
+  <div class="figbox"><img src="images/gx_gy.png" alt="gX finds left and right rims, gY top and bottom; addWeighted joins them"></div>
+<aside class="notes" data-h="1c3c4ed7451a"><div class="notes-en"><p>gX only looks across. At the left and right rim of a coin the brightness changes across, so those parts are bright. At the top and the bottom it changes downwards, and gX sees almost nothing there.</p> <p>gY is the same kernel turned on its side: negative on top, plus below. It finds exactly the parts that gX missed.</p> <p>To see the whole rim we join them. cv2.convertScaleAbs drops the minus signs and makes a picture, and cv2.addWeighted takes half of each. In the last picture of the top row every rim is closed.</p> <p>The two small tables are the weights for gX. ksize=-1 means the Scharr kernel. The idea is the same, but the weights are 3 and 10 in place of 1 and 2, and that is more exact on slanted edges. Its answer is brighter only because its numbers are bigger.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ gX بيتطلّع بس بالعرض. عند الحافة اليسار واليمين للقطعة الإضاءة بتتغيّر بالعرض، فهالأجزاء مضوية. فوق وتحت بتتغيّر بالطول، والـ gX تقريباً ما بيشوف هناك إشي.</p> <p>الـ gY هو نفس الـ kernel مقلوب على جنبه: ناقص فوق وزائد تحت. وبيلاقي بالزبط الأجزاء اللي ضاعت من gX.</p> <p>عشان نشوف الحافة كاملة بنجمعهم. cv2.convertScaleAbs بيرمي إشارات الناقص وبيعمل صورة، وcv2.addWeighted بيوخذ نص من كل وحدة. بآخر صورة بالصف الفوقاني كل حافة مسكّرة.</p> <p>الجدولين الصغار هم أوزان الـ gX. ksize=-1 يعني الـ kernel تبع Scharr. نفس الفكرة، بس الأوزان 3 و10 بدل 1 و2، وهاد أدق على الحواف المايلة. وجوابه أفتح بس لأنه أرقامه أكبر.</p></div></aside>
 </section>
 
 <section class="slide" data-part="1">
-  <h2>What the arguments mean</h2>
-  <table class="t">
-    <tr><th>you write</th><th>what it decides</th></tr>
-    <tr><td>ddepth=cv2.CV_32F</td><td>the number type of the answer. It must hold <b>negative numbers</b>; with uint8 every bright-to-dark edge would be cut to 0 and lost</td></tr>
-    <tr><td>dx=1, dy=0</td><td>measure change <b>across</b> (finds vertical edges)</td></tr>
-    <tr><td>dx=0, dy=1</td><td>measure change <b>down</b> (finds horizontal edges)</td></tr>
-    <tr><td>ksize=3</td><td>the window size; <b>-1</b> means use the Scharr kernel instead</td></tr>
-    <tr><td>cv2.convertScaleAbs</td><td>drops the sign and caps at 255, so the answer can be shown as a picture</td></tr>
-    <tr><td>cv2.addWeighted(gX, 0.5, gY, 0.5, 0)</td><td>half of each, added: one picture with every edge</td></tr>
-  </table>
+  <h2>Ask Sobel for CV_32F: uint8 loses every negative value</h2>
+  <div class="aside">
+    <ol class="steps">
+      <li data-click="1"><span class="n">1</span><div><h3>ddepth = cv2.CV_32F</h3><p>a type that holds negative values</p></div></li>
+      <li data-click="2"><span class="n">2</span><div><h3>dx = 1, dy = 0</h3><p>gX, the change across</p></div></li>
+      <li data-click="3"><span class="n">3</span><div><h3>ksize = 3</h3><p>the kernel size; -1 is Scharr</p></div></li>
+    </ol>
+    <figure class="apic"><img src="images/ddepth.png" alt=""></figure>
+  </div>
+<aside class="notes" data-h="668574440e37"><div class="notes-en"><p>cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3) has three arguments that decide the answer. dx=1, dy=0 asks for gX. ksize=3 is the size of the kernel, and -1 means Scharr. The first one, ddepth, hides a trap.</p> <p>ddepth is the type of the answer. Every coin has two kinds of rim. On the left we go from dark to bright and get a plus, drawn in teal. On the right we go from bright to dark and get a negative value, drawn in wine.</p> <p>uint8 only holds numbers from 0 to 255. Every negative value becomes 0, and the right rims disappear. Only 51% of the strong rim is left, and there is no error message. So ask for CV_32F, and drop the sign later, when you want a picture.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3) فيها ثلاث arguments بيقرّروا الجواب. dx=1, dy=0 بتطلب gX. ksize=3 هو حجم الـ kernel، و-1 يعني Scharr. والأول، ddepth، فيه فخ.</p> <p>ddepth هو نوع الجواب. كل قطعة إلها نوعين حواف. عاليسار بنروح من غامق لفاتح وبيطلع زائد، مرسوم teal. عاليمين بنروح من فاتح لغامق وبيطلع رقم سالب، مرسوم خمري.</p> <p>uint8 بيوسع بس أرقام من 0 لـ 255. كل رقم سالب بيصير 0، والحواف اليمين بتختفي. بيضلّ بس 51% من الحافة القوية، وبدون أي رسالة error. عشان هيك اطلبوا CV_32F، وارموا الإشارة بعدين، لما بدكم صورة.</p></div></aside>
 </section>
 
-<!-- ============================== 2 magnitude & orientation ============================== -->
-<section class="slide pic" data-part="2">
-  <img src="images/orientation.png" alt="gradient magnitude and orientation">
-  <p class="say">At every pixel, gX and gY form a small arrow. Its <b>length</b> is the magnitude; its <b>angle</b> is the orientation.</p>
+<section class="slide check" data-part="1">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: what Sobel returns</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>Why cv2.CV_32F and not uint8?</h3><p data-click="1">Bright to dark gives a negative value. uint8 writes 0, and the edge is lost.</p></div></li>
+    <li><span class="n">?</span><div><h3>A coin's left rim: is gX positive or negative?</h3><p data-click="2">Positive: dark table on the left, bright coin on the right.</p></div></li>
+  </ol>
+<aside class="notes" data-h="b5053bdc7148"><div class="notes-en"><p>The first question is the trap from the last picture. A change from bright to dark is a negative number, and uint8 has no negative numbers. It writes 0, so half of the edges vanish and nobody warns you.</p> <p>For the second question, put the kernel on the left rim in your mind. The table on the left is dark and gets the negative weights. The coin on the right is bright and gets the positive weights. Bright minus dark is positive. On the right rim it is the other way round, so gX is negative there.</p> <p>If you can say the sign without a calculation, you have understood Sobel: it is right minus left.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>السؤال الأول هو الفخ من الصورة الأخيرة. التغيّر من فاتح لغامق رقم سالب، وuint8 ما فيه أرقام سالبة. بيكتب 0، فنص الحواف بيختفوا وما حدا بينبّهك.</p> <p>للسؤال الثاني، حطّوا الـ kernel على الحافة اليسار بخيالكم. الطاولة عاليسار غامقة وبتوخذ أوزان الناقص. القطعة عاليمين فاتحة وبتوخذ أوزان الزائد. فاتح ناقص غامق موجب. عند الحافة اليمين بالعكس، فـ gX هناك سالب.</p> <p>إذا بتقدروا تحكوا الإشارة بدون حساب، يعني فهمتوا Sobel: هو يمين ناقص يسار.</p></div></aside>
 </section>
 
-<section class="slide" data-part="2">
-  <h2>Two numbers from one arrow</h2>
-  <table class="t">
-    <tr><th>you write</th><th>in plain words</th></tr>
-    <tr><td>np.sqrt(gX**2 + gY**2)</td><td>the <b>length</b> of the arrow &mdash; Pythagoras. Big means a strong edge, 0 means flat</td></tr>
-    <tr><td>np.arctan2(gY, gX)</td><td>the <b>angle</b> of the arrow, in radians. arctan2 uses both signs, so it knows which way it points</td></tr>
-    <tr><td>* (180 / np.pi)</td><td>radians to degrees</td></tr>
-    <tr><td>% 180</td><td>folds opposite directions together, so an edge and its mirror get the same value</td></tr>
-  </table>
-  <p style="margin-top:16px">The arrow always points from <b>dark to bright</b>. The edge itself runs at right angles to it.</p>
+<section class="slide haspic divider" data-part="2">
+  <figure class="ph side"><img data-photo="1" src="photos/dunes.jpg" alt="wind ripples on desert dunes" style="object-position:center"></figure><small class="cr">Thar Desert: Vyacheslav Argenberg, CC BY 4.0</small>
+  <p class="n">PART 2</p>
+  <h2>Gradient magnitude and direction</h2>
+  <p class="lead" data-click="1">How strong is the edge, and which way does it point?</p>
+  <div class="chips" data-click="2"><span>Magnitude</span><span>Direction</span></div>
+<aside class="notes" data-h="020e3dd431ec"><div class="notes-en"><p>We now have two numbers at every pixel: gX, how fast the brightness changes across, and gY, how fast it changes down. For an edge we want to say two simpler things. How strong is it? And which way does it go?</p> <p>The two numbers together make an arrow. This arrow is the gradient. Its length is the magnitude: how strong the edge is. Its angle is the direction, also called the orientation.</p> <p>The dunes show the idea. The wind has a strength and a direction at every place, and the ripples in the sand stand across the wind. An edge stands across its arrow in the same way. Canny in part 3 needs both numbers.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هلأ عنا رقمين عند كل pixel: gX، قدّيش الإضاءة بتتغيّر بسرعة بالعرض، وgY، قدّيش بتتغيّر بالطول. للـ edge بدنا نحكي إشيين أبسط. قدّيش هو قوي؟ ولأي جهة رايح؟</p> <p>الرقمين مع بعض بيعملوا سهم. هالسهم اسمه gradient. طوله هو الـ magnitude، يعني قديش الـ edge قوي. وزاويته هي الاتجاه، وبيسمّوه orientation.</p> <p>الكثبان بتورجي الفكرة. الهوا إله قوة واتجاه بكل مكان، والموجات بالرمل بتوقف بالعرض على الهوا. والـ edge كمان بيوقف بالعرض على سهمه بنفس الطريقة. وCanny بالجزء 3 بده الرقمين.</p></div></aside>
 </section>
 
-<!-- ============================== 3 canny ============================== -->
-<section class="slide pic" data-part="3">
-  <img src="images/canny_steps.gif" alt="the five steps inside cv2.Canny">
-  <p class="say">Canny is not one idea but five in a row. The result is edges that are <b>one pixel thin and joined up</b>,
-  which a plain Sobel picture never is.</p>
+<section class="slide fig" data-part="2">
+  <h2>gX and gY make the gradient, an arrow: length is magnitude, angle is direction</h2>
+  <div class="figbox"><img src="images/arrows.png" alt="gX and gY make the gradient, an arrow: length is magnitude, angle is direction"></div>
+<aside class="notes" data-h="6e3d53ddce9f"><div class="notes-en"><p>From left to right: the photo, the magnitude, the direction, and one coin close up.</p> <p>The magnitude is bright where the brightness changes fast, so every rim is closed. The flat table stays dark because nothing changes there.</p> <p>The third picture shows the angle as a colour, and the bar below is its key. Red means the change goes across, as at the left and right rims. Light blue means it goes down, as at the top and the bottom. The angle runs from 0 to 180, so opposite rims get the same colour.</p> <p>On the single coin we draw the arrows themselves. They all point inwards, from the dark table to the bright coin, and a long arrow is a strong change. Look at one arrow: the rim runs across it, at a right angle. If we walk along the arrow, we cross the edge. Canny uses that.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>من اليسار لليمين: الصورة، الـ magnitude، الاتجاه، وقطعة وحدة عن قريب.</p> <p>الـ magnitude مضوي محل ما الإضاءة بتتغيّر بسرعة، بأي اتجاه، فكل حافة مسكّرة. والطاولة المستوية بتضلّ غامقة لأنه ما في إشي بيتغيّر.</p> <p>الصورة الثالثة بتورجي الزاوية كلون، والشريط اللي تحت هو المفتاح. الأحمر يعني التغيّر بالعرض، زي الحافة اليسار واليمين. الأزرق الفاتح يعني التغيّر بالطول، زي فوق وتحت. والزاوية من 0 لـ 180، عشان هيك الحواف المتقابلة إلها نفس اللون.</p> <p>عالقطعة الوحدة رسمنا الأسهم نفسها. كلهم بيأشّروا لجوّا، من الطاولة الغامقة للقطعة الفاتحة، والسهم الطويل يعني تغيّر قوي. شوفوا سهم واحد: الحافة ماشية بالعرض عليه، بزاوية قائمة. إذا مشينا مع السهم، بنقطع الحافة. وCanny بيستخدم هالإشي.</p></div></aside>
 </section>
 
-<section class="slide" data-part="3">
-  <h2>What the arguments mean</h2>
-  <table class="t">
-    <tr><th>you write</th><th>what it decides</th></tr>
-    <tr><td>cv2.Canny(image, 30, 150)</td><td>a <b>blurred grayscale</b> image in, a black-and-white edge map out</td></tr>
-    <tr><td>threshold1 = 30</td><td>the <b>low</b> threshold: below it, never an edge</td></tr>
-    <tr><td>threshold2 = 150</td><td>the <b>high</b> threshold: above it, always an edge</td></tr>
-    <tr><td>in between</td><td>an edge <b>only if connected</b> to a pixel above the high threshold</td></tr>
-    <tr><td>apertureSize=3</td><td>the Sobel window used inside (default 3)</td></tr>
-    <tr><td>L2gradient=False</td><td>the default measures strength as |gX| + |gY|; True uses the true length, slightly more exact and slower</td></tr>
-  </table>
+<section class="slide fig" data-part="2">
+  <h2>One rim pixel: magnitude 847, direction 69 degrees</h2>
+  <div class="figbox"><img src="images/arrow_pixel.png" alt="One rim pixel: magnitude 847, direction 69 degrees"></div>
+  <p class="say" data-click="1">Pythagoras gives the length, arctan2 the angle.</p>
+<aside class="notes" data-h="b97210909e90"><div class="notes-en"><p>The small orange square is one pixel on the top rim of a coin, with real numbers. The brightness changes a little across, gX = 299, and a lot downwards, gY = 793. That fits the picture: above is dark table, below is bright coin.</p> <p>The two numbers are the two short sides of a triangle, and the orange arrow is its long side. So the magnitude is the square root of 299 squared plus 793 squared: 847. For a 3 x 3 Sobel the largest possible value is 1,140, so this is a strong edge.</p> <p>np.arctan2(gY, gX) gives the angle, 69 degrees. It is measured from the right and turns downwards, because y grows downwards in a picture. 90 would mean straight down.</p> <p>NumPy does this for the whole photo at once.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>المربع البرتقالي الصغير هو pixel واحد على الحافة الفوقانية لقطعة، بأرقام حقيقية. الإضاءة بتتغيّر شوي بالعرض، gX = 299، وكثير لتحت، gY = 793. وهاد زابط مع الصورة: فوق طاولة غامقة، وتحت قطعة فاتحة.</p> <p>الرقمين هم الضلعين القصار لمثلث، والسهم البرتقالي هو الضلع الطويل. يعني الـ magnitude هو جذر 299 تربيع زائد 793 تربيع: 847. مع Sobel 3 x 3 أكبر قيمة ممكنة 1,140، فهاد edge قوي.</p> <p>np.arctan2(gY, gX) بيعطي الزاوية، 69 درجة. بنقيسها من اليمين وبتلفّ لتحت، لأنه y بالصورة بتكبر لتحت. 90 معناها دغري لتحت.</p> <p>وNumPy بيعمل هاد لكل الصورة مرة وحدة.</p></div></aside>
 </section>
 
-<!-- ============================== 4 thresholds ============================== -->
-<section class="slide pic" data-part="4">
-  <img src="images/canny_thresholds.png" alt="wide, mid and tight Canny thresholds">
-  <p class="say">The <b>high</b> threshold decides where an edge may start; the <b>low</b> one decides how far it may run.</p>
+<section class="slide fig" data-part="2">
+  <h2>Do it for every pixel, and the edges of the whole photo appear</h2>
+  <div class="figbox"><img src="images/valve_pair.png" alt="Do it for every pixel, and the edges of the whole photo appear"></div>
+  <small class="cr">Simpsons contributor, Wikimedia Commons, CC BY-SA 3.0</small>
+<aside class="notes" data-h="60e31e71d558"><div class="notes-en"><p>We calculated the magnitude of one pixel. Do the same for every pixel and write each answer as a brightness, and you get a picture like the one on the right.</p> <p>This pair is the best known picture of the Sobel operator, from Wikipedia. The photo shows a valve of a steam engine. Look at the round flange, the bolts and the long rods. In the right picture they are all drawn by their borders, and nobody drew them. Black means that nothing changes there. White means a strong change.</p> <p>Two problems are easy to see. The lines are thick, several pixels wide, and there is a lot of weak gray texture, for example on the wall at the back. A program that wants one clean contour cannot use this yet. The next part, Canny, repairs both.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>حسبنا الـ magnitude عند pixel واحد. اعملوا نفس الإشي لكل pixel واكتبوا كل جواب كإضاءة، بتطلع صورة زي اللي عاليمين.</p> <p>هالصورتين أشهر صورة لـ Sobel، من Wikipedia. الصورة فيها صمّام بمحرّك بخار. شوفوا الحلقة المدوّرة، والبراغي، والقضبان الطويلة. بالصورة اليمين كلهم مرسومين بحدودهم، وما حدا رسمهم. الأسود يعني ما في إشي بيتغيّر هناك. والأبيض يعني تغيّر قوي.</p> <p>في مشكلتين واضحات. الخطوط سميكة، عرضها كم pixel، وفي كثير خربشة رمادية ضعيفة، مثلاً عالحيط اللي ورا. برنامج بده contour واحد نظيف لسّا ما بيقدر يستخدمها. الجزء الجاي، Canny، بيصلّح الثنتين.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="4">
-  <img src="images/auto_canny.png" alt="auto_canny compared with fixed thresholds">
-  <p class="say">Fixed thresholds that suit a bright photo fail on a dark one. <code>auto_canny</code> sets them
-  <b>33% either side of the image&rsquo;s median</b>, so each image gets its own.</p>
+<section class="slide check" data-part="2">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: magnitude and direction</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>An arrow of length 0: what is there?</h3><p data-click="1">A flat area. Nothing changes, so there is no edge.</p></div></li>
+    <li><span class="n">?</span><div><h3>Which edge is stronger: gX = 3, gY = 4, or gX = 0, gY = 4?</h3><p data-click="2">The first: its length is 5, not 4.</p></div></li>
+  </ol>
+<aside class="notes" data-h="9ed9d3f27057"><div class="notes-en"><p>An arrow of length 0 means that gX and gY are both 0. Nothing changes across and nothing changes down, so the pixel is in a flat area: the middle of the table, or a smooth part of a coin.</p> <p>In the second question both edges change by 4 downwards. The first one also changes by 3 across. Its length is the square root of 9 plus 16, and that is 5. The other arrow has length 4. So the first edge is stronger.</p> <p>The lesson is that one direction alone can fool you. If you only looked at gY you would call these two edges equal. The magnitude always needs both numbers.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سهم طوله 0 يعني gX وgY الثنتين 0. ما في إشي بيتغيّر بالعرض ولا بالطول، فالـ pixel بمنطقة مستوية: نص الطاولة، أو جزء ناعم من قطعة.</p> <p>بالسؤال الثاني الـ edges الثنتين بيتغيّروا 4 لتحت. الأول كمان بيتغيّر 3 بالعرض. طوله جذر 9 زائد 16، يعني 5. والسهم الثاني طوله 4. فالـ edge الأول أقوى.</p> <p>الدرس إنه اتجاه واحد لحاله ممكن يخدعك. إذا تطلّعتوا بس على gY بتحكوا إنهم متساويين. الـ magnitude دايماً بده الرقمين.</p></div></aside>
 </section>
 
-<section class="slide" data-part="4">
-  <h2>Finding contours: two decisions</h2>
-  <table class="t">
-    <tr><th>you write</th><th>what you get back, measured on the Canny edges of coins.jpg</th></tr>
-    <tr><td>cv2.RETR_EXTERNAL</td><td>only the <b>outermost</b> outline of each shape: <b>12</b> contours, one per coin</td></tr>
-    <tr><td>cv2.RETR_LIST</td><td><b>every</b> outline, inner and outer, with no idea which holds which: <b>216</b></td></tr>
-    <tr><td>cv2.RETR_TREE</td><td>the same 216 plus the <b>nesting</b>: only 12 have no parent, so a hole can be told from a shape</td></tr>
-    <tr><td>cv2.CHAIN_APPROX_NONE</td><td>every boundary pixel: <b>3,998</b> points for those 12 outlines</td></tr>
-    <tr><td>cv2.CHAIN_APPROX_SIMPLE</td><td>straight runs cut down to their ends: <b>1,941</b> points. A rectangle drops from 356 points to <b>4</b></td></tr>
-  </table>
-  <p style="margin-top:14px">For counting objects, <code>RETR_EXTERNAL</code> with <code>CHAIN_APPROX_SIMPLE</code> is almost always what you want. In OpenCV 4 it returns two values: <code>contours, hierarchy</code>.</p>
+<section class="slide haspic divider" data-part="3">
+  <figure class="ph side"><img data-photo="1" src="photos/treasury_canny.jpg" alt="the Treasury of Petra, its right part drawn by Canny" style="object-position:center"></figure><small class="cr">the Treasury, Petra: ほっきー, CC0; right: cv2.Canny</small>
+  <p class="n">PART 3</p>
+  <h2>Session 4: Canny makes edges thin</h2>
+  <p class="lead" data-click="1">Sobel's lines are thick. To follow a contour we want one pixel.</p>
+  <div class="chips" data-click="2"><span>Five steps</span><span>Two thresholds</span><span>auto_canny</span></div>
+<aside class="notes" data-h="383b9c7eff38"><div class="notes-en"><p>Session 4 starts here. Sobel found the rims, but its lines are thick. On our coins 9,873 pixels have a magnitude over 150. To follow a contour we want a line that is one pixel wide.</p> <p>That is what Canny does. John Canny published it in 1986, and it is still the edge detector that people try first.</p> <p>The picture shows it at work. The left part is a photo of the Treasury in Petra, and the right part is what cv2.Canny makes of it: thin lines, nothing else. You still recognise the building, because the edges alone say a lot about a shape. Now we open the function and look at its five steps.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الجلسة 4 بتبلّش من هون. Sobel لقى الحواف، بس خطوطه سميكة. على قطعنا 9,873 pixels الـ magnitude تبعهم فوق 150. وعشان نتبع contour بدنا خط عرضه pixel واحد.</p> <p>هاد اللي بيعمله Canny. نشره John Canny سنة 1986، ولسّا هو أول edge detector الناس بتجرّبه.</p> <p>الصورة بتورجيه وهو بيشتغل. الجزء اليسار صورة الخزنة بالبترا، والجزء اليمين اللي بيعمله cv2.Canny منها: خطوط رفيعة وبس. ولسّا بتعرفوا المبنى، لأنه الـ edges لحالهم بيحكوا كثير عن الشكل. هلأ بنفتح الدالة وبنشوف خطواتها الخمسة.</p></div></aside>
 </section>
 
-<section class="slide" data-part="4">
-  <h2>Which tool, when</h2>
-  <table class="t">
-    <tr><th>you want to</th><th>reach for</th></tr>
-    <tr><td>edges in one direction only</td><td><b>cv2.Sobel</b> with dx=1 or dy=1</td></tr>
-    <tr><td>a sharper answer on thin edges</td><td><b>cv2.Sobel</b> with ksize=-1 (Scharr)</td></tr>
-    <tr><td>how strong each edge is</td><td>the <b>magnitude</b> of gX and gY</td></tr>
-    <tr><td>which way edges face</td><td>the <b>orientation</b>, np.arctan2</td></tr>
-    <tr><td>clean, thin outlines</td><td><b>cv2.Canny</b> on a blurred image</td></tr>
-    <tr><td>many photos, different lighting</td><td><b>auto_canny</b>: thresholds from the median</td></tr>
-    <tr><td>shapes to count or measure</td><td>Canny, then <b>cv2.findContours</b> &mdash; the next step</td></tr>
-  </table>
+<section class="slide sequence film" data-part="3">
+  <h2>Canny: blur, gradient, non-maximum suppression, two thresholds, hysteresis</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv4_canny.mp4" poster="images/anim_cv4_canny.jpg" muted playsinline preload="auto" aria-label="Canny: blur, gradient, non-maximum suppression, two thresholds, hysteresis"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="Blur first, so noise does not look like an edge."><b>01</b>Blur</li><li data-frame="1" data-t="3.100" title="How fast the brightness changes. Canny simply adds the two sizes, |gX| + |gY|."><b>02</b>Gradient magnitude</li><li data-frame="2" data-t="4.800" title="Thin lines: across the edge, keep a pixel only if it beats both neighbours. The direction says which two."><b>03</b>Non-maximum suppression</li><li data-frame="3" data-t="6.500" title="Over 150 is a strong edge, white. From 30 to 150 is a weak edge, orange."><b>04</b>Two thresholds</li><li data-frame="4" data-t="8.200" title="A weak edge stays only if it is joined to a strong edge. The wine ones are dropped: 4,641 pixels."><b>05</b>Hysteresis</li><li data-frame="5" data-t="9.900" title="cv2.Canny does all five, and gives exactly the same 9,694 edge pixels."><b>06</b>One call</li></ol><p class="filmcap" aria-live="polite">Blur first, so noise does not look like an edge.</p>
+<aside class="notes" data-h="43e278b20d5d"><div class="notes-en"><ol><li>Blur. A 5 x 5 Gaussian, so that noise does not look like an edge.</li> <li>Gradient magnitude. Canny adds the two sizes, |gX| + |gY|. That is quicker than part 2's square root, which needs L2gradient=True. The rims are thick bands.</li> <li>Thin. Walk along the arrow, across the edge, and keep a pixel only if it is stronger than its two neighbours there. A thick band becomes a line one pixel wide.</li> <li>Two thresholds. Over 150 is a strong edge, white. From 30 to 150 is a weak edge, orange.</li> <li>Hysteresis. A weak edge stays only if it is joined to a strong edge, directly or through other weak edges. The wine pixels are dropped.</li></ol> <p>All of this is one call: cv2.Canny(blur, 30, 150). We built the steps by hand and got exactly OpenCV's 9,694 edge pixels. cv2.Canny does not blur for you, so step 1 is your job.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><ol><li>الـ blur. Gaussian 5 x 5، عشان الـ noise ما يبيّن زي edge.</li> <li>الـ gradient magnitude. Canny بيجمع الحجمين، |gX| + |gY|. هاد أسرع من الجذر اللي بالجزء 2، والجذر بيستخدمه بس إذا كتبتوا L2gradient=True. الحواف شرايط سميكة.</li> <li>نرفّع. بنمشي مع السهم، بالعرض على الحافة، وبنخلّي الـ pixel بس إذا أقوى من جاريه هناك. الشريط السميك بيصير خط عرضه pixel واحد.</li> <li>الـ thresholds الثنتين. فوق 150 edge قوي (strong)، أبيض. من 30 لـ 150 ضعيف (weak)، برتقالي.</li> <li>الـ hysteresis. الـ edge الضعيف بيضلّ بس إذا واصل بـ edge قوي، مباشرة أو عن طريق edges ضعيفة ثانية. الخمري بينرمى.</li></ol> <p>وكل هاد دالة وحدة: cv2.Canny(blur, 30, 150). عملنا الخطوات بإيدنا عشان نورجيها، وطلع معنا بالزبط نفس الـ 9,694 pixels تبعت OpenCV. وcv2.Canny ما بيعمل blur عنك، فالخطوة 1 شغلتك.</p></div></aside>
 </section>
 
+<section class="slide fig" data-part="3">
+  <h2>All five steps side by side: thick lines become one thin rim</h2>
+  <div class="figbox"><img src="images/canny_row.png" alt="All five steps side by side: thick lines become one thin rim"></div>
+<aside class="notes" data-h="c8807809f20b"><div class="notes-en"><p>Here are the five steps next to each other. The top row is the whole photo and the bottom row is the top of the largest coin, close up.</p> <ol><li>The blur reduces the noise, so the metal looks smooth.</li> <li>The gradient is Sobel's answer: the rim is a thick white band.</li> <li>Non-maximum suppression, the thinning step, keeps only the strongest pixel across that band. The rim is now one pixel wide, but weak lines are still there.</li> <li>The two thresholds sort what is left. White is strong, orange is weak, and the rest is gone.</li> <li>The weak edges that are joined to a white line stay and turn white. The others disappear.</li></ol> <p>Compare the last two close-ups: most of the orange scribble inside the coin is gone, and the rim is still there. The last picture has exactly the pixels that cv2.Canny returns.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هون الخمس خطوات جنب بعض. الصف الفوقاني الصورة كاملة، والصف التحتاني راس أكبر قطعة عن قريب.</p> <ol><li>الـ blur بيقلّل الـ noise، فالمعدن بيبيّن ناعم.</li> <li>الـ gradient هو جواب Sobel: الحافة شريط أبيض سميك.</li> <li>الـ non-maximum suppression، يعني الترفيع، بيخلّي بس أقوى pixel بعرض هالشريط. الحافة صار عرضها pixel واحد، بس لسّا في خطوط ضعيفة.</li> <li>الـ thresholds الثنتين بيفرزوا اللي ضلّ. الأبيض قوي، البرتقالي ضعيف، والباقي راح.</li> <li>الـ edge الضعيف اللي واصل بخط أبيض بيضلّ وبيصير أبيض. والباقي بيختفي.</li></ol> <p>قارنوا آخر صورتين تحت: أغلب الخربشة البرتقالية جوّا القطعة راحت، والحافة لسّا موجودة. وآخر صورة فيها بالزبط الـ pixels اللي cv2.Canny بيرجّعهم.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="3">
+  <h2>Two thresholds decide which pixels are edges</h2>
+  <div class="figbox"><img src="images/canny_bands.png" alt="Two thresholds decide which pixels are edges"></div>
+  <p class="say" data-click="1">A weak edge stays only if it is joined to a strong edge.</p>
+<aside class="notes" data-h="1ed8de293d9d"><div class="notes-en"><p>These are the two numbers you give to Canny, shown on our real coins. After the thinning step, every pixel that is left has a magnitude, |gX| + |gY|, and the chart counts them.</p> <p>The gray bars on the left are weak changes, below 30. There are thousands of them, so the bars are cut at the top. They are mostly noise, and never an edge. The teal bars are above 150. These 5,211 pixels are strong edges.</p> <p>The orange bars are between the two. Some of these 9,124 pixels belong to a real rim that is weak in one place, and some are noise. The magnitude alone cannot tell. So Canny looks at the connection: joined to a strong edge they stay, and 4,641 pixels without such a connection are dropped. That leaves 9,694 edge pixels.</p> <p>That is why one threshold is not enough here, and two work well.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هدول الرقمين اللي بتعطوهم لـ Canny، على قطعنا الحقيقية. بعد خطوة الترفيع، كل pixel ضلّ إله magnitude، |gX| + |gY|، والرسمة بتعدّهم.</p> <p>الأعمدة الرمادية عاليسار تغيّرات ضعيفة، تحت 30. منهم آلاف، عشان هيك الأعمدة مقصوصة من فوق. أغلبهم noise، وعمرهم ما بيكونوا edge. الأعمدة الـ teal فوق 150. هالـ 5,211 pixels هم strong edges، يعني قويين.</p> <p>الأعمدة البرتقالية بين الثنتين. شوية من هالـ 9,124 pixels من حافة حقيقية ضعيفة بمحل معيّن، وشوية noise. الـ magnitude لحاله ما بيقدر يحكي. فـ Canny بيتطلّع على الوصلة: إذا واصلين بـ edge قوي بيضلّوا، و4,641 pixels بدون هيك وصلة بينرموا. وبيضلّ 9,694 pixels.</p> <p>عشان هيك threshold واحد ما بيكفّي هون، وثنتين بيزبطوا منيح.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="3">
+  <h2>Hysteresis: a weak edge joined to a strong edge stays; alone, it is dropped</h2>
+  <div class="figbox"><img src="images/hysteresis.png" alt="Hysteresis: a weak edge joined to a strong edge stays; alone, it is dropped"></div>
+  <small class="cr">after the OpenCV Canny tutorial</small>
+<aside class="notes" data-h="79fd6c0db45f"><div class="notes-en"><p>This drawing follows the one in OpenCV's tutorial. Imagine walking along an edge and writing down its gradient magnitude at every pixel. Each curve is one edge.</p> <ul><li>Edge A starts above the high line, 150. It is a strong edge.</li> <li>In the middle its magnitude falls below 150. That is part C. Alone it would only be a weak edge, but it is joined to A, so it stays. The contour does not break.</li> <li>Edge B is also weak, about as strong as C. But it never touches a strong edge, so Canny drops all of it.</li> <li>The gray curve is below the low line, 30. It is never an edge.</li></ul> <p>So B and C have the same magnitude and get different answers. The connection decides, not the number. This idea has a name in the books: hysteresis.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هالرسمة ماشية على رسمة الـ tutorial تبع OpenCV. تخيّلوا إنكم ماشيين على edge وبتكتبوا قوته عند كل pixel. كل منحنى هو edge واحد.</p> <ul><li>الـ edge A ببلّش فوق الخط العالي، 150. هاد strong edge.</li> <li>بالنص قوته بتنزل تحت 150. هاد الجزء C. لحاله كان بيكون بس edge ضعيف، بس هو واصل بـ A، فبيضلّ. والـ contour ما بينقطع.</li> <li>الـ edge B كمان ضعيف، وقوته تقريباً زي C. بس عمره ما بيلمس edge قوي، فـ Canny بيرميه كلّه.</li> <li>المنحنى الرمادي تحت الخط الواطي، 30. هاد عمره ما بيكون edge.</li></ul> <p>يعني B وC إلهم نفس الـ magnitude وجوابهم مختلف. الوصلة هي اللي بتقرّر، مش الرقم. وهالفكرة إلها اسم بالكتب: hysteresis.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="3">
+  <h2>High decides where an edge may start; low decides how far it may run</h2>
+  <div class="figbox"><img src="images/canny_pairs.png" alt="High decides where an edge may start; low decides how far it may run"></div>
+<aside class="notes" data-h="1ba6b3464622"><div class="notes-en"><p>The same photo and the same function, with three pairs of numbers.</p> <ul><li>Low 10, high 200. The high number is strict, so fewer edges can start. But once an edge has started, it can run far, because 10 is easy to pass. 7,800 pixels.</li> <li>Low 30, high 150. More edges start, so we get more of the pictures on the coins. 9,694 pixels.</li> <li>Low 240, high 250. Both are strict. Only the strongest rims are left, and they break into pieces. 3,649 pixels.</li></ul> <p>There is no best pair for every photo. It depends on the light and on what you need. To count coins we need closed rims, so we take the middle pair and then close the small gaps with dilate, as chapter 1 did.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>نفس الصورة ونفس الدالة، بثلاث أزواج أرقام.</p> <ul><li>واطي 10، عالي 200. الرقم العالي صارم، فـ edges أقل بيقدروا يبلّشوا. بس لما edge يبلّش بيقدر يمشي بعيد، لأنه 10 سهل ينقطع. 7,800 pixels.</li> <li>واطي 30، عالي 150. edges أكثر بيبلّشوا، فبيطلع معنا أكثر من الرسومات اللي على القطع. 9,694 pixels.</li> <li>واطي 240، عالي 250. الثنتين صارمين. بيضلّ بس أقوى الحواف، وبتتقطّع. 3,649 pixels.</li></ul> <p>ما في زوج أحسن إشي لكل الصور. بيعتمد على الضو وعلى شو بدكم. عشان نعدّ القطع بدنا حواف مسكّرة، فبنوخذ الزوج اللي بالنص وبعدين بنسكّر الفراغات الصغيرة بـ dilate، زي ما عمل الفصل 1.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="3">
+  <h2>auto_canny sets both thresholds 33% either side of each image's median</h2>
+  <div class="figbox"><img src="images/auto_canny.png" alt="auto_canny sets both thresholds 33% either side of each image&#x27;s median"></div>
+  <small class="cr">AMA BAYA, CC BY-SA 4.0; Portable Antiquities Scheme, CC BY 2.0</small>
+<aside class="notes" data-h="132d648a90f4"><div class="notes-en"><p>Fixed numbers fit one photo and fail on the next one. We try two fixed pairs and one automatic pair on a dark and a bright photo.</p> <p>The wide pair, 10 and 200, draws the camel well, but on the light table it fills the coins with small lines. The tight pair, 225 and 250, has the opposite problem: it loses the camel's legs, and the rims of the coins break.</p> <p>auto_canny lets the photo choose. It takes the median, the middle brightness, and sets the low threshold a third below it and the high one a third above it. The camel has a median of 39 and gets 26 and 51. The coins have 178 and get 119 and 236. Both results are usable, with some spots of sand under the camel.</p> <p>The 33% is a rule of thumb. It is a good first try, not more.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الأرقام الثابتة بتزبط على صورة وبتخرب على اللي بعدها. بنجرّب زوجين ثابتين وزوج أوتوماتيك على صورة غامقة وصورة فاتحة.</p> <p>الزوج الواسع، 10 و200، بيرسم الجمل منيح، بس عالطاولة الفاتحة بيعبّي القطع خطوط صغيرة. الزوج الضيّق، 225 و250، مشكلته بالعكس: بيضيّع رجلين الجمل، وحواف القطع بتتقطّع.</p> <p>auto_canny بيخلّي الصورة تختار. بيوخذ الـ median، الإضاءة اللي بالنص، وبيحط الـ threshold الواطي أقل منه بالثلث والعالي أكثر منه بالثلث. الجمل الـ median تبعه 39 وبيوخذ 26 و51. القطع 178 وبتوخذ 119 و236. النتيجتين بينفعوا، مع شوية نقط رمل تحت الجمل.</p> <p>الـ 33% قاعدة تقريبية. هي أول تجربة منيحة، ولسّا لازم تتطلّعوا بعيونكم.</p></div></aside>
+</section>
+
+<section class="slide check" data-part="3">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: Canny's two numbers</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>Raise the low threshold: more or fewer edge pixels?</h3><p data-click="1">Fewer: an edge stops sooner.</p></div></li>
+    <li><span class="n">?</span><div><h3>Why blur before Canny?</h3><p data-click="2">Noise is a jump in brightness too, and Canny would draw it.</p></div></li>
+  </ol>
+<aside class="notes" data-h="f025362b1ca2"><div class="notes-en"><p>The low threshold decides which weak edges are still allowed. If it goes up, fewer pixels are weak edges, so an edge stops earlier and there are fewer edge pixels. The high threshold decides where an edge may start. Keep these two jobs apart and you can tune Canny quickly.</p> <p>The second question goes back to session 1. A single noise pixel is brighter than its neighbours, so for Sobel it is a jump in brightness like any other. Without a blur, Canny draws many short lines on the empty table. After a small Gaussian the noise is weak and stays under the low threshold.</p> <p>So in practice: blur first, then two thresholds, then look.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ threshold الواطي بيقرّر أي edges ضعيفة لسّا مسموحة. إذا طلع لفوق، pixels أقل بيكونوا edges ضعيفة، فالـ edge بيوقف أبكر وبيصير في pixels أقل. والعالي بيقرّر وين الـ edge بيقدر يبلّش. خلّوا الشغلتين منفصلين وبتقدروا تظبطوا Canny بسرعة.</p> <p>السؤال الثاني بيرجع للجلسة 1. pixel وحدة من الـ noise أفتح من جيرانها، فبالنسبة لـ Sobel هاي قفزة بالإضاءة زي غيرها. بدون blur، Canny بيرسم خطوط قصيرة كثير على الطاولة الفاضية. بعد Gaussian صغير الـ noise بيضعف وبيضلّ تحت الـ threshold الواطي.</p> <p>يعني عملياً: blur أول، بعدين الـ thresholds الثنتين، وبعدين تطلّعوا.</p></div></aside>
+</section>
+
+<section class="slide haspic divider" data-part="4">
+  <figure class="ph side"><img data-photo="1" src="photos/terraces.jpg" alt="rice terraces from above, each wall following one height" style="object-position:center"></figure><small class="cr">Batad rice terraces: Bien02, CC BY 4.0</small>
+  <p class="n">PART 4</p>
+  <h2>Contours: from white pixels to objects</h2>
+  <p class="lead" data-click="1">An edge picture is still a picture. A contour is one list for one thing.</p>
+  <div class="chips" data-click="2"><span>Points</span><span>Holes</span><span>Corners</span></div>
+<aside class="notes" data-h="233f51a865d9"><div class="notes-en"><p>A Canny picture is still only a picture. Some pixels are white, and nothing in it says "these pixels belong to one coin". A program cannot count what it cannot separate.</p> <p>cv2.findContours fixes that. It walks along the border of every white region and returns the border as a list of points. One region gives one list, so the number of lists is the number of things.</p> <p>The rice terraces look like contours on a map. Each wall follows one height around the hill. Our contours do something similar with a white region: they follow its border all the way round and close.</p> <p>Two choices remain: which borders to keep, and how many points to keep for each.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>صورة Canny لسّا بس صورة. في pixels بيض، وما في إشي بيحكي "هالـ pixels لقطعة وحدة". والبرنامج ما بيقدر يعدّ إشي ما بيقدر يفصله.</p> <p>cv2.findContours بيحلّها. بيمشي على حدّ كل منطقة بيضا وبيرجّع الحد كقائمة نقط. منطقة وحدة بتعطي قائمة وحدة، فعدد القوائم هو عدد الأشياء.</p> <p>مدرّجات الرز شكلها زي خطوط الـ contour عالخريطة. كل جدار بيمشي على نفس الارتفاع حوالين التلة. والـ contours تبعتنا بيعملوا إشي بيشبه هاد مع منطقة بيضا: بيمشوا على حدّها كامل وبيسكّروا.</p> <p>بيضلّ اختيارين: أي حدود بنخلّي، وكم نقطة بنخلّي لكل واحد.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>A contour is the list of points around one white region</h2>
+  <div class="figbox"><img src="images/contour_points.png" alt="A contour is the list of points around one white region"></div>
+<aside class="notes" data-h="1bdd68e06249"><div class="notes-en"><p>This is one contour, drawn on the largest coin. The orange dots are the 176 points that findContours returned when we asked for every border pixel. If you follow them in order, you walk once around the coin.</p> <p>Each point is an x and a y. Note the order: x comes first here, as in the drawing functions of chapter 3. In an array it is image[y, x], with the row first.</p> <p>The shape of the array is (176, 1, 2). The 1 in the middle has no meaning for us. It is how OpenCV packs points, and contour.reshape(-1, 2) removes it.</p> <p>With such a list we can ask real questions: cv2.contourArea gives the size of the coin and cv2.boundingRect gives the box around it.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاد contour واحد، مرسوم على أكبر قطعة. النقط البرتقالية هي الـ 176 نقطة اللي رجّعهم findContours لما طلبنا كل pixels الحد. إذا مشيتوا عليهم بالترتيب، بتلفّوا لفّة وحدة حوالين القطعة.</p> <p>كل نقطة هي x وy. لاحظوا الترتيب: الـ x أول هون، زي دوال الرسم بالفصل 3. بالـ array بتكون image[y, x]، والصف أول.</p> <p>شكل الـ array هو (176, 1, 2). الـ 1 اللي بالنص ما إلها معنى إلنا. هيك OpenCV بيغلّف النقط، وcontour.reshape(-1, 2) بيشيلها.</p> <p>مع هيك قائمة بنقدر نسأل أسئلة حقيقية: cv2.contourArea بيعطي مساحة القطعة وcv2.boundingRect بيعطي الـ box اللي حواليها.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>EXTERNAL keeps the 24 outer contours; TREE also finds the holes and the hierarchy</h2>
+  <div class="figbox"><img src="images/contour_tree.png" alt="EXTERNAL keeps the 24 outer contours; TREE also finds the holes and the hierarchy"></div>
+  <p class="say" data-click="1">For counting: RETR_EXTERNAL.</p>
+<aside class="notes" data-h="735b907e5d04"><div class="notes-en"><p>Here we use the edge picture from chapter 1, where every coin is a thick ring. A ring has two borders, one outside and one inside. So how many contours should we get?</p> <p>RETR_EXTERNAL returns only the outer borders: 24, one for each coin. That is what we want for counting.</p> <p>RETR_TREE returns all of them: 51. There are 24 outer contours in teal and 27 holes in orange. One coin has more than one hole, so there are more holes than coins. TREE also returns a hierarchy, which says who is inside whom. For contour i, hierarchy[0][i][3] is its parent, and -1 means it has no parent. Those without a parent are the 24 coins.</p> <p>Use TREE when the inside matters, for example a hole in a metal part.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هون بنستخدم صورة الـ edges من الفصل 1، وكل قطعة فيها حلقة سميكة. الحلقة إلها حدّين، واحد برّا وواحد جوّا. فكم contour لازم يطلع؟</p> <p>RETR_EXTERNAL بيرجّع بس الحدود اللي برّا: 24، واحد لكل قطعة. وهاد اللي بدنا إياه للعدّ.</p> <p>RETR_TREE بيرجّعهم كلهم: 51. في 24 من برّا بالـ teal و27 من جوّا بالبرتقالي. في قطعة فيها أكثر من فراغ، عشان هيك اللي جوّا أكثر من القطع. وTREE كمان بيرجّع hierarchy، بتحكي مين جوّا مين. للـ contour رقم i، hierarchy[0][i][3] هو الـ parent تبعه، و-1 يعني ما إله parent. واللي بدون parent هم الـ 24 قطعة.</p> <p>استخدموا TREE لما اللي جوّا مهم، مثلاً فتحة بقطعة معدن.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>The hierarchy is a family tree: each contour knows its parent</h2>
+  <div class="figbox"><img src="images/hierarchy.png" alt="The hierarchy is a family tree: each contour knows its parent"></div>
+  <small class="cr">after the OpenCV contour tutorial</small>
+<aside class="notes" data-h="a8e0720b7a89"><div class="notes-en"><p>On the coins the family is small: a ring and its hole. This drawing, after OpenCV's tutorial, has more levels, so we can read the hierarchy properly.</p> <p>On the left are white shapes inside each other. findContours gave each border a number. Teal is an outer border and orange is the border of a hole.</p> <p>On the right is the same thing as a family tree. Contour 0 is the big frame and has no parent, so its entry is -1. Contour 1 is the hole of that frame, so its parent is 0. Inside the hole lies the second frame, contour 2, and its hole is 3. The two white blocks, 4 and 5, both lie in that hole, so they have the same parent.</p> <p>RETR_EXTERNAL would return only contour 0. That is why it counts our coins correctly, and why it would miss the two blocks here.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بالقطع العيلة صغيرة: حلقة والفراغ تبعها. هالرسمة، على طريقة الـ tutorial تبع OpenCV، فيها مستويات أكثر، فبنقدر نقرأ الـ hierarchy منيح.</p> <p>عاليسار أشكال بيضا جوّا بعض. findContours أعطى كل حد رقم. الـ teal حد من برّا والبرتقالي حد فراغ.</p> <p>عاليمين نفس الإشي كشجرة عيلة. contour 0 هو الإطار الكبير وما إله parent، فالرقم تبعه -1. contour 1 هو الفراغ تبع هالإطار، فالـ parent تبعه 0. جوّا الفراغ في الإطار الثاني، contour 2، والفراغ تبعه 3. والمربعين البيض، 4 و5، الثنتين بهالفراغ، فإلهم نفس الـ parent.</p> <p>RETR_EXTERNAL كان بيرجّع بس contour 0. عشان هيك بيعدّ قطعنا صح، وعشان هيك هون كان بيضيّع المربعين.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>SIMPLE keeps only the corners: a rectangle drops from 516 points to 4</h2>
+  <div class="figbox"><img src="images/contour_simple.png" alt="SIMPLE keeps only the corners: a rectangle drops from 516 points to 4"></div>
+<aside class="notes" data-h="284023a365f9"><div class="notes-en"><p>findContours needs one more choice: how many points to keep.</p> <p>CHAIN_APPROX_NONE keeps every pixel of the border. For this rectangle that is 516 points, and almost all of them lie in the middle of a straight side, where they tell us nothing new.</p> <p>CHAIN_APPROX_SIMPLE keeps only the ends of the straight parts. The rectangle needs 4 points, its corners, and the shape is exactly the same.</p> <p>A coin is round, so it has only short straight parts. It keeps 92 of its 176 points. For all the contours of our mask, SIMPLE keeps 1,637 of 3,189 points, about half. The count does not change, so we use SIMPLE.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>findContours بدها كمان اختيار: كم نقطة نخلّي.</p> <p>CHAIN_APPROX_NONE بيخلّي كل pixel من الحد. لهالمستطيل هاي 516 نقطة، وتقريباً كلهم بنص ضلع مستقيم، وما بيحكولنا إشي جديد.</p> <p>CHAIN_APPROX_SIMPLE بيخلّي بس أطراف الأجزاء المستقيمة. المستطيل بيحتاج 4 نقط، زواياه، والشكل نفسه بالزبط.</p> <p>القطعة مدوّرة، ففيها بس أجزاء مستقيمة قصيرة. بتخلّي 92 من 176 نقطة. ولكل الـ contours بالـ mask تبعتنا، SIMPLE بيخلّي 1,637 من 3,189 نقطة، يعني حوالي النص. والعدد ما بيتغيّر، عشان هيك بنستخدم SIMPLE.</p></div></aside>
+</section>
+
+<section class="slide check" data-part="4">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: what findContours counts</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>Two coins touch on the mask: how many external contours?</h3><p data-click="1">One: their white regions join.</p></div></li>
+    <li><span class="n">?</span><div><h3>For counting coins: RETR_EXTERNAL or RETR_TREE?</h3><p data-click="2">RETR_EXTERNAL: one contour for each object.</p></div></li>
+  </ol>
+<aside class="notes" data-h="99921fb8b51c"><div class="notes-en"><p>The first question shows where this chapter stops working. findContours follows white regions. It does not know what a coin is. When two coins touch, their white regions become one, and one contour goes around both. The count is too small by one, and nothing in the program can notice it. Soon we will see this on the real photo.</p> <p>The second question is the practical choice. For counting we want one contour for each thing, so RETR_EXTERNAL. Holes and lines inside a coin are not more coins.</p> <p>So before you trust a count, look at the mask: is every thing one white region, and is it alone?</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>السؤال الأول بيورجي وين بيوقف شغل هالفصل. findContours بيتبع مناطق بيضا. ما بيعرف شو يعني قطعة نقدية. لما قطعتين يلمسوا بعض، مناطقهم البيضا بتصير وحدة، وoutline واحد بيلفّ حوالين الثنتين. العدد بيطلع ناقص واحد، وما في إشي بالبرنامج بيقدر ينتبه. وكمان شوي رح نشوف هاد على الصورة الحقيقية.</p> <p>السؤال الثاني هو الاختيار العملي. للعدّ بدنا contour واحد لكل إشي، يعني RETR_EXTERNAL. الفراغات والخطوط جوّا القطعة مش قطع زيادة.</p> <p>فقبل ما تثقوا بأي عدد، تطلّعوا على الـ mask: هل كل إشي منطقة بيضا وحدة، وهل هو لحاله؟</p></div></aside>
+</section>
+
+<section class="slide haspic divider" data-part="5">
+  <figure class="ph side"><img data-photo="1" src="photos/price_rack.jpg" alt="a price tag hanging on a rack of clothes" style="object-position:center"></figure><small class="cr">Diego Torres Silvestre, CC BY 2.0</small>
+  <p class="n">PART 5</p>
+  <h2>The count, and a flat price tag</h2>
+  <p class="lead" data-click="1">Every piece is taught. Now we build it, and try to break it.</p>
+  <div class="chips" data-click="2"><span>Count</span><span>Break it</span><span>Flatten</span></div>
+<aside class="notes" data-h="04c9061e2b0b"><div class="notes-en"><p>Every piece is now taught, so we put them together. First the counter that chapter 1 promised. Then we try to break it, with two tests: two coins that touch, and a photo it has never seen.</p> <p>After that the same tools do a second job. In the final project you photograph price tags, and a phone never holds the tag perfectly straight. We find the four corners of a tag and make it flat, so that it can be read.</p> <p>The photo shows such a tag in a shop. It hangs at an angle, its corners are clear, and the text on it is easy to read once it is straight.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>كل القطع صرنا نعرفها، فبنركّبهم مع بعض. أول إشي العدّاد اللي وعد فيه الفصل 1. بعدين بنحاول نخرّبه، بتجربتين عن جد: قطعتين بيلمسوا بعض، وصورة عمره ما شافها.</p> <p>بعدها نفس الأدوات بيعملوا شغلة ثانية. بالمشروع النهائي بتصوّروا بطاقات أسعار، والتلفون عمره ما بيكون مستقيم بالزبط قدّام البطاقة. بنلاقي أربع زوايا البطاقة وبنخلّيها مستوية، عشان تنقرا.</p> <p>الصورة بتورجي هيك بطاقة بمحل. معلّقة بميلان، زواياها واضحة، والكتابة عليها سهلة لما تصير مستقيمة.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="5">
+  <h2>Chapter 1's promise kept: 24 coins, every step named</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv4_counter.mp4" poster="images/anim_cv4_counter.jpg" muted playsinline preload="auto" aria-label="Chapter 1&#x27;s promise kept: 24 coins, every step named"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="One gray number for each pixel. Nothing says coin yet."><b>01</b>Read, then gray</li><li data-frame="1" data-t="3.100" title="The noise and the engraving get softer."><b>02</b>Blur</li><li data-frame="2" data-t="4.800" title="Each pixel against its own neighbourhood. 29 blobs; the orange ones are too small."><b>03</b>Threshold</li><li data-frame="3" data-t="6.500" title="The opening removes 4 specks. One piece of table is left."><b>04</b>Opening</li><li data-frame="4" data-t="8.200" title="One contour for each blob. The orange one is table beside the photo&#x27;s black corner: 311 pixels."><b>05</b>Contours</li><li data-frame="5" data-t="9.900" title="Keep a contour if its area is more than 500 pixels. 24 are left: the coins."><b>06</b>Keep over 500: count</li></ol><p class="filmcap" aria-live="polite">One gray number for each pixel. Nothing says coin yet.</p>
+<aside class="notes" data-h="15593531df02"><div class="notes-en"><p>The whole program, one step at a time.</p> <ol><li>Read the file and keep one gray number for each pixel.</li> <li>GaussianBlur, 7 x 7: the noise gets weak.</li> <li>adaptiveThreshold: each pixel against its own 101 x 101 neighbourhood. 29 blobs, and the orange ones are too small.</li> <li>Opening with a 7 x 7 disc: 4 specks are gone, 25 blobs are left.</li> <li>findContours: one contour for each blob. The orange one is table beside the photo's black corner, 311 pixels. The same black gives the last coin a tail: its contour and box are too long, but it is still one coin.</li> <li>Keep a contour only if its area is more than 500 pixels: 24.</li></ol> <p>Why 500? The smallest coin covers 1,104 pixels and the leftover 311, so any number between them works. Chapter 1's way with Canny finds the same 24 coins.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>البرنامج كامل، خطوة خطوة.</p> <ol><li>بنقرأ الملف وبنخلّي رقم رمادي واحد لكل pixel.</li> <li>GaussianBlur، حجمه 7 x 7: الـ noise بيضعف.</li> <li>adaptiveThreshold: كل pixel مقابل اللي حواليه 101 x 101. في 29 blobs، والبرتقالية أصغر من قطعة.</li> <li>opening بقرص 7 x 7: 4 specks راحوا، وضلّ 25 blobs.</li> <li>findContours: contour واحد لكل blob. البرتقالي طاولة جنب الزاوية السودا تبعت الصورة، 311 pixels. ونفس الأسود بيعمل ذيل لآخر قطعة: الـ contour والـ box تبعونها أطول من اللازم، بس هي لسّا قطعة وحدة.</li> <li>بنخلّي الـ contour بس إذا مساحته أكثر من 500 pixels: 24.</li></ol> <p>ليش 500؟ أصغر قطعة مساحتها 1,104 pixels والحتّة الزيادة 311، فأي رقم بينهم بيزبط. وطريقة الفصل 1 مع Canny بتلاقي نفس الـ 24 قطعة.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="5">
+  <h2>The counter's limit: two coins that touch become one contour</h2>
+  <div class="figbox"><img src="images/touching.png" alt="The counter&#x27;s limit: two coins that touch become one contour"></div>
+<aside class="notes" data-h="c26f98b24ab2"><div class="notes-en"><p>Now we try to break it. We took one coin in the last row and moved it 10 pixels to the right. The gap to its neighbour was 8 pixels, so now they touch. Everything else in the photo is the same, and there are still 24 coins.</p> <p>In the mask the two coins become one white shape. The opening cannot cut them apart, because the place where they join is wider than its 7 x 7 kernel. findContours then draws one contour around both, and the program prints 23.</p> <p>A bigger kernel is a poor repair: it can cut this pair, but it also eats into small coins. To separate things that touch, a program must know what one coin looks like. In chapter 6 we train models that do.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هلأ بنحاول نخرّبه. أخذنا قطعة من آخر صف وحرّكناها 10 pixels لليمين. الفراغ بينها وبين جارتها كان 8 pixels، فهلأ صاروا يلمسوا بعض. كل إشي ثاني بالصورة نفسه، ولسّا في 24 قطعة.</p> <p>بالـ mask القطعتين صاروا شكل أبيض واحد. الـ opening ما بيقدر يفصلهم، لأنه المكان اللي بيلزقوا فيه أعرض من الـ kernel تبعه 7 x 7. فـ findContours بيرسم contour واحد حوالين الثنتين، والبرنامج بيطبع 23.</p> <p>kernel أكبر تصليحة ضعيفة: ممكن تقصّ هالزوج، بس كمان بتاكل من القطع الصغيرة. عشان نفصل أشياء بتلمس بعض، البرنامج لازم يعرف كيف شكل قطعة وحدة. وبالفصل 6 بندرّب models بيعملوا هيك.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="5">
+  <h2>A new photo needs new numbers: 20 coins count as 1</h2>
+  <div class="figbox"><img src="images/new_photo.png" alt="A new photo needs new numbers: 20 coins count as 1"></div>
+  <p class="say" data-click="1">Our hand-written rule: a coin is brighter than the table. Here it is darker.</p>
+  <small class="cr">Portable Antiquities Scheme, CC BY 2.0</small>
+<aside class="notes" data-h="db5cf66fe430"><div class="notes-en"><p>The second test is a new photo: 20 old coins on a light table, from a museum record. We did not change a single number.</p> <p>The program prints 1, and even that one is not a coin. It is the table.</p> <p>The reason is in our rule. We wrote "coin means brighter than its neighbourhood". That is true for bright coins on a dark table. Here the table is bright and the coins are dark, so the mask is the wrong way round. We could fix this photo by hand, with BINARY_INV and other numbers, and then the next photo could break it again.</p> <p>So our counter does not know what a coin is. It knows 24 coins on one table. This is the problem that the deep learning chapter starts with.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>التجربة الثانية صورة جديدة: 20 قطعة قديمة على طاولة فاتحة، من سجلّ متحف. وما غيّرنا ولا رقم.</p> <p>البرنامج بيطبع 1، وحتى هاي الوحدة مش قطعة. هاي الطاولة.</p> <p>السبب بالقاعدة تبعتنا. كتبنا "قطعة يعني أفتح من اللي حواليها". هاد صح لقطع فاتحة على طاولة غامقة. هون الطاولة فاتحة والقطع غامقة، فالـ mask طلعت بالمقلوب. كنا بنقدر نصلّح هالصورة بإيدنا، بـ BINARY_INV وأرقام ثانية، وبعدها الصورة اللي بعدها ممكن تخرّبه كمان مرة.</p> <p>يعني عدّادنا ما بيعرف شو يعني قطعة نقدية. بيعرف 24 قطعة على طاولة وحدة. وهاي المشكلة اللي بيبلّش فيها فصل الـ deep learning.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="5">
+  <h2>Four corners flatten a tilted price tag: the final project's first step</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv4_warp.mp4" poster="images/anim_cv4_warp.jpg" muted playsinline preload="auto" aria-label="Four corners flatten a tilted price tag: the final project&#x27;s first step"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="We put a Souq Amman tag on a photo of a table, at an angle we know."><b>01</b>A tilted tag</li><li data-frame="1" data-t="3.100" title="Otsu&#x27;s one T. Some of the wood turns white too, but the paper is by far the biggest blob."><b>02</b>Threshold</li><li data-frame="2" data-t="4.800" title="findContours, then keep the largest contour: the paper."><b>03</b>The largest contour</li><li data-frame="3" data-t="6.500" title="approxPolyDP keeps the corners, in order. They are within 2.6 pixels of the true ones."><b>04</b>Four corners</li><li data-frame="4" data-t="8.200" title="warpPerspective moves every pixel, so the four corners make a rectangle."><b>05</b>Flat</li></ol><p class="filmcap" aria-live="polite">We put a Souq Amman tag on a photo of a table, at an angle we know.</p>
+  <small class="cr">table: Mr_brost, CC BY-SA 3.0</small>
+<aside class="notes" data-h="36b4fd2316dc"><div class="notes-en"><p>The same tools, a second job: a price tag from the final project. We placed the tag on a photo of a table at an angle that we know, so we can check the result.</p> <ol><li>The text leans, and one side looks smaller.</li> <li>Otsu's threshold. Some of the wood is white too, but that does not matter.</li> <li>findContours, and we keep the biggest contour: the paper.</li> <li>approxPolyDP cuts that contour down to four corners. They are less than 3 pixels from the true ones.</li> <li>warpPerspective moves every pixel so that the four corners make a rectangle.</li></ol> <p>The corners must be in order: top left, top right, bottom right, bottom left. In a wrong order the tag comes out turned or mirrored. The flat tag can now be read, and that is the first step of the project's scanner.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>نفس الأدوات، وشغلة ثانية: بطاقة سعر من المشروع النهائي. حطّينا البطاقة على صورة طاولة بميلان بنعرفه، عشان نقدر نفحص النتيجة.</p> <ol><li>الكتابة مايلة، وفي جهة مبيّنة أصغر.</li> <li>الـ threshold تبع Otsu. شوية من الخشب كمان أبيض، بس مش مهم.</li> <li>findContours، وبنخلّي أكبر contour: الورقة.</li> <li>approxPolyDP بيختصر هالـ contour لأربع زوايا. بُعدهم عن الزوايا الحقيقية أقل من 3 pixels.</li> <li>warpPerspective بيحرّك كل pixel عشان الأربع زوايا يعملوا مستطيل.</li></ol> <p>الزوايا لازم تكون بالترتيب: فوق يسار، فوق يمين، تحت يمين، تحت يسار. بترتيب غلط البطاقة بتطلع ملفوفة أو معكوسة. البطاقة المستوية هلأ بتنقرا، وهاي أول خطوة بالـ scanner تبع المشروع.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="5">
+  <h2>Three calls flatten any page: corners, the perspective matrix, the warp</h2>
+  <div class="figbox"><img src="images/warp_calls.png" alt="Three calls flatten any page: corners, the perspective matrix, the warp"></div>
+  <small class="cr">table: Mr_brost, CC BY-SA 3.0</small>
+<aside class="notes" data-h="53ece8484dcf"><div class="notes-en"><p>Three calls do the job, and you can use them on any page, card or sign.</p> <p>cv2.approxPolyDP takes a long contour and drops every point that is close to a straight line. How close is allowed? We say 2% of the contour's length, which cv2.arcLength gives. For a tag, four points are left.</p> <p>cv2.getPerspectiveTransform takes those four points and the four places where they should go. It returns a 3 x 3 table of numbers. In chapter 3 a 2 x 3 table was enough to move, turn and resize a photo. It keeps parallel lines parallel, so it cannot undo this kind of tilt. The third row can. Its two numbers, 0.0001 and 0.0007, look like nothing, but each one is multiplied by hundreds of pixels.</p> <p>cv2.warpPerspective uses the table to move every pixel. Task 4 asks you to do the same with a photo of your own page.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>ثلاث دوال بيعملوا الشغل، وبتقدروا تستخدموهم على أي صفحة أو بطاقة أو يافطة.</p> <p>cv2.approxPolyDP بيوخذ contour طويل وبيرمي كل نقطة قريبة من خط مستقيم. قدّيش قريبة؟ بنحكي 2% من طول الـ contour، وcv2.arcLength بيعطينا الطول. للبطاقة بيضلّ أربع نقط.</p> <p>cv2.getPerspectiveTransform بيوخذ هالأربع نقط والأربع أماكن اللي لازم يروحوا عليها. وبيرجّع جدول أرقام 3 x 3. بالفصل 3 جدول 2 x 3 كان بيكفّي عشان نحرّك الصورة ونلفّها ونغيّر حجمها. بس هو بيخلّي الخطوط المتوازية متوازية، فما بيقدر يلغي هيك ميلان. الصف الثالث بيقدر. الرقمين تبعونه، 0.0001 و0.0007، شكلهم ولا إشي، بس كل واحد بينضرب بمئات الـ pixels.</p> <p>cv2.warpPerspective بيستخدم الجدول وبيحرّك كل pixel. والـ task 4 بتطلب منكم تعملوا نفس الإشي بصورة لصفحة من عندكم.</p></div></aside>
+</section>
+
+<section class="slide check" data-part="5">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: the counter and the scanner</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>Why keep only contours larger than 500 pixels?</h3><p data-click="1">The leftover has 311 pixels, the smallest coin 1,104.</p></div></li>
+    <li><span class="n">?</span><div><h3>approxPolyDP finds 5 corners on a tag photo. Warp it?</h3><p data-click="2">No: the contour is not only the tag. Take the photo again.</p></div></li>
+  </ol>
+<aside class="notes" data-h="e4467af47f62"><div class="notes-en"><p>The first question is about the last line of the counter. After the opening there are still 25 blobs, and one of them is table beside the photo's black corner, 311 pixels. The smallest coin has 1,104. So a rule about size separates them, and 500 lies safely between the two.</p> <p>The second question is about knowing when to stop. The warp needs exactly four corners. If approxPolyDP finds five, the contour is not only the tag: maybe a finger covers a corner, or the paper joined something bright beside it. If we warped anyway, we would get a bent picture and a wrong price. A good scanner says "please take the photo again".</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>السؤال الأول عن آخر سطر بالعدّاد. بعد الـ opening لسّا في 25 blobs، ووحدة منهم طاولة جنب الزاوية السودا تبعت الصورة، فيها 311 pixels. وأصغر قطعة فيها 1,104. يعني قاعدة عن الحجم بتفصلهم، و500 بأمان بين الثنتين.</p> <p>السؤال الثاني عن إنه نعرف متى نوقف. الـ warp بده أربع زوايا بالزبط. إذا approxPolyDP لقى خمسة، الـ contour مش بس البطاقة: يمكن إصبع مغطّي زاوية، أو الورقة لزقت بإشي فاتح جنبها. إذا عملنا warp على كل حال، بتطلع صورة مشوّهة وسعر غلط. الـ scanner المنيح بيحكي "صوّر كمان مرة لو سمحت".</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="5">
+  <h2>Every number in this chapter was chosen by hand; deep learning learns them</h2>
+  <div class="figbox"><img src="images/by_hand.png" alt="Every number in this chapter was chosen by hand; deep learning learns them"></div>
+<aside class="notes" data-h="c4866adda71e"><div class="notes-en"><p>Let us count the numbers that people chose in this chapter.</p> <p>Sobel's nine weights were chosen by a person in 1968. The counter has five more, and we chose them for one photo: the blur kernel, the threshold block, C, the opening kernel and the smallest area. On the photo with 20 coins those numbers gave 1.</p> <p>A neural network keeps the good idea and changes who chooses. It can also slide small kernels, windows of numbers, over a picture, just like Sobel. But the numbers begin as random values, and the network changes them step by step, by looking at many examples with the right answer.</p> <p>That is the next chapter. In chapter 5 the kernels come back, and then they are learned.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>خلّينا نعدّ الأرقام اللي ناس اختاروها بهاد الفصل.</p> <p>أوزان Sobel التسعة اختارهم شخص سنة 1968. والعدّاد فيه خمسة كمان، وإحنا اخترناهم لصورة وحدة: kernel الـ blur، وblock الـ threshold، وC، وwindow الـ opening، وأصغر مساحة. وعلى الصورة اللي فيها 20 قطعة هالأرقام أعطت 1.</p> <p>الشبكة العصبية بتحافظ على الفكرة المنيحة وبتغيّر مين اللي بيختار. هي كمان بتقدر تزحلق kernels صغيرة من الأرقام على الصورة، زي Sobel بالزبط. بس الأرقام بتبلّش عشوائية، والشبكة بتغيّرهم شوي شوي، وهي بتشوف أمثلة كثيرة مع الجواب الصح.</p> <p>هاد الفصل الجاي. وبالفصل 5 الـ kernels بيرجعوا، وساعتها بيكونوا متعلَّمين.</p></div></aside>
+</section>
+
+<section class="slide" data-part="5">
+  <h2>What we can do now, and what is next</h2>
+  <div class="aside">
+    <ol class="steps">
+      <li data-click="1"><span class="n">1</span><div><h3>Today: 24 coins counted</h3><p>and a tilted tag made flat</p></div></li>
+      <li data-click="2"><span class="n">2</span><div><h3>Still fails</h3><p>touching coins; a new photo</p></div></li>
+      <li data-click="3"><span class="n">3</span><div><h3>Next: deep learning</h3><p>a network learns its numbers</p></div></li>
+      <li data-click="4"><span class="n">4</span><div><h3>Practise: tasks 2 and 4</h3><p>tasks/chapter_4</p></div></li>
+    </ol>
+    <figure class="apic"><img src="images/count_limits.png" alt=""></figure>
+  </div>
+  <small class="cr">right: Portable Antiquities Scheme, CC BY 2.0</small>
+<aside class="notes" data-h="e591bc2c249a"><div class="notes-en"><p>Four chapters in one line: we started with a file and ended with the number 24, and we can explain every step between them.</p> <p>We can find edges, follow contours, count things that lie apart, and make a tilted page flat.</p> <p>Two things still fail, and we measured both. Coins that touch count as one: 23 in place of 24. And a new photo needs new numbers: 20 coins on a light table counted as 1. The two photos on the slide show it side by side. In both cases the reason is the same. We wrote the rule ourselves, for one photo.</p> <p>The deep learning chapter begins right there. To practise, task 2 builds the edge way to 24, and task 4 is a small scanner for your own page.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>أربع فصول بسطر واحد: بلّشنا بملف وخلّصنا بالرقم 24، وبنقدر نشرح كل خطوة بينهم.</p> <p>بنقدر نلاقي edges، ونتبع contours، ونعدّ أشياء بعيدة عن بعض، ونخلّي صفحة مايلة مستوية.</p> <p>في إشيين لسّا ما بيزبطوا، وقسناهم الثنتين. القطع اللي بتلمس بعض بتنعدّ وحدة: 23 بدل 24. والصورة الجديدة بدها أرقام جديدة: 20 قطعة على طاولة فاتحة انعدّوا 1. والصورتين اللي عالسلايد بيورجوها جنب بعض. والسبب بالحالتين نفسه. إحنا كتبنا القاعدة بإيدنا، لصورة وحدة.</p> <p>فصل الـ deep learning بيبلّش من هون بالزبط. للتدريب، task 2 بتبني طريق الـ edges لحد 24، وtask 4 هي scanner صغير لصفحة من عندكم.</p></div></aside>
+</section>
+
+<section class="slide cheatsheet" data-part="5">
+<style>.cheatsheet .cs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}.cheatsheet .cs figure{margin:0;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:#fff}body.dark .cheatsheet .cs figure{background:var(--panel)}.cheatsheet .cs img{display:block;background:#fff}.cheatsheet .cs figcaption{padding:5px 8px 7px;font-size:14px;line-height:1.28}.cheatsheet .cs b{display:block;font-size:15px;color:var(--ink)}.cheatsheet .cs span{display:block;color:var(--ink)}.cheatsheet .cs em{display:block;color:var(--accent-t);font-style:normal}</style>  <h2>Cheat sheet: sessions 3 and 4 on one page</h2>
+  <p class="sub">Six pictures, in the order we met them.</p>
+
+  <div class="cs">
+    <figure><img src="images/sheet_sobel.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>cv2.Sobel</b><span>the gradient: gX across, gY down</span><em>Use: measure where brightness jumps</em></figcaption></figure>
+    <figure><img src="images/sheet_canny.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>cv2.Canny(blur, 30, 150)</b><span>thin, joined lines</span><em>Use: edges from a photo</em></figcaption></figure>
+    <figure><img src="images/sheet_contours.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>cv2.findContours</b><span>one list of points per region</span><em>Use: count, measure, box</em></figcaption></figure>
+    <figure><img src="images/sheet_counter.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>contourArea > 500</b><span>drops what is too small</span><em>Use: count things that lie apart</em></figcaption></figure>
+    <figure><img src="images/sheet_warp.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>warpPerspective</b><span>four corners, one flat page</span><em>Use: tags and pages at an angle</em></figcaption></figure>
+    <figure><img src="images/sheet_limit.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>The limit</b><span>touching coins: one blob</span><em>Use: check the mask before you trust</em></figcaption></figure>
+  </div>
+<aside class="notes" data-h="6f9acbfb98b7"><div class="notes-en"><p>Both sessions on one page. In every small picture the left half goes in and the right half comes out, except the first one, which shows gX beside gY.</p> <ol><li>Sobel measures the change across and down.</li> <li>Canny turns it into thin lines, with two thresholds.</li> <li>findContours gives one contour for each white region.</li> <li>The counter keeps the contours with an area over 500 pixels: 24 coins.</li> <li>The warp makes a tilted page flat from its four corners.</li> <li>The limit: things that touch become one blob.</li></ol> <p>Keep the last one in mind as much as the others. A tool is only useful if you know when it fails. The page is also saved as an image, cheatsheet_3_4.png, beside the slides.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الجلستين بصفحة وحدة. بكل صورة صغيرة النص اليسار بيفوت والنص اليمين بيطلع، إلا الأولى، بتورجي gX جنب gY.</p> <ol><li>Sobel بيقيس التغيّر بالعرض وبالطول.</li> <li>Canny بيحوّله لخطوط رفيعة، بـ thresholds ثنتين.</li> <li>findContours بيعطي contour واحد لكل منطقة بيضا.</li> <li>العدّاد بيخلّي الـ contours اللي مساحتها فوق 500 pixels: 24 قطعة.</li> <li>الـ warp بيخلّي صفحة مايلة مستوية من زواياها الأربعة.</li> <li>الحد: الأشياء اللي بتلمس بعض بتصير blob وحدة.</li></ol> <p>خلّوا الأخيرة ببالكم زي الباقي. الأداة بتفيد بس إذا بتعرف متى بتخرب. والصفحة كمان محفوظة كصورة، cheatsheet_3_4.png، جنب السلايدات.</p></div></aside>
+</section>
 </div>
 
 <div id="bar"></div>
-<div id="hint">&rarr; next &middot; d draw &middot; b board &middot; g grid &middot; ? all keys</div>
+<div id="hint">&rarr; next &middot; a all &middot; d draw &middot; b board &middot; g grid &middot; ? all keys</div>
 <canvas id="wb"></canvas>
 <div id="wbar">
   <button data-c="#e5484d" style="--c:#e5484d" title="red (1)"></button>
@@ -249,12 +920,17 @@ body.grid #bar{display:none}
   <button data-a="close" title="stop drawing (Esc)">done</button>
 </div>
 <div id="help"><table>
-<tr><td>&rarr; space</td><td>next slide</td></tr>
+<tr><td>&rarr; space</td><td>next step, then the next slide</td></tr>
+<tr><td>a</td><td>reveal the whole slide at once</td></tr>
+<tr><td>k</td><td>film: play / pause (or click it); the arrows move step by step, a step number jumps</td></tr>
+<tr><td>z</td><td>film: zoom it to the whole screen (or double-click it, or its zoom button); z or Esc comes back</td></tr>
 <tr><td>&larr;</td><td>previous</td></tr>
-<tr><td>1 &ndash; 4</td><td>jump to that part</td></tr>
+<tr><td>1 &ndash; 5</td><td>jump to that part</td></tr>
 <tr><td>g</td><td>see every slide at once</td></tr>
 <tr><td>f</td><td>fullscreen</td></tr>
 <tr><td>p</td><td>print, one slide per page</td></tr>
+<tr class="gap"><td>m</td><td>stop / start the motion (or the button, bottom left)</td></tr>
+<tr><td>r</td><td>replay this slide's animation</td></tr>
 <tr class="gap"><td>d</td><td>draw on the slide (again, or Esc, to stop)</td></tr>
 <tr><td>b</td><td>blank whiteboard over this slide</td></tr>
 <tr><td>1 &ndash; 5</td><td>while drawing: pick a colour</td></tr>
@@ -266,7 +942,7 @@ body.grid #bar{display:none}
 
 <script>
 const slides = [...document.querySelectorAll('.slide')];
-const PARTS = 4;
+const PARTS = 5;
 
 // the axis rule, built from each slide's own part number
 slides.forEach(sl => {
@@ -282,12 +958,74 @@ const firstOfPart = {};
 slides.forEach((sl, k) => { const p = sl.dataset.part; if (p && !(p in firstOfPart)) firstOfPart[p] = k; });
 
 let i = 0;
+/* how many reveals a slide has, and where each one is up to. A slide with none behaves
+   exactly as it did before: one arrow press moves on. */
+const REVEAL = document.body.classList.contains('dark');   // the NLP decks; the CV decks land whole
+const steps = slides.map(s => REVEAL ? Math.max(0, ...[...s.querySelectorAll('[data-click],[data-play],[data-frame]')]
+                                                    .map(e => +(e.dataset.click || e.dataset.play || e.dataset.frame) || 0)) : 0);
+const at = slides.map(() => 0);
+
+function reveal() {
+  const s = slides[i], k = at[i];
+  s.querySelectorAll('[data-click]').forEach(e => {
+    const n = +e.dataset.click || 0;
+    e.classList.toggle('shown', n <= k);
+    e.classList.toggle('now', n === k && k < steps[i]);   // mark the newest, until the slide is whole
+  });
+  const frames = [...s.querySelectorAll('[data-frame]')];
+  frames.forEach((frame, n) => {
+    const current = n === Math.min(k, frames.length - 1);
+    frame.classList.toggle('current', current);
+    // display:none also hides inactive frames from the accessibility tree.
+  });
+  // a film with steps: one step forward plays on to that step and holds; any other move jumps there
+  s.querySelectorAll('.film video').forEach(v => {
+    const chips = [...s.querySelectorAll('.filmsteps [data-frame]')];
+    if (!chips.length) return;
+    const j = Math.min(k, chips.length - 1), t = +chips[j].dataset.t;
+    const cap = s.querySelector('.filmcap'); if (cap) cap.textContent = chips[j].title;
+    if (v._step === j) return;
+    const forward = v._step !== undefined && j === v._step + 1;
+    if (forward && v._stop != null && !v.paused) v.currentTime = v._stop;   // pressed again mid-step: finish it at once
+    v._step = j; v._stop = t;
+    if (forward) { const p = v.play(); if (p) p.catch(() => {}); }
+    else { v._stop = null; v.pause(); try { v.currentTime = t; } catch (e) {} }
+  });
+  // a figure is already on screen; the arrow starts it, and going back rewinds it
+  s.querySelectorAll('video[data-play]').forEach(v => {
+    if ((+v.dataset.play || 1) <= k) { const p = v.play(); if (p) p.catch(() => {}); }
+    else { v.pause(); try { v.currentTime = 0; } catch (e) {} }
+  });
+}
+
+function step(d) {                              // right/left: through a slide's reveals, then on
+  if (d > 0 && at[i] < steps[i]) { at[i]++; reveal(); return; }
+  if (d < 0 && at[i] > 0) { at[i]--; reveal(); return; }
+  show(i + d);
+}
+
+// a film can be zoomed: its whole slide fills the screen; z, a double-click or the corner button; z or Esc comes back
+document.querySelectorAll('.film .frames').forEach(f => (f.querySelector('.slot3d') || f).insertAdjacentHTML('beforeend',
+  '<button class="filmzoom" type="button" title="zoom the film to the whole screen (z or double-click; z or Esc to come back)">&#x2922; zoom</button>'));
+function zoom() {
+  if (document.fullscreenElement) { document.exitFullscreen?.(); return; }
+  if (slides[i].classList.contains('film')) slides[i].requestFullscreen?.();
+}
+document.addEventListener('fullscreenchange', () => {   // the corner button says which way it goes
+  const zoomed = document.fullscreenElement && document.fullscreenElement.classList.contains('film');
+  document.querySelectorAll('.filmzoom').forEach(b => { b.innerHTML = zoomed ? '&#x2921; back' : '&#x2922; zoom'; });
+});
+
 function show(n, keepGrid) {
+  const fs = document.fullscreenElement;            // leaving a zoomed film: back to the deck first
+  if (fs && fs.classList.contains('slide') && fs !== slides[Math.max(0, Math.min(slides.length - 1, n))]) document.exitFullscreen?.();
   i = Math.max(0, Math.min(slides.length - 1, n));
   slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  at[i] = steps[i] && at[i] === 0 ? 0 : at[i];
   document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
   if (!keepGrid) document.body.classList.remove('grid');
   history.replaceState(null, '', i ? '#' + (i + 1) : location.pathname);
+  reveal();
   paint();
 }
 
@@ -390,8 +1128,11 @@ addEventListener('keydown', e => {
     return;
   }
   if (firstOfPart[k] !== undefined) { show(firstOfPart[k]); return; }
-  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { show(i + 1); e.preventDefault(); }
-  else if (k === 'ArrowLeft' || k === 'PageUp') show(i - 1);
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { step(1); e.preventDefault(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') step(-1);
+  else if (k === 'a') { at[i] = steps[i]; reveal(); }        // show the whole slide at once
+  else if (k === 'k') slides[i].querySelectorAll('.film video').forEach(pause);
+  else if (k === 'z') zoom();                                 // outside drawing; while drawing, z is undo
   else if (k === 'Home') show(0);
   else if (k === 'End') show(slides.length - 1);
   else if (k === 'f') document.documentElement.requestFullscreen?.();
@@ -401,8 +1142,29 @@ addEventListener('keydown', e => {
 /* ---- clicks: never turn the page. The keyboard is the only way to change slides,
    so drawing on a slide or pointing at it cannot skip it. Clicks still follow a
    link and pick a slide in the grid. ------------------------------------------ */
+// a film: a click on it, or k, pauses and resumes; it plays where it stopped, or from the start once ended
+function pause(v) { v._stop = null; if (v.paused) { const p = v.play(); if (p) p.catch(() => {}); } else v.pause(); }
+// while a film plays: hold at the step it is heading for, and light the chip of the step it is in
+(function watch() {
+  document.querySelectorAll('.slide.on.film video').forEach(v => {
+    if (v.paused) return;
+    if (v._stop != null && v.currentTime >= v._stop) { v.pause(); v.currentTime = v._stop; v._stop = null; return; }
+    if (v._stop != null) return;
+    const s = v.closest('.slide'), chips = [...s.querySelectorAll('.filmsteps [data-frame]')];
+    let j = 0; chips.forEach((c, n) => { if (v.currentTime >= +c.dataset.t) j = n; });
+    if (chips.length && j !== v._step) { v._step = j; at[i] = j; reveal(); }
+  });
+  requestAnimationFrame(watch);
+})();
+
 addEventListener('click', e => {
   if (drawing || e.target.closest('#wbar')) return;
+  const grid = document.body.classList.contains('grid');
+  const chip = !grid && e.target.closest('.filmsteps [data-frame]');
+  if (chip) { at[i] = +chip.dataset.frame; reveal(); return; }
+  if (!grid && e.target.closest('.filmzoom')) { zoom(); return; }
+  const film = !grid && e.target.closest('.film video');
+  if (film) { pause(film); return; }
   if (help.classList.contains('on')) { help.classList.remove('on'); return; }
   if (document.body.classList.contains('grid')) {
     const sl = e.target.closest('.slide');
@@ -411,14 +1173,249 @@ addEventListener('click', e => {
   }
   const link = e.target.closest('a');
   if (link) {
-    if (link.hash && link.hash.length > 1) { show(parseInt(link.hash.slice(1)) - 1); e.preventDefault(); }
+    const localSlide = /^#([1-9]\d*)$/.exec(link.getAttribute('href') || '');
+    if (localSlide) { show(Number(localSlide[1]) - 1); e.preventDefault(); }
     return;
   }
 });
 
+addEventListener('dblclick', e => {                  // the two clicks play and pause again, so only the zoom stays
+  if (!drawing && !document.body.classList.contains('grid') && e.target.closest('.film video')) zoom();
+});
+
 addEventListener('resize', size);
 size();
+/* the slide fills the window, whatever the window is, keeping 1120:630 */
+function fit() {
+  const pad = innerWidth < 700 ? 0 : 24;          // a little air, except on a phone
+  const s = Math.min((innerWidth - pad) / 1120, (innerHeight - pad) / 630);
+  document.documentElement.style.setProperty('--scale', s.toFixed(4));
+}
+addEventListener('resize', fit);
+fit();
+
 show(parseInt(location.hash.slice(1)) - 1 || 0);
 </script>
+<!-- deck_extras.html: added by deck.build() only to decks that use speaker notes or big type (the GenAI decks).
+     n: the notes drawer. s: the speaker window (this slide's notes, the next slide, a timer; arrows there turn the
+     deck's pages too). body.big: the larger type, so nothing reads under ~32 px on a 1920 screen. -->
+<style>
+.slide aside.notes{display:none}
+#notesbox{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:42vh;overflow:auto;display:none;
+  background:#16242e;color:#f4efe6;font:400 20px/1.5 Inter,'Noto Sans Arabic',system-ui,sans-serif;padding:16px 26px 20px}
+body.notes-on #notesbox{display:block}
+#notesbox strong{color:#f6b26b}
+/* bilingual notes: English left, Arabic right, so both fit the drawer without scrolling */
+body.notes-on #notesbox:has(.notes-ar){display:flex;gap:30px;align-items:flex-start}
+#notesbox .notes-en,#notesbox .notes-ar{flex:1 1 0;min-width:0}
+#notesbox .notes-ar{border-left:1px solid rgba(244,239,230,.22);padding-left:28px;line-height:1.7}
+
+/* a 3D still with HTML labels (deck.scene3d) */
+.slide.scene3d.on{display:flex;flex-direction:column}
+.scene3d .sc{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:24px}
+.scene3d .slot{position:relative;height:100%;max-height:410px;aspect-ratio:var(--ar);max-width:100%}
+.scene3d .sc.withside .slot{max-width:66%}
+.scene3d .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.slot3d .lbl,.scene3d .lbl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;z-index:2;
+  font:600 19px/1.2 Inter,'Noto Sans Arabic',system-ui,sans-serif;color:var(--ink,#16242e);
+  background:rgba(251,248,242,.9);padding:1px 6px;border-radius:4px}
+.slot3d .lbl.l,.scene3d .lbl.l{transform:translate(-100%,-50%)} .slot3d .lbl.r,.scene3d .lbl.r{transform:translate(0,-50%)}
+.slot3d .lbl.up,.scene3d .lbl.up{transform:translate(-50%,-100%)} .slot3d .lbl.dn,.scene3d .lbl.dn{transform:translate(-50%,0)}
+.slot3d .lbl.big,.scene3d .lbl.big{font-size:22px}
+.slot3d .lbl .hi,.scene3d .lbl .hi{background:#f6d58a;padding:0 4px;border-radius:3px}
+.slot3d .lbl .ar,.scene3d .lbl .ar,.scene3d .ar{font-family:'Noto Sans Arabic',Inter,sans-serif;direction:rtl;unicode-bidi:isolate}
+.scene3d .scside{flex:0 0 30%;display:flex;flex-direction:column;gap:12px;font-size:19px;line-height:1.45}
+.scene3d .scside b{color:var(--accent)}
+
+/* a 3D animation with HTML labels (courses/genai/stills.anim): the film runtime plays it step by step and holds;
+   a label shows once its part has arrived (data-t0) and until it is replaced (data-t1) */
+.film .frames:has(.slot3d){container-type:size;overflow:visible}   /* a label near the edge may spill, never be cut */
+.film .frames:has(.slot3d) .filmzoom{top:auto;bottom:3px;right:3px}   /* clips start their Arabic at the top right */
+.slot3d{position:absolute;inset:0;margin:auto;aspect-ratio:var(--ar);width:min(100cqw,calc(100cqh * var(--arn)));height:auto}
+.slot3d .lbl{opacity:0;transition:opacity .35s}
+.slot3d .lbl.on{opacity:1}
+body.grid .slot3d .lbl.fin{opacity:1}
+@media print{.slot3d .lbl.fin{opacity:1}}
+body.big .slide.film:has(.slot3d) p.filmcap{font-size:19px;line-height:1.4}
+body.big .slide.film:has(.slot3d) .filmsteps li{font-size:18px}
+
+/* big type: canvas px (the 1120-wide slide is shown about 1.7x on a 1920 screen). Narrow margins: the picture gets the
+   room, and every slide starts at the same left edge */
+body.big .slide{padding:56px 48px 34px}
+body.big .axis,body.big footer{left:48px;right:48px}
+body.big .axis{top:14px}
+body.big.dark h2{font-size:36px;line-height:1.15;margin-bottom:14px}
+body.big.dark h2:has(+ .sub){margin-bottom:9px}
+/* a clip draws its own white panel: the border goes on it, not on the box around it */
+body.big .film .frames:has(.slot3d){background:none;border:0}
+body.big .film .slot3d,body.big .film .slot3d video{border-radius:8px}
+body.big .film .slot3d{box-shadow:0 0 0 1px var(--rule)}
+body.big.dark .divider h2{font-size:50px;margin-bottom:16px}
+body.big.dark .divider .lead,body.big.dark .divider p.lead{font-size:24px;line-height:1.4}
+body.big.dark .glossary .gl b{font-size:20px} body.big.dark .glossary .gl p{font-size:17px}
+body.big.dark .slide.film .filmsteps li b{font-size:15px}
+body.big.dark .worked p,body.big.dark .col > p:not(.fx),body.big.dark .aside > div > p:not(.fx){font-size:19px;margin-bottom:6px}
+/* a card's picture is seen whole, and its credit stands under it instead of covering it */
+body.big .cards .card .cpic{height:auto;overflow:visible;background:none;margin-bottom:8px}
+body.big .cards .card .cpic img{height:228px;border-radius:6px;background:#fff}
+body.big .cards:has(.card:nth-child(4)) .cpic img{height:168px}
+body.big .cards .card .cpic figcaption{position:static;background:none;color:var(--quiet);padding:3px 0 0;white-space:normal}
+/* the questions are the slide: big enough to answer from the back row */
+body.big.dark .check .steps li{padding-bottom:20px}
+body.big.dark .check .steps li h3{font-size:26px;line-height:1.3}
+body.big.dark .check .steps li p{font-size:22px;color:var(--teal-t)}
+body.big.dark .check .steps li .n{font-size:22px}
+body.big.dark .slide > p.sub,body.big.dark p,body.big.dark .tag{font-size:20px}
+body.big.dark .define{font-size:20px}
+body.big.dark .slide:not(.pic) > .say{font-size:20px}
+body.big.dark table.t td,body.big.dark table.t th{font-size:19px}
+body.big.dark .cards .card h3,body.big.dark .compare .cmp h3,body.big.dark .steps li h3{font-size:22px}
+body.big.dark .cards .card p,body.big.dark .compare .cmp p,body.big.dark .steps li p{font-size:19px}
+body.big.dark .fx{font-size:26px}
+body.big.dark code,body.big.dark pre{font-size:16px}
+body.big .slide.film .filmsteps li,body.big .slide.film .filmsteps:has(li:nth-child(6)) li{font-size:17px;line-height:1.3}
+body.big .slide.film p.filmcap{font-size:17px}
+body.big .slide.film p.say{font-size:20px}
+@media print{#notesbox{display:none!important}}
+/* the black page (theme="dark", the owner's choice of 2026-12-22): film frames, clips and .panel stay white, so the words
+   inside them use the ink colours of the light theme; Inter, like the words in the pictures */
+body.dark.big:not(.paper){--serif:Inter,'Noto Sans Arabic',Carlito,"Segoe UI",system-ui,sans-serif}
+body.dark:not(.paper) .slot3d,body.dark:not(.paper) .scene3d,body.dark:not(.paper) .panel,.engine .t,.lv .p,.sym>div{
+  --field:#FBF8F2;--panel:#FFFFFF;--panel2:#F5F0E6;--cell:#EFEAE0;--rule:#E2DACB;--ink:#2B3550;--white:#1F2A44;--quiet:#5B6478;
+  --dim:#667085;--teal:#008E8C;--amber:#DD6227;--green:#3F8F4E;--red:#8E2148;--purple:#6F4BA8;--rose:#8E2148;--teal-t:#0B6E70;
+  --amber-t:#B4541F;--green-t:#2F7A3E;--purple-t:#6F4BA8;--rose-t:#8E2148;color:var(--ink)}
+body.dark.big:not(.paper) .slide img{border-radius:10px}
+body.dark:not(.paper) .filmsteps li.current{color:#101010;font-weight:600}   /* the bright chip: dark words, 6:1 or more */
+/* photographs behind or beside the words (photo.py) */
+.ph{position:absolute;z-index:0;overflow:hidden;margin:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;border-radius:0!important}
+.ph.full{inset:0}.ph.full:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,8,8,.93) 0%,rgba(8,8,8,.72) 48%,rgba(8,8,8,.12) 100%)}
+.ph.side{top:0;right:0;bottom:0;width:50%}.ph.side:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#121212 0%,rgba(18,18,18,0) 22%)}
+.cr{position:absolute;right:12px;bottom:10px;z-index:3;font:500 14px/1.2 Inter,sans-serif;color:#fff;background:rgba(0,0,0,.68);padding:4px 8px;border-radius:5px}
+.haspic>*:not(.ph):not(.cr):not(.notes):not(style):not(footer):not(.axis){position:relative;z-index:1}
+.haspic>footer,.haspic>.axis{z-index:1}
+.haspic>footer span{background:rgba(0,0,0,.6);color:#e8e8e8;padding:3px 9px;border-radius:5px}
+.divider.haspic>p,.divider.haspic>h2,.divider.haspic>.chips{max-width:470px}
+.ph.full~.cr{bottom:auto;top:12px}
+</style>
+<div id="notesbox" aria-live="polite"></div>
+<script>
+(() => {
+  const box = document.getElementById('notesbox');
+  const notesOf = s => { const a = s && s.querySelector('aside.notes'); return a ? a.innerHTML : ''; };
+  const titleOf = s => s ? ((s.querySelector('h1,h2') || {}).textContent || '').trim() : '';
+  window.__deck = {                          // what the speaker window reads (it is opened from here, so file:// works)
+    get i() { return i; }, n: slides.length, step: d => step(d),
+    notes: k => notesOf(slides[k]), title: k => titleOf(slides[k]),
+  };
+  (function labels3d() {                     // an animation's labels follow its video's time
+    document.querySelectorAll('.slide.on .slot3d').forEach(s => {
+      const t = s.querySelector('video').currentTime + 0.04;
+      s.querySelectorAll('.lbl').forEach(l => l.classList.toggle('on', t >= +l.dataset.t0 && t < +(l.dataset.t1 || 1e9)));
+    });
+    requestAnimationFrame(labels3d);
+  })();
+  let last = -1;
+  setInterval(() => { if (i !== last) { last = i; box.innerHTML = notesOf(slides[i]) || '<em>no notes for this slide</em>'; } }, 150);
+  const PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Speaker notes</title><style>
+    body{margin:0;background:#16242e;color:#f4efe6;font:400 24px/1.55 Inter,'Noto Sans Arabic',system-ui,sans-serif}
+    header{display:flex;gap:24px;align-items:baseline;padding:14px 26px;background:#0f1a22;font-size:18px;color:#c9c2b5}
+    header b{color:#f4efe6;font-size:22px} #t{margin-left:auto;font-variant-numeric:tabular-nums;font-size:26px;color:#f6b26b}
+    main{padding:18px 30px 90px} main strong{color:#f6b26b}
+    #m:has(.notes-ar){display:flex;gap:32px;align-items:flex-start} #m .notes-en,#m .notes-ar{flex:1 1 0;min-width:0}
+    #m .notes-ar{border-left:1px solid rgba(244,239,230,.22);padding-left:30px;line-height:1.7} #next{position:fixed;bottom:0;left:0;right:0;padding:12px 26px;
+    background:#0f1a22;font-size:18px;color:#c9c2b5} #next b{color:#f4efe6} button{font:inherit;font-size:16px;margin-left:8px}
+    </style></head><body><header><b id="c"></b><span id="h"></span><span id="t">0:00</span>
+    <button id="p">&larr;</button><button id="n">&rarr;</button><button id="r">reset timer</button></header>
+    <main id="m"></main><div id="next"></div><script>
+    const d = () => opener && opener.__deck; let t0 = Date.now(), seen = -1;
+    function tick() { const D = d(); if (!D) return;
+      if (D.i !== seen) { seen = D.i; document.getElementById('c').textContent = (D.i + 1) + ' / ' + D.n;
+        document.getElementById('h').textContent = D.title(D.i); document.getElementById('m').innerHTML = D.notes(D.i) || '<em>no notes</em>';
+        document.getElementById('next').innerHTML = 'Next: <b>' + (D.i + 1 < D.n ? D.title(D.i + 1) : '(the end)') + '</b>'; }
+      const s = Math.floor((Date.now() - t0) / 1000); document.getElementById('t').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+    setInterval(tick, 200);
+    document.getElementById('p').onclick = () => d() && d().step(-1); document.getElementById('n').onclick = () => d() && d().step(1);
+    document.getElementById('r').onclick = () => t0 = Date.now();
+    addEventListener('keydown', e => { if (!d()) return; if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { d().step(1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') d().step(-1); });
+    <\/script></body></html>`;
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'n') document.body.classList.toggle('notes-on');
+    else if (e.key === 's') { const w = open('', 'qafza-speaker', 'width=980,height=680');
+      if (w) { w.document.open(); w.document.write(PAGE); w.document.close(); } }
+  });
+  const help = document.querySelector('#help table');      // list the two keys in the ? help
+  if (help) help.insertAdjacentHTML('afterbegin', '<tr><td>n</td><td>speaker notes for this slide</td></tr>' +
+                                                  '<tr><td>s</td><td>speaker window: notes, next slide, timer</td></tr>');
+})();
+</script>
+<!-- deck-runtime -->
+<!-- written by slides_kit/motion.py: re-run it instead of editing this block -->
+<style>
+@media screen { html body:not(.grid) .slide { transform: scale(var(--fit, 1)); transform-origin: center } }
+#motion { position: fixed; left: 14px; bottom: 8px; z-index: 25; font: 12px/1 "DejaVu Sans Mono", ui-monospace, monospace;
+  color: #c9d4da; background: rgba(13, 21, 25, .8); border: 1px solid #3a4a53; border-radius: 14px;
+  padding: 6px 12px; cursor: pointer }
+#motion:hover, #motion:focus-visible { color: #fff; border-color: #6d8795; outline: none }
+body.grid #motion { display: none }
+@media print { #motion { display: none } }
+</style>
+<button id="motion" type="button"></button>
+<script>
+(() => {
+  // the slide is laid out at 1120 x 630 and scaled to fill the screen, up as well as down
+  const fit = () => document.documentElement.style.setProperty('--fit', Math.min(innerWidth / 1120, innerHeight / 630) * .96);
+  addEventListener('resize', fit); fit();
+
+  const btn = document.getElementById('motion');
+  let on = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try { const saved = localStorage.getItem('deck-motion'); if (saved) on = saved === 'on'; } catch (e) {}
+  const here = () => document.querySelector('.slide.on');
+  const vids = s => s ? [...s.querySelectorAll('video')] : [];
+  const play = v => { const p = v.play(); if (p) p.catch(() => {}); };
+
+  // arriving: an animation starts from its first step; with motion stopped, show the finished picture
+  function arrive(slide) {
+    document.querySelectorAll('video').forEach(v => { if (!slide.contains(v)) v.pause(); });
+    // a figure with data-play belongs to the deck's own arrow. Touching it here would undo
+    // what reveal() just did, because this observer fires after show() has already run.
+    vids(slide).forEach(v => {
+      if (v.dataset.play) return;
+      if (on) { v.currentTime = 0; play(v); } else { v.pause(); v.load(); }
+    });
+  }
+  function label() {
+    btn.textContent = on ? '\u275a\u275a  stop motion  (m)' : '\u25b6  start motion  (m)';
+    btn.setAttribute('aria-pressed', String(!on));
+  }
+  function toggle() {                       // stops where it is, and starts again from there
+    on = !on;
+    try { localStorage.setItem('deck-motion', on ? 'on' : 'off'); } catch (e) {}
+    vids(here()).forEach(v => on ? play(v) : v.pause());
+    label();
+  }
+  function replay() { vids(here()).forEach(v => { v.currentTime = 0; play(v); }); }
+
+  new MutationObserver(list => list.forEach(m => {
+    const t = m.target;
+    if (t.classList.contains('slide') && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) arrive(t);
+  })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(input|textarea)$/i.test(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (k !== 'm' && k !== 'r') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    k === 'm' ? toggle() : replay();
+  }, true);
+  btn.addEventListener('click', e => { e.stopPropagation(); toggle(); btn.blur(); });
+
+  label();
+  if (here()) arrive(here());
+})();
+</script>
+<!-- /deck-runtime -->
 </body>
 </html>

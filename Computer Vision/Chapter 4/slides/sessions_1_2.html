@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chapter 4, Sessions 1 and 2</title>
+<title>Chapter 4, sessions 1 and 2: the picture draws its own mask</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Arabic:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 :root{
   --field:#f7f8f9; --rule:#dfe5e8; --ink:#16242e; --quiet:#5a6b76;
@@ -27,13 +27,13 @@ body{margin:0;background:#0d1519;color:var(--ink);font-family:var(--serif);overf
 
 /* a slide that is one figure: the figure carries its own title */
 .slide.pic{justify-content:flex-start;padding-top:60px}
-.slide.pic img{width:960px;max-width:100%;height:auto;max-height:452px;object-fit:contain;
+.slide.pic img,.slide.pic video{width:960px;max-width:100%;height:auto;max-height:452px;object-fit:contain;
   margin:0 auto;display:block;border:0}
 .say{font-size:20px;line-height:1.5;color:var(--ink);margin:14px auto 0;max-width:62ch;text-align:center}
 .say b{font-weight:600}
 
 .axis{position:absolute;top:24px;left:72px;right:72px;height:20px;display:flex;
-  align-items:flex-start;font-family:var(--mono);font-size:12px;color:var(--quiet)}
+  align-items:flex-start;font-family:var(--mono);font-size:14px;color:var(--quiet)}
 .axis .bar{position:absolute;left:0;right:0;top:9px;height:1px;background:var(--rule)}
 .axis span{position:relative;width:2.2em;text-align:center;padding-top:14px}
 .axis span::before{content:"";position:absolute;top:5px;left:50%;width:1px;height:5px;background:var(--rule)}
@@ -55,12 +55,91 @@ code{font-family:var(--mono);font-size:.85em;background:rgba(22,36,46,.06);paddi
 .toc a i{font-family:var(--mono);font-size:15px;font-style:normal;color:var(--mark);width:1.4em}
 .toc a b{font-weight:600;color:var(--ink)}
 .toc a code{font-size:14px}
+.toc.long a{padding:7px 4px;font-size:19px}   /* eight parts and a closing line do not fit at the usual spacing */
 
 table.t{border-collapse:collapse;width:100%;font-size:18px}
 table.t th{text-align:left;font-weight:600;color:var(--ink);border-bottom:1px solid var(--ink);padding:0 16px 8px 0;font-size:16px}
 table.t td{padding:9px 16px 9px 0;border-bottom:1px solid var(--rule);color:var(--quiet);vertical-align:top;line-height:1.4}
 table.t td:first-child{font-family:var(--mono);font-size:15px;color:var(--mark);white-space:nowrap}
 table.t td b{color:var(--ink);font-weight:600}
+
+/* ---- the shapes a lecture needs beyond a table ------------------------------------
+   A part opener, a row of cards, numbered steps, columns set against each other, a
+   formula with its terms named, and a worked example read left to right. Every one is
+   sized to leave the part axis alone (it sits in the top 58px) and to stop short of the
+   bottom edge; slides_kit/overflow.py is the check, and deck.py caps how much each one
+   holds so a deck cannot quietly overflow.
+   .row/.col/.big/.tag/ul.plain came from deeplearning/Chapter 1/slides/chapter_1.html, which proved them. */
+
+.row{display:flex;gap:44px;align-items:center}
+.row.top{align-items:flex-start}
+.col{flex:1;min-width:0}
+.tag{font-size:18px;line-height:1.5;color:var(--quiet);max-width:34ch}
+:not(body).big{font-family:var(--serif);font-size:72px;line-height:1;color:var(--ink);font-weight:600;
+  font-variant-numeric:tabular-nums}
+ul.plain{margin:0;padding:0;list-style:none;font-size:21px;line-height:1.6;max-width:44ch}
+ul.plain li{padding-left:26px;position:relative;color:var(--quiet);margin-bottom:8px}
+ul.plain li::before{content:"";position:absolute;left:2px;top:13px;width:10px;height:2px;background:var(--mark)}
+
+/* a part opener: which part, what it is called, and what is in it */
+.divider .n{font-family:var(--mono);font-size:15px;color:var(--mark);margin:0 0 18px;letter-spacing:.08em}
+.divider h2{font-size:56px;margin-bottom:18px}
+.divider .lead{font-size:25px;line-height:1.45;color:var(--quiet);max-width:46ch;margin:0}
+.divider .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.divider .chips span{font-family:var(--mono);font-size:14px;color:var(--quiet);
+  border:1px solid var(--rule);border-radius:13px;padding:5px 13px;background:rgba(255,255,255,.6)}
+
+/* 2 to 4 panels: the pro/con series, the kinds-of-thing series */
+.cards{display:flex;gap:20px;align-items:stretch}
+.cards .card{flex:1;min-width:0;border:1px solid var(--rule);border-top:2px solid var(--mark);
+  border-radius:3px;padding:16px 18px 18px;background:rgba(255,255,255,.62)}
+.cards.warn .card{border-top-color:var(--flag)}
+.cards .card .eyebrow{display:block;font-family:var(--mono);font-size:14px;color:var(--mark);
+  letter-spacing:.06em;margin-bottom:9px;font-weight:400}
+.cards.warn .card .eyebrow{color:var(--flag)}
+.cards .card h3{font-size:20px;line-height:1.25;margin:0 0 9px;font-weight:600;color:var(--ink)}
+.cards .card p{font-size:16.5px;line-height:1.45;color:var(--quiet);margin:0 0 7px;max-width:none}
+.cards .card p:last-child{margin-bottom:0}
+
+/* numbered rows, with the thread running down through the numbers */
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:1px;
+  background:rgba(42,120,214,.28)}   /* the thread: --rule on --field is a 3% difference, invisible */
+.steps li{display:flex;gap:20px;align-items:flex-start;padding:0 0 15px}
+.steps li:last-child{padding-bottom:0}
+.steps li .n{flex:0 0 31px;height:31px;border-radius:50%;background:var(--field);
+  border:1px solid var(--mark);color:var(--mark);font-family:var(--mono);font-size:14px;
+  display:grid;place-items:center;position:relative;z-index:1}
+.steps.key li .n{border-color:var(--rule);color:var(--quiet)}
+.steps.key::before{background:rgba(90,107,118,.22)}
+.steps li h3{font-size:21px;line-height:1.2;margin:3px 0 4px;font-weight:600;color:var(--ink)}
+.steps li p{font-size:17.5px;line-height:1.45;color:var(--quiet);margin:0;max-width:76ch}
+
+/* two or three columns set against each other */
+.compare{display:flex;align-items:stretch}
+.compare .cmp{flex:1;min-width:0;padding:0 26px}
+.compare .cmp:first-child{padding-left:0}
+.compare .cmp:last-child{padding-right:0}
+.compare .cmp + .cmp{border-left:1px solid var(--rule)}
+.compare .cmp h3{font-size:22px;line-height:1.2;margin:0 0 5px;font-weight:600;color:var(--ink)}
+.compare .cmp .sub{font-family:var(--mono);font-size:14px;color:var(--mark);margin:0 0 14px}
+.compare .cmp:nth-child(2) .sub{color:var(--flag)}
+.compare .cmp p{font-size:17px;line-height:1.45;color:var(--quiet);margin:0 0 10px;max-width:none}
+
+/* one formula, its terms named, a worked case beside it */
+.fx{font-family:var(--mono);font-size:25px;line-height:1.5;color:var(--ink);margin:0 0 20px;max-width:none}
+.fx em{font-style:normal;color:var(--mark)}
+.worked{border-left:2px solid var(--rule);padding-left:26px}
+.worked .hd{font-family:var(--mono);font-size:14px;color:var(--quiet);letter-spacing:.06em;margin:0 0 12px}
+
+/* input, arrow, output - the worked example read left to right */
+.example{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}
+.example .ex{border:1px solid var(--rule);border-radius:3px;padding:12px 16px;
+  background:rgba(255,255,255,.62);min-width:0}
+.example .ex b{display:block;font-family:var(--mono);font-size:14px;color:var(--mark);
+  letter-spacing:.05em;margin-bottom:6px;font-weight:400}
+.example .ex span{display:block;font-size:19px;line-height:1.4;color:var(--ink)}
+.example .to{color:var(--quiet);font-size:22px;flex:0 0 auto}
 
 footer{position:absolute;left:72px;right:72px;bottom:26px;display:flex;justify-content:space-between;
   font-size:16px;color:var(--quiet)}
@@ -75,6 +154,221 @@ footer{position:absolute;left:72px;right:72px;bottom:26px;display:flex;justify-c
 #help td:first-child{color:#7fd0e0;text-align:right}
 #help tr.gap td{padding-top:14px}
 
+/* =====================================================================================
+   The dark theme, from the course author's own "Text Representation" deck. Every colour
+   below was read out of that .pptx, not picked: #0D1B3E is its canvas, #2D3A5E its panel
+   border, #0D9488 its teal, #8CA9C5 its subtitle grey. Calibri and Consolas are what it
+   sets, so Carlito and a mono stack stand in where those are not installed.
+
+   It is opt-in - deck.build(..., theme="dark") - because the Computer Vision decks are
+   built from a different deck of the author's, a light one, and must not move.
+   Each part carries its own accent, as the sections of that deck do.
+   ===================================================================================== */
+body.dark{
+  /* The canvas and the type are the course's live deck, sampled from it rather than picked:
+     #121212 behind everything, #dddddd on top, and headings at weight 400. The accents stay
+     the author's, from Text Representation.pptx. */
+  --field:#121212; --panel:#181818; --panel2:#1d1d1d; --cell:#0a0a0a;
+  --rule:#2c2c2c; --ink:#dddddd; --white:#f2f2f2; --quiet:#9a9a9a; --dim:#8a8a8a;
+  --teal:#0D9488; --amber:#F59E0B; --green:#22C55E; --red:#E53E3E;
+  --purple:#A855F7; --rose:#EC4899;
+  --teal-t:#2DD4BF; --amber-t:#F59E0B; --green-t:#22C55E; --purple-t:#C084FC; --rose-t:#F472B6;   /* the same, as text */
+  --accent-t:var(--teal-t);
+  --mark:var(--teal); --flag:var(--amber); --accent:var(--teal);
+  --serif:Carlito,Calibri,Inter,"Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  background:#080808;
+}
+body.dark a{color:#e7c58c;text-underline-offset:3px}
+body.dark a:visited{color:#d7b8e8}
+/* "dark paper": the same layouts and reveals as the dark theme, on a light page - cream
+   canvas, navy type, orange and teal accents and no blue, to match the icon infographics
+   the light NLP lessons are drawn with (slides_kit/infographic.py) */
+body.dark.paper{
+  --field:#FBF8F2; --panel:#FFFFFF; --panel2:#F5F0E6; --cell:#EFEAE0;
+  --rule:#E2DACB; --ink:#2B3550; --white:#1F2A44; --quiet:#5B6478; --dim:#667085;
+  /* teal, orange, purple and wine pass the colour-blind and contrast checks in every pair (dataviz validator,
+     2026-12-22); the -t ones are for text, 4.6:1 or better on the cream page */
+  --teal:#008E8C; --amber:#DD6227; --green:#3F8F4E; --red:#8E2148; --purple:#6F4BA8; --rose:#8E2148;
+  --teal-t:#0B6E70; --amber-t:#B4541F; --green-t:#2F7A3E; --purple-t:#6F4BA8; --rose-t:#8E2148;
+  --serif:Inter,Carlito,"Segoe UI",system-ui,sans-serif;
+  background:#E9E4DA;
+}
+body.dark.paper a{color:#B4541F}
+body.dark.paper a:visited{color:#7D5BA6}
+body.dark.paper .slide{box-shadow:0 8px 30px rgba(31,42,68,.18)}
+body.dark.paper .sequence .frames{border:1px solid var(--rule)}
+body.dark.paper .chip.cut{color:#9A3412}
+body.dark.paper .chip.new{color:#14532D}
+body.dark .slide{background:var(--field);box-shadow:0 10px 44px rgba(0,0,0,.6)}
+body.dark .slide[data-part]{border-left:9px solid var(--accent)}
+body.dark .slide[data-part="1"]{--accent:var(--teal);--accent-t:var(--teal-t)}
+body.dark .slide[data-part="2"]{--accent:var(--amber);--accent-t:var(--amber-t)}
+body.dark .slide[data-part="3"]{--accent:var(--purple);--accent-t:var(--purple-t)}
+body.dark .slide[data-part="4"]{--accent:var(--green);--accent-t:var(--green-t)}
+body.dark .slide[data-part="5"]{--accent:var(--rose);--accent-t:var(--rose-t)}
+
+body.dark h1,body.dark h2{color:var(--white);font-weight:700;letter-spacing:-.005em}
+body.dark h2{font-size:38px;line-height:1.15;margin-bottom:8px}
+body.dark .slide > p.sub{font-style:italic;font-size:19px;line-height:1.4;color:var(--quiet);
+  margin:0 0 15px;max-width:92ch}
+/* the formula slide is the tallest shape and .slide.on centres its content, so anything
+   over 630 spills out of both ends at once. It pays for its subtitle out of its own
+   spacing: a narrower gap so the two columns are wider and wrap less, and a size that
+   keeps the formula on one line. */
+body.dark .fx{margin-bottom:12px;padding:12px 18px;font-size:21px;line-height:1.4}
+body.dark .worked{padding:12px 18px}
+body.dark .row{gap:30px}
+body.dark .worked p,body.dark .col > p{margin-bottom:7px;line-height:1.45}
+body.dark .lead,body.dark .byline{color:var(--quiet)}
+body.dark p b{color:var(--white)}
+body.dark code{background:rgba(141,169,197,.14);color:var(--ink)}
+
+/* the part opener: a pill, the name, one line, and the chips */
+body.dark .divider .n{align-self:flex-start;font-family:var(--serif);font-weight:700;font-size:14px;
+  letter-spacing:.09em;color:var(--field);background:var(--accent-t);border-radius:14px;padding:5px 15px;
+  margin:0}   /* .slide.on is a column flexbox: without align-self the pill stretches */
+body.dark .divider h2{font-size:54px;margin-top:20px}
+body.dark .divider .chips span{background:var(--panel);border-color:var(--rule);color:var(--ink)}
+
+/* every panel is the same object: panel fill, hairline border, rounded */
+body.dark .cards .card,body.dark .example .ex{background:var(--panel);border:1px solid var(--rule);
+  border-top:3px solid var(--accent);border-radius:8px}
+body.dark .cards.warn .card{border-top-color:var(--red)}
+body.dark .cards .card h3,body.dark .compare .cmp h3{color:var(--white);font-weight:700}
+body.dark .cards .card .eyebrow,body.dark .example .ex b{display:table;font-family:var(--serif);
+  font-weight:700;font-size:14px;letter-spacing:.07em;color:#08131f;background:var(--accent);
+  border-radius:10px;padding:3px 10px;margin-bottom:10px}
+body.dark .cards.warn .card .eyebrow{background:var(--red);color:#fff}
+
+body.dark .compare .cmp{background:var(--panel);border:1px solid var(--rule);border-radius:8px;
+  padding:18px 20px;margin-right:16px}
+body.dark .compare .cmp:last-child{margin-right:0}
+body.dark .compare .cmp + .cmp{border-left:1px solid var(--rule)}
+body.dark .compare .cmp:first-child{border-top:3px solid var(--teal)}
+body.dark .compare .cmp:nth-child(2){border-top:3px solid var(--amber)}
+body.dark .compare .cmp:nth-child(3){border-top:3px solid var(--purple)}
+body.dark .compare .cmp .sub{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--teal-t)}
+body.dark .compare .cmp:nth-child(2) .sub{color:var(--amber-t)}
+body.dark .compare .cmp:nth-child(3) .sub{color:var(--purple-t)}
+
+/* numbered rows: the thread and the numbers take the part's accent */
+/* the head (badge, subtitle, define band) costs about a row, so the rows give one back */
+body.dark .steps li{padding-bottom:9px}
+body.dark .steps li p{line-height:1.38}
+body.dark .steps li h3{margin:2px 0 3px}
+body.dark .steps::before{background:var(--rule)}
+body.dark .steps li .n{background:var(--panel);border-color:var(--accent);color:var(--accent-t);font-weight:700}
+body.dark .steps.key li .n{border-color:var(--rule);color:var(--quiet)}
+body.dark .steps li h3{color:var(--white);font-weight:700}
+
+/* the formula, and the worked case beside it in its own panel */
+body.dark .fx{color:var(--white);background:var(--cell);border:1px solid var(--rule);border-radius:8px;
+  padding:18px 22px}
+body.dark .fx em{color:var(--teal-t)}
+body.dark .worked{background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--accent);
+  border-radius:8px;padding:16px 20px}
+body.dark .worked .hd{font-family:var(--serif);font-weight:700;letter-spacing:.07em;color:var(--accent-t)}
+body.dark .big{color:var(--white)}
+
+/* a table is a dark header row over tinted rows */
+body.dark table.t th{color:var(--white);border-bottom:2px solid var(--accent);padding-bottom:10px}
+body.dark table.t td{border-bottom:1px solid var(--rule);color:var(--ink)}
+body.dark table.t tr:nth-child(even) td{background:rgba(141,169,197,.05)}
+body.dark table.t td:first-child{color:var(--accent-t);font-weight:600}
+body.dark table.t td b{color:var(--white)}
+
+/* the line under a shape is the deck's conclusion bar */
+body.dark .slide:not(.pic) > .say{background:var(--panel);border-left:3px solid var(--accent);
+  border-radius:0 6px 6px 0;padding:11px 18px;max-width:none;text-align:left;color:var(--ink);
+  font-size:18px;margin:20px 0 0}   /* .say centres itself with margin:auto; this is a strip */
+
+body.dark .toc{border-top-color:var(--rule)}
+body.dark .toc a{border-bottom-color:var(--rule);color:var(--quiet)}
+body.dark .toc a b{color:var(--white)}
+body.dark .toc a i{color:var(--teal-t)}
+body.dark .toc a:hover,body.dark .toc a:focus-visible{color:var(--white);background:rgba(13,148,136,.12)}
+body.dark .axis{color:var(--dim)}
+body.dark .axis .bar,body.dark .axis span::before{background:var(--rule)}
+body.dark .axis span.at{color:var(--accent-t)}
+body.dark .axis span.at::before{background:var(--accent)}
+body.dark footer{color:var(--dim)}
+body.dark #bar{background:var(--teal)}
+body.dark ul.plain li::before{background:var(--accent)}
+body.dark ul.plain li{color:var(--ink)}
+body.dark .tag{color:var(--quiet)}
+
+/* A figure is the slide. The slide is 1120 x 630, which is exactly 16:9, so a manim frame
+   fills it edge to edge instead of being letterboxed into a 960 x 452 box and scaled to 42%
+   of what it was drawn at. That is where the author's own deck puts its diagrams. */
+body.dark .slide.pic{padding:0;justify-content:center}
+body.dark .slide.pic img,body.dark .slide.pic video{width:100%;height:100%;max-height:none;
+  object-fit:cover;border-radius:0}
+body.dark .slide.pic[data-part]{border-left:0}
+body.dark .slide.pic .axis{display:none}   /* the figure has its own title where the axis sits */
+body.dark .slide.pic > .say{position:absolute;left:0;right:0;bottom:0;margin:0;padding:12px 28px;
+  background:rgba(6,8,15,.82);border-left:9px solid var(--accent);text-align:left;max-width:none}
+
+/* ---- the shapes the author's deck is actually made of --------------------------------
+   A badge saying where in a topic's sequence this slide is, a band holding the sentence
+   that defines the thing, rows of token boxes, a data grid with a colour per column, and
+   a flow of boxes. Dark theme only: these are the NLP decks' vocabulary. */
+
+body.dark .badge{align-self:flex-start;font-family:var(--serif);font-weight:700;font-size:14px;
+  letter-spacing:.09em;color:#08131f;background:var(--accent);border-radius:12px;padding:4px 13px;
+  margin:0 0 8px;text-transform:uppercase}
+body.dark .define{background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--accent);
+  border-radius:0 7px 7px 0;padding:10px 18px;margin:0 0 15px;max-width:none;
+  font-size:19px;line-height:1.45;color:var(--ink);font-style:normal}
+
+/* token boxes: a word, and what a step did to it. Each row is a band with a plain-language
+   label on the left, and a small arrow joins one row to the next, so a slide reads top to
+   bottom as "this, then this". Colours carry the meaning: green kept or good, red removed
+   or bad, teal the word being talked about. */
+body.dark .toks{display:flex;flex-direction:column;gap:6px}
+body.dark .crow{display:flex;align-items:center;gap:18px;background:var(--panel);border:1px solid var(--rule);
+  border-radius:10px;padding:6px 14px;position:relative}
+body.dark .crow + .crow{margin-top:14px}
+body.dark .crow + .crow::before{content:"\2193";position:absolute;top:-19px;left:64px;color:var(--quiet);
+  font-size:18px;line-height:1}
+body.dark .crow .rl{flex:0 0 140px;font-family:var(--sans,inherit);font-size:16px;font-weight:600;
+  color:var(--white);text-align:left;line-height:1.25}
+body.dark .crow .cs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+body.dark .toks .c{font-family:var(--mono);font-size:18px;line-height:1.2;color:var(--ink);
+  background:var(--field);border:1px solid var(--rule);border-radius:7px;padding:5px 11px;
+  display:flex;flex-direction:column;align-items:center;gap:3px}
+body.dark .toks .c i{font-family:inherit;font-style:normal;font-size:14px;letter-spacing:.02em;
+  color:var(--quiet);text-transform:uppercase}
+body.dark .toks .c.hot{background:var(--accent-t);border-color:var(--accent-t);color:var(--field);font-weight:700}
+body.dark .toks .c.hot i{color:inherit}
+body.dark .toks .c.cut{text-decoration:line-through;text-decoration-thickness:2px;color:#fecaca;
+  background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.55)}
+body.dark .toks .c.cut i{text-decoration:none;color:#fca5a5}   /* strike the word, not the label under it */
+body.dark .toks .c.new{background:rgba(34,197,94,.18);border-color:var(--green);color:#bbf7d0;font-weight:600}
+body.dark .toks .c.dim{opacity:.34}
+body.dark .clegend{display:flex;gap:10px;margin-top:8px;align-items:center}
+body.dark .clegend::before{content:"key";font-size:14px;color:var(--quiet);margin-right:4px}
+body.dark .clegend .c{font-size:14px;padding:4px 10px}
+
+/* the data grid: one colour per column, an empty cell for a zero */
+body.dark table.g{border-collapse:separate;border-spacing:5px;margin:0 auto;font-family:var(--mono)}
+body.dark table.g th{font-size:15px;font-weight:700;color:#08131f;background:var(--c);
+  border-radius:5px;padding:6px 14px;text-align:center;line-height:1.15}
+body.dark table.g td{font-size:21px;text-align:center;padding:7px 13px;border-radius:5px;
+  background:var(--cell);color:var(--quiet);border:1px solid var(--rule);min-width:58px}
+body.dark table.g td.on{background:var(--c);color:#08131f;font-weight:700;border-color:var(--c)}
+body.dark table.g td.rh{background:none;border:0;color:var(--ink);font-size:15px;text-align:right;
+  padding-right:10px;min-width:0;white-space:nowrap}
+body.dark .gnote{font-size:16px;color:var(--quiet);margin:11px 0 0;text-align:center;max-width:none}
+
+/* boxes with arrows between them */
+body.dark .flow{display:flex;gap:10px;align-items:stretch;justify-content:center;flex-wrap:wrap}
+body.dark .flow .fb{flex:1 1 0;min-width:0;background:var(--panel);border:1px solid var(--rule);
+  border-top:3px solid var(--accent);border-radius:8px;padding:14px 16px;text-align:center}
+body.dark .flow .fb b{display:block;font-size:19px;font-weight:700;color:var(--white);margin-bottom:6px}
+body.dark .flow .fb span{display:block;font-size:15px;line-height:1.4;color:var(--quiet)}
+body.dark .flow .to{align-self:center;color:var(--accent-t);font-size:26px;flex:0 0 auto}
+
 /* whiteboard: draw on any slide with a mouse, pen or finger */
 #wb{position:fixed;inset:0;width:100vw;height:100vh;z-index:25;pointer-events:none;touch-action:none}
 body.drawing #wb{pointer-events:auto;cursor:crosshair}
@@ -87,6 +381,175 @@ body.drawing #wbar{display:flex}
 #wbar button[data-c]{width:28px;padding:0;background:var(--c)}
 #wbar button[aria-pressed=true]{outline:2px solid #e7edf0;outline-offset:1px}
 
+/* ---- the lighter hand ----------------------------------------------------------------
+   Taken from the course's own live deck: a regular-weight heading rather than a bold one,
+   smaller type with more air under it, and no filled panel where a rule will do. The
+   structure stays - badge, definition, chips, grid - it is only drawn with less ink. */
+body.dark h2{font-weight:400;font-size:31px;letter-spacing:0;margin-bottom:6px}
+body.dark .divider h2{font-weight:400;font-size:46px}
+body.dark h1{font-weight:400}
+body.dark .slide > p.sub{font-size:16px;line-height:1.5;margin-bottom:14px}
+body.dark p,body.dark .tag{font-size:16px;line-height:1.7}
+body.dark .define{background:none;border:0;border-left:2px solid var(--accent);
+  border-radius:0;padding:2px 0 2px 14px;margin:0 0 20px;font-size:17px;line-height:1.6}
+body.dark .badge{background:none;color:var(--accent-t);padding:0;font-size:14px;
+  letter-spacing:.1em;margin-bottom:8px}
+
+body.dark .cards .card{background:none;border:0;border-top:1px solid var(--rule);
+  border-radius:0;padding:13px 16px 0 0}
+body.dark .cards.warn .card{border-top-color:var(--rule)}
+body.dark .cards .card h3,body.dark .compare .cmp h3,body.dark .steps li h3{font-weight:600;font-size:18px}
+body.dark .cards .card .eyebrow,body.dark .example .ex b{background:none;color:var(--accent-t);
+  padding:0;font-size:14px;letter-spacing:.08em;margin-bottom:7px}
+body.dark .cards.warn .card .eyebrow{background:none;color:var(--red)}
+body.dark .cards .card p{font-size:15px;line-height:1.6}
+
+body.dark .compare .cmp{background:none;border:0;border-top:1px solid var(--rule);
+  border-radius:0;padding:13px 22px 0 0;margin-right:0}
+body.dark .compare .cmp + .cmp{border-left:0;padding-left:22px}
+body.dark .compare .cmp:first-child,body.dark .compare .cmp:nth-child(2),
+body.dark .compare .cmp:nth-child(3){border-top:1px solid var(--rule)}
+body.dark .compare .cmp p{font-size:15px;line-height:1.6}
+body.dark .compare .cmp .sub{font-size:14px;letter-spacing:.08em;font-style:normal;text-transform:uppercase}
+
+body.dark .steps li .n{background:none;border:0;color:var(--accent-t);font-weight:400;
+  justify-content:flex-start}
+body.dark .steps::before{display:none}
+body.dark .steps li p{font-size:15px;line-height:1.6}
+
+body.dark .worked{background:none;border:0;border-left:2px solid var(--rule);border-radius:0;
+  padding:2px 0 2px 18px}
+body.dark .fx{background:none;border:0;border-radius:0;padding:0;font-size:22px;color:var(--white)}
+body.dark .flow .fb{background:none;border:0;border-top:1px solid var(--rule);border-radius:0;
+  padding:12px 12px 0;text-align:left}
+body.dark .flow .fb b{font-weight:600;font-size:17px}
+body.dark .flow .fb span{font-size:14px}
+body.dark .example .ex{background:none;border:0;border-top:1px solid var(--rule);border-radius:0}
+body.dark .slide:not(.pic) > .say{background:none;border-left:2px solid var(--accent);
+  border-radius:0;padding:2px 0 2px 14px;font-size:16px;margin-top:18px}
+body.dark table.t td,body.dark table.t th{font-size:15.5px}
+body.dark .divider .chips span{background:none;border-color:var(--rule);color:var(--quiet)}
+
+/* the chapter on one page: three dense columns of term and value */
+body.dark .sheet{display:flex;gap:30px;align-items:flex-start}
+body.dark .sheet .shcol{flex:1;min-width:0;border-top:1px solid var(--rule);padding-top:12px}
+body.dark .sheet .shcol h3{font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent-t);margin:0 0 11px}
+body.dark .sheet .shcol p{display:flex;gap:10px;font-size:14px;line-height:1.45;margin:0 0 8px;
+  max-width:none;align-items:baseline}
+body.dark .sheet .shcol p b{flex:0 0 33%;color:var(--white);font-weight:600;font-family:var(--mono);
+  font-size:14px}
+body.dark .sheet .shcol p span{flex:1;color:var(--quiet)}
+
+/* a figure slide like every other slide: heading and line in type, then the picture in the
+   space that is left - all of it, at whatever size keeps its shape */
+body.dark .slide.fig{justify-content:flex-start}
+body.dark .slide.fig .figbox{flex:1 1 auto;min-height:0;display:flex;align-items:center;
+  justify-content:center;margin-top:6px}
+body.dark .slide.fig .figbox img{width:100%;height:100%;object-fit:contain;display:block;
+  border-radius:6px}  /* small reference diagrams scale up to the space, keeping their shape */
+body.dark .slide.fig > .say{margin-top:14px}
+
+/* a card with a photograph of the thing it is about: the picture first, the words under it,
+   and the credit on the picture where it belongs */
+body.dark .cards .card.has-pic{padding-top:0;overflow:hidden}
+body.dark .cards .card .cpic{position:relative;margin:0 0 12px;height:138px;border-radius:6px;overflow:hidden;
+  background:var(--cell)}
+body.dark .cards .card .cpic img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+body.dark .cards .card .cpic figcaption{position:absolute;right:0;bottom:0;max-width:100%;
+  font-family:var(--serif);font-size:14px;line-height:1.3;color:#fff;background:rgba(0,0,0,.72);
+  padding:2px 6px;border-top-left-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* a diagram with its few words beside it (deck.aside): the words on the left arrive one at
+   a time, the drawing on the right is there from the start, on white like a page */
+body.dark .aside{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:38% 1fr;
+  grid-template-rows:minmax(0,1fr);gap:30px;align-items:center;margin-top:10px}
+body.dark .aside .steps{margin:0}
+body.dark .aside .apic{position:relative;margin:0;height:100%;min-height:0;display:flex;
+  align-items:center;justify-content:center}
+body.dark .aside .apic img{max-width:100%;max-height:100%;object-fit:contain;display:block;
+  border-radius:6px;background:#fff}
+body.dark .aside .apic figcaption{position:absolute;right:0;bottom:-20px;font-family:var(--serif);
+  font-size:14px;color:var(--quiet)}
+
+/* the chapter's new words (deck.glossary): a picture, the word, one plain line */
+body.dark .glossary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px;margin-top:14px}
+body.dark .glossary .gl{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+body.dark .glossary .gl img,body.dark .glossary .gl-none{width:100%;height:64px;object-fit:contain;
+  background:#fff;border-radius:5px;display:block;margin-bottom:8px}
+body.dark .glossary .gl-none{background:var(--cell)}
+body.dark .glossary .gl b{display:block;color:var(--white);font-size:16px;margin-bottom:3px}
+body.dark .glossary .gl p{margin:0;font-size:14px;line-height:1.35;color:var(--quiet)}
+
+/* Learner-paced pictures: one frame at a time, no timer or autoplay. */
+.slide.sequence{justify-content:flex-start}
+.sequence .frames{flex:1;min-height:0;position:relative;background:#fff;border-radius:8px;overflow:hidden}
+.sequence .frames img{display:none;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.sequence .frames img.current{display:block}
+.film .frames video{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;cursor:pointer}
+.filmsteps{list-style:none;display:flex;gap:6px;margin:8px 0 0;padding:0}
+.filmsteps li{flex:1 1 0;min-width:0;font-size:14px;line-height:1.3;padding:5px 8px;border:1px solid var(--rule);
+  border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--quiet)}
+.filmsteps li b{margin-right:6px;color:var(--accent-t);font-weight:600}
+.filmsteps li.current{background:var(--accent-t,var(--mark));color:#fff;border-color:var(--accent-t,var(--mark))}
+.filmsteps li.current b{color:inherit}
+body .slide.film p.filmcap{font-size:14px;line-height:1.4;color:var(--quiet);margin:6px 0 0;max-width:none;
+  min-height:2.8em;text-align:center}
+body .slide.film p.say{margin-top:4px;font-size:18px}
+/* A film takes the slide: the picture on the left, from the heading down to the narration; the definition, every
+   step in full and the caption in a column beside it. z, a double-click or the corner button zooms the slide to the
+   whole screen. */
+body .slide.film.on{display:grid;grid-template-columns:minmax(0,1fr) 232px;column-gap:18px;align-content:stretch;
+  grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto}
+.slide.film > h2,.slide.film > .badge,.slide.film > .sub{grid-column:1 / -1}
+.slide.film > .frames{grid-column:1;grid-row:2 / 6;margin:0;background:var(--field)}
+body.dark .slide.film > .define{grid-column:2;grid-row:2;font-size:14px;line-height:1.4;margin:0 0 8px;padding:6px 10px}
+.slide.film > .filmsteps{grid-column:2;grid-row:3;flex-direction:column;margin:0;gap:4px}
+.slide.film .filmsteps li{flex:none;white-space:normal;font-size:14px;line-height:1.3;padding:4px 9px}
+.slide.film .filmsteps:has(li:nth-child(6)) li{padding:3px 8px;font-size:14px;line-height:1.25}   /* six steps or more */
+body .slide.film p.filmcap{grid-column:2;grid-row:4;text-align:left;margin:8px 0 0;font-size:14px;line-height:1.35;min-height:0}
+body .slide.film p.say{grid-column:1 / -1;grid-row:7;margin-top:10px;font-size:17px}
+/* the key: what each symbol in the film stands for, right under the film (Mayer: words next to the picture) */
+.slide.film > .filmkey{grid-column:1 / -1;grid-row:6;display:flex;flex-wrap:wrap;gap:1px 16px;margin:5px 0 0;
+  font-size:14px;line-height:1.3;color:var(--quiet)}
+.slide.film > .filmkey ~ p.say{margin-top:6px}
+.filmkey div{display:flex;gap:6px}
+.filmkey dt{font-weight:700;color:var(--ink);white-space:nowrap}
+.filmkey dd{margin:0}
+.slide.film:fullscreen .filmkey{font-size:15px}
+.film .frames .filmzoom{position:absolute;top:8px;right:8px;z-index:2;border:1px solid var(--rule);border-radius:6px;
+  background:rgba(255,255,255,.88);color:#16242e;font:600 13px/1 Inter,system-ui,sans-serif;padding:6px 9px;cursor:pointer}
+/* zoomed: the film slide alone, at the screen's own resolution (the browser drops the slide's scale) */
+.slide.film:fullscreen{padding:22px 34px 26px;grid-template-columns:minmax(0,1fr) 300px}
+.slide.film:fullscreen .axis{display:none}
+.slide.film:fullscreen .filmsteps li{font-size:15px}
+body .slide.film:fullscreen p.filmcap{font-size:16px}
+body.grid .film .frames .filmzoom{display:none}
+@media print{.film .frames .filmzoom{display:none}}
+body.grid .sequence .frames img{display:none}
+body.grid .sequence .frames img:last-child{display:block}
+@media print{
+  .sequence .frames img{display:none!important}
+  .sequence .frames img:last-child{display:block!important}
+}
+
+/* ---- progressive reveal -------------------------------------------------------------
+   One idea at a time: a slide's cards, rows and chips arrive on the right arrow rather
+   than all at once, so the room cannot read ahead of the person talking. An element opts
+   in with data-click="n"; deck.py puts those on the repeated children of every shape.
+   Everything is visible in the grid overview, in print, and for a reader who has asked
+   their system for reduced motion. */
+[data-click]{transition:opacity .22s ease}
+body.dark .slide.on [data-click]:not(.shown){opacity:0;pointer-events:none}
+/* the newest point is marked, and the earlier ones stay fully readable - dimming them
+   makes the finished slide, the printed deck and the contact sheet unreadable */
+body.dark .slide.on [data-click].now > h3,body.dark .slide.on [data-click].now > div > h3,
+body.dark .slide.on [data-click].now > b,body.dark .slide.on .crow.now .rl{color:var(--accent-t)}
+body.dark .slide.on .steps li.now .n{color:var(--accent-t);font-weight:700}
+body.grid [data-click],body.grid [data-click]:not(.shown){opacity:1!important}
+@media print{[data-click],[data-click]:not(.shown){opacity:1!important}}
+@media (prefers-reduced-motion:reduce){[data-click]{transition:none}}
+
 body.grid{overflow:auto}
 body.grid #stage{position:static;display:grid;grid-template-columns:repeat(auto-fill,325px);gap:14px;padding:20px;place-items:start}
 body.grid .slide{display:flex!important;transform:scale(.29)!important;transform-origin:top left;
@@ -94,8 +557,10 @@ body.grid .slide{display:flex!important;transform:scale(.29)!important;transform
 body.grid .slide.on{outline:2px solid var(--mark)}
 body.grid #bar{display:none}
 
-@media (max-width:1200px){ body:not(.grid) .slide{transform:scale(.78);transform-origin:center} }
-@media (max-width:940px){ body:not(.grid) .slide{transform:scale(.58)} }
+/* A slide is 1120 x 630 and the window is whatever it is, so it is scaled to fit - up as
+   well as down. It used to only ever scale down, which left a 1120-wide rectangle marooned
+   in the middle of a 1920 screen. fit() sets --scale; the grid overview sets its own. */
+body:not(.grid) .slide{transform:scale(var(--scale,1));transform-origin:center}
 @media print{
   body{overflow:visible;background:#fff;height:auto}
   #stage{position:static;display:block}
@@ -106,221 +571,357 @@ body.grid #bar{display:none}
 :focus-visible{outline:2px solid var(--mark);outline-offset:3px}
 </style>
 </head>
-<body>
+<body class="dark big">
 <div id="stage">
-
-<section class="slide on">
-  <p class="byline">Qafza advanced course, Computer Vision chapter 4</p>
-  <h1>Sessions 1 and 2</h1>
-  <p class="lead" style="margin-top:22px">Morphology, blurring, colour spaces and thresholding &mdash;
-  each function shown doing its work, one step at a time.</p>
+<section class="slide on haspic">
+  <figure class="ph full"><img data-photo="1" src="photos/hoard.jpg" alt=""></figure><small class="cr">a coin hoard: Portable Antiquities Scheme, CC BY-SA 2.0</small>
+  <p class="byline">Qafza course · Computer Vision chapter 4 · sessions 1 and 2</p>
+  <h1>The picture draws its own mask</h1>
+  <p class="lead" data-click="1" style="margin-top:22px">Blur, threshold, morphology: the first half of the coin counter.</p>
   <footer><span>press &rarr; to start, <b>d</b> to draw, <b>b</b> for a whiteboard</span><span>? for every key</span></footer>
+<style>
+/* CV 1-4 (2026-12): a GIF figure is a <video> inside the figure box, sized like an <img> there */
+body.dark .slide.fig .figbox video{width:100%;height:100%;object-fit:contain;display:block;border-radius:6px}
+body.dark .slide.fig .figbox{background:none}
+body.big.dark .slide.fig > p.say{font-size:19px}
+body.big.dark .slide.film .frames video{border-radius:6px}
+</style>
+<aside class="notes" data-h="107a7b7c275a"><div class="notes-en"><p>Chapter 1 promised a program that looks at a photo of coins and prints 24. This chapter builds it.</p> <p>These two sessions make the first half: a mask. A mask is a black picture that is white where the coins are. In chapter 3 we drew a mask by hand. Today the photo makes its own mask, in three steps. We blur, to reduce the noise. We turn the picture black and white, with one yes-or-no question per pixel. Then we clean what is left over.</p> <p>The coins on this slide are a real hoard, found by a man with a metal detector in England. They lie on top of each other, and that is a good warning: at the end of the chapter we will see that coins which touch are still a problem.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الفصل 1 وعدنا ببرنامج بيتطلّع على صورة قطع نقدية وبيطبع 24. هاد الفصل بيبنيه.</p> <p>هالجلستين بيعملوا النص الأول: الـ mask. الـ mask صورة سودا، وبيضا بس محل القطع. بالفصل 3 رسمنا الـ mask بإيدنا. اليوم الصورة بتعمل الـ mask لحالها، بثلاث خطوات. بنعمل blur عشان نقلّل الـ noise. بعدين بنحوّل الصورة أبيض وأسود، بسؤال واحد آه أو لأ لكل pixel. وبعدها بننظّف اللي ضلّ.</p> <p>القطع اللي بالصورة كنز حقيقي، لقاه واحد معه جهاز كشف معادن بإنجلترا. القطع فوق بعضها، وهاد تنبيه منيح: بآخر الفصل رح نشوف إنه القطع اللي بتلمس بعض لسّا مشكلة.</p></div></aside>
+</section>
+
+<section class="slide fig">
+  <h2>A hand-drawn mask covers one coin; the picture can mask all 24</h2>
+  <div class="figbox"><img src="images/bridge_mask.png" alt="A hand-drawn mask covers one coin; the picture can mask all 24"></div>
+  <p class="say" data-click="1">Kernel: a small window that slides over the photo. Blob: one white region. Speck: a tiny blob.</p>
+<aside class="notes" data-h="958e3270757a"><div class="notes-en"><p>On the left is what we could do in chapter 3. We placed a white circle on the first coin and used bitwise_and, so only that coin stays bright. The circle covers 1 of the 24 coins, and we had to choose its centre and its radius ourselves.</p> <p>On the right is where these two sessions end: a mask that covers all 24 coins, and nobody placed a circle. The pixels decided.</p> <p>Three words will come back all the time. A kernel is a small square of numbers that slides over the photo; it looks at the pixels around one pixel. A blob is one white region of a mask. A speck is a blob that is too small to be a coin.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>عاليسار اللي كنا بنقدر نعمله بالفصل 3. حطّينا دائرة بيضا على أول قطعة واستخدمنا bitwise_and، فبس هديك القطعة ضلّت مضوّية. الدائرة بتغطّي 1 من 24 قطعة، وإحنا اللي اخترنا مركزها ونص قطرها.</p> <p>عاليمين وين بنوصل بآخر هالجلستين: mask بتغطّي كل الـ 24 قطعة، وما حدا حطّ ولا دائرة. الـ pixels هي اللي قرّرت.</p> <p>في ثلاث كلمات رح يرجعوا طول الوقت. الـ kernel هو مربع صغير من الأرقام بيزحلق على الصورة، وبيتطلّع على الـ pixels حوالين pixel واحد. الـ blob هي منطقة بيضا وحدة بالـ mask. والـ speck هي blob أصغر من إنها تكون قطعة.</p></div></aside>
+</section>
+
+<section class="slide fig">
+  <h2>You are here: boxes 3 to 5 of the counter</h2>
+  <div class="figbox"><img src="images/spine_4a.png" alt="You are here: boxes 3 to 5 of the counter"></div>
+  <p class="say" data-click="1">One OpenCV call for each box.</p>
+<aside class="notes" data-h="24e154189d8c"><div class="notes-en"><p>This is the coin counter, the same map as in the earlier chapters: seven boxes from a file to the number 24.</p> <p>Boxes 1 and 2 are done. Chapter 2 taught us to read the file and to keep one gray number per pixel. Today we fill boxes 3, 4 and 5, one OpenCV call each: GaussianBlur, adaptiveThreshold and morphologyEx. Look at what each box hands to the next one. The blur gives a softer photo, the threshold gives a black and white picture, and the cleaning removes the small mistakes.</p> <p>Boxes 6 and 7, the contours and the count, wait for sessions 3 and 4.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاد عدّاد القطع، نفس الخريطة اللي بالفصول اللي قبل: سبع مربعات من ملف لحد الرقم 24.</p> <p>المربعين 1 و2 خلّصناهم. الفصل 2 علّمنا نقرأ الملف ونخلّي رقم رمادي واحد لكل pixel. اليوم بنعبّي المربعات 3 و4 و5، كل واحد بدالة OpenCV وحدة: GaussianBlur، وadaptiveThreshold، وmorphologyEx. لاحظوا كل مربع شو بيسلّم للي بعده. الـ blur بيعطي صورة أنعم، والـ threshold بيعطي صورة أبيض وأسود، والتنظيف بيشيل الغلطات الصغيرة.</p> <p>المربعين 6 و7، الحدود والعدّ، بيستنّوا الجلستين 3 و4.</p></div></aside>
 </section>
 
 <section class="slide">
-  <h2>Five parts, one script each</h2>
+  <h2>Five parts, from a noisy photo to a clean mask</h2>
   <nav class="toc">
-    <a href="#3"><i>1</i><span><b>Morphology.</b> Erode, dilate, open, close, gradient, tophat, blackhat. <code>01_morphological.py</code></span></a>
-    <a href="#11"><i>2</i><span><b>Blurring.</b> Average, Gaussian, median, bilateral. <code>02_smoothing_blurring.py</code></span></a>
-    <a href="#18"><i>3</i><span><b>Colour spaces.</b> BGR, HSV, L*a*b*. <code>03_color_spaces.py</code></span></a>
-    <a href="#22"><i>4</i><span><b>Thresholding.</b> One T, five flags, and Otsu. <code>01_simple</code>, <code>02_otsu_thresholding.py</code></span></a>
-    <a href="#26"><i>5</i><span><b>Adaptive threshold.</b> A T for every neighbourhood. <code>03_adaptive_thresholding.py</code></span></a>
+    <a href="#5" data-click="1"><i>1</i><span><b>Blur:</b> reduce the noise</span></a>
+    <a href="#15" data-click="2"><i>2</i><span><b>Colour:</b> another way to make a mask</span></a>
+    <a href="#20" data-click="3"><i>3</i><span><b>Global threshold:</b> one number for the photo (session 2)</span></a>
+    <a href="#26" data-click="4"><i>4</i><span><b>Adaptive threshold:</b> one number for every pixel</span></a>
+    <a href="#33" data-click="5"><i>5</i><span><b>Morphology:</b> remove specks, fill holes</span></a>
   </nav>
-  <p style="margin-top:18px">Press a number to jump to that part. Every picture here was made by running the
-  same OpenCV call the session script runs.</p>
+<aside class="notes" data-h="656e9d4298f9"><div class="notes-en"><p>The five parts follow the counter, with one short stop on the way.</p> <ol><li>Blur: how a small kernel makes the noise weaker before we decide anything.</li> <li>Colour: a mask can also come from a colour, which the gray coins do not need but the final project's shirts do.</li> <li>One threshold: a single number T splits the pixels into coin and table. This is where session 2 starts.</li> <li>Many thresholds: one corner of our table is brighter, so one number is not enough. Every pixel gets its own.</li> <li>Cleaning: erode and dilate remove the specks and fill the holes.</li></ol> <p>Each part begins with something that goes wrong and ends with two or three questions.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الأجزاء الخمسة ماشيين مع العدّاد، مع وقفة قصيرة بالطريق.</p> <ol><li>الـ blur: كيف kernel صغير بيضعّف الـ noise قبل ما نقرّر أي إشي.</li> <li>اللون: الـ mask ممكن كمان تيجي من لون. القطع الرمادية ما بتحتاجه، بس قمصان المشروع النهائي بتحتاجه.</li> <li>threshold واحد: رقم واحد T بيقسم الـ pixels لقطعة وطاولة. من هون بتبلّش الجلسة 2.</li> <li>thresholds كثير: في زاوية من الطاولة أفتح، فرقم واحد ما بيكفّي. كل pixel بيوخذ رقمه.</li> <li>التنظيف: erode وdilate بيشيلوا الـ specks وبيعبّوا الفراغات.</li></ol> <p>كل جزء ببلّش بإشي بيخرب، وبيخلص بسؤالين أو ثلاث.</p></div></aside>
 </section>
 
-<!-- ============================== 1 morphology ============================== -->
-<section class="slide pic" data-part="1">
-  <img src="images/kernels.png" alt="the three structuring element shapes">
-  <p class="say">The <b>structuring element</b> is the shape of the window. Only the cells marked 1 are looked at &mdash; a 5 &times; 5 square reads all 25 cells, the disc 17, the cross only 9.</p>
+<section class="slide haspic divider" data-part="1">
+  <figure class="ph side"><img data-photo="1" src="photos/rain.jpg" alt="city lights out of focus behind a wet window" style="object-position:center"></figure><small class="cr">Bhullargraphic, CC BY-SA 4.0</small>
+  <p class="n">PART 1</p>
+  <h2>Blur: reduce the noise first</h2>
+  <p class="lead" data-click="1">Neighbouring pixels of the same table are not equal: that is noise. A small kernel smooths it.</p>
+  <div class="chips" data-click="2"><span>Average</span><span>Gaussian</span><span>Median</span><span>Bilateral</span></div>
+<aside class="notes" data-h="705116a9e232"><div class="notes-en"><p>Every photo has noise: small random differences in brightness. Neighbouring pixels of the same dark table are not equal: one is 73, the next is 78, the next 84. For our eyes that is nothing. For a yes-or-no question it is a problem, because one pixel lands above the line and its neighbour below it.</p> <p>So before we decide, we calm the picture. Each pixel is replaced by a summary of the pixels around it. There are four ways to make that summary, and they are the four names on this slide.</p> <p>The photo shows a blur made by a lens: the city lights behind the wet window are out of focus, so all their small details are gone and only the big shapes are left. That is what we want for the table and the coins.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>كل صورة فيها noise، يعني فروقات صغيرة عشوائية بالإضاءة. الـ pixels اللي جنب بعض على نفس الطاولة الغامقة مش متساويين: واحد 73، اللي جنبه 78، واللي بعده 84. لعيوننا هاد ولا إشي. بس لسؤال آه أو لأ هاي مشكلة، لأنه pixel بييجي فوق الخط وجاره تحته.</p> <p>عشان هيك قبل ما نقرّر، بنهدّي الصورة. كل pixel بيتبدّل بملخّص عن الـ pixels اللي حواليه. وفي أربع طرق نعمل هالملخّص، وهمّ الأربع أسماء اللي عالسلايد.</p> <p>الصورة هون فيها blur عملته العدسة: أضوية المدينة ورا الشباك المبلول مش بالـ focus، فكل التفاصيل الصغيرة راحت وضلّت بس الأشكال الكبيرة. وهاد اللي بدنا إياه للطاولة والقطع.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="1">
-  <img src="images/structuring.gif" alt="what each structuring element changes, on one pixel and on the whole picture">
-  <p class="say">What that changes: the same erode, the same picture, three shapes. Fewer cells counted means fewer chances to find a dark neighbour, so the <b>cross eats least and the square most</b>.</p>
+<section class="slide sequence film" data-part="1">
+  <h2>A blur slides a kernel over the picture and replaces each pixel by the average</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv4_blur.mp4" poster="images/anim_cv4_blur.jpg" muted playsinline preload="auto" aria-label="A blur slides a kernel over the picture and replaces each pixel by the average"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="The kernel is a square of 3 x 3 pixels."><b>01</b>Nine pixels</li><li data-frame="1" data-t="3.100" title="Add the nine numbers and divide by 9: that is the average."><b>02</b>Add, divide by 9</li><li data-frame="2" data-t="4.800" title="The average becomes the new value of the middle pixel."><b>03</b>Write it in the middle</li><li data-frame="3" data-t="6.500" title="The kernel moves one pixel to the right, and the same sum runs again."><b>04</b>Move one pixel</li><li data-frame="4" data-t="8.200" title="After the whole walk, the sharp step from table to coin is a soft slope."><b>05</b>Every pixel</li><li data-frame="5" data-t="9.900" title="The same call with a 9 x 9 kernel: noise and engraving are gone, and so are the sharp rims."><b>06</b>On the photo</li></ol><p class="filmcap" aria-live="polite">The kernel is a square of 3 x 3 pixels.</p>
+<aside class="notes" data-h="fc06c7b4a08d"><div class="notes-en"><p>The numbers on the left are real pixels of coins.jpg: the dark table on the left side, the bright coin on the right side.</p> <ol><li>The kernel covers nine pixels. The middle one is 77.</li> <li>We add the nine numbers: 932.</li> <li>932 divided by 9 is 104. That becomes the middle pixel of the blurred copy.</li> <li>The kernel moves one pixel to the right and the sum runs again: 140.</li> <li>After the whole walk the jump from about 77 to 200 has become a slope: 104, 140, 180.</li></ol> <p>The last step shows the good and the bad together, with a bigger kernel. The noise is gone, but the rims are soft too. The outer pixels stay empty in the copy because their kernels would need pixels outside the picture.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الأرقام عاليسار pixels حقيقية من coins.jpg: الطاولة الغامقة عالجهة اليسار، والقطعة الفاتحة عاليمين.</p> <ol><li>الـ kernel بيغطّي تسع pixels. اللي بالنص 77.</li> <li>بنجمع التسع أرقام: 932.</li> <li>932 على 9 بيطلع 104. وهاد بيصير الـ pixel اللي بالنص بالنسخة الجديدة.</li> <li>الـ kernel بيتحرّك pixel واحد لليمين وبنعيد نفس الجمع: 140.</li> <li>بعد ما تلف على الكل، القفزة من حوالي 77 لـ 200 صارت نزلة خفيفة: 104، 140، 180.</li></ol> <p>آخر خطوة بتورجي المنيح والعاطل مع بعض، بـ kernel أكبر. الـ noise راح، بس حواف القطع كمان صارت ناعمة. والـ pixels اللي عالأطراف فاضية بالنسخة لأنه الـ kernel تبعها بده pixels من برّا الصورة.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="1">
-  <img src="images/erode.gif" alt="erosion, pixel by pixel">
-  <p class="say">Erode asks every pixel: <b>is anything black near you?</b> If yes, you become black &mdash; so white shapes get thinner.</p>
+<section class="slide sequence film" data-part="1">
+  <h2>GaussianBlur is a weighted average: close neighbours count more</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv4_gauss.mp4" poster="images/anim_cv4_gauss.jpg" muted playsinline preload="auto" aria-label="GaussianBlur is a weighted average: close neighbours count more"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="The same sliding kernel, 5 x 5 this time."><b>01</b>A 5 x 5 kernel</li><li data-frame="1" data-t="3.100" title="The weights fall with distance. The middle counts 36 times more than a corner."><b>02</b>Every pixel, a weight</li><li data-frame="2" data-t="4.800" title="Multiply each pixel by its weight and add: 104, the same as OpenCV."><b>03</b>Multiply and add</li><li data-frame="3" data-t="6.500" title="The pixel is table: 77. The bright coin pulls the plain average up to 115, the Gaussian only to 104."><b>04</b>Compare the averages</li><li data-frame="4" data-t="8.200" title="Both with a 9 x 9 kernel: the Gaussian softens the noise and keeps more of the rim."><b>05</b>On the photo</li></ol><p class="filmcap" aria-live="polite">The same sliding kernel, 5 x 5 this time.</p>
+<aside class="notes" data-h="b26cc2858594"><div class="notes-en"><p>The plain average has a problem: a pixel far away in the kernel counts as much as the one next door. GaussianBlur fixes that with weights.</p> <p>The purple table holds the weights of a 5 x 5 kernel. The middle weight is 0.141 and a corner is only 0.004, so the middle counts 36 times more. All 25 weights add up to 1, so the picture does not get brighter or darker. We multiply each pixel by its weight and add.</p> <p>The pixel in the middle is table, 77, but it sits right beside a bright coin. The plain average mixes in the coin and gives 115. The Gaussian trusts the near pixels more and gives 104, the same number OpenCV gives. On the photo, the coins keep more of their shape. The 0 in the call lets OpenCV choose the spread from the kernel size.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>المعدّل العادي فيه مشكلة: pixel بعيد بالـ kernel وزنه زي اللي جنبك بالزبط. الـ GaussianBlur بيحلّها بالأوزان.</p> <p>الجدول البنفسجي فيه أوزان kernel حجمه 5 x 5. وزن النص 0.141 والزاوية بس 0.004، يعني وزن النص أعلى 36 مرة. والـ 25 وزن مجموعهم 1، عشان الصورة ما تصير أفتح ولا أغمق. بنضرب كل pixel بوزنه وبنجمع.</p> <p>الـ pixel اللي بالنص طاولة، 77، بس قاعد جنب قطعة فاتحة. المعدّل العادي بيخلط القطعة معه وبيعطي 115. الـ Gaussian بيثق بالقريبين أكثر وبيعطي 104، نفس رقم OpenCV. وعالصورة القطع بيضلّ شكلها أوضح. والـ 0 بالدالة بيخلّي OpenCV يختار الانتشار من حجم الـ kernel.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="1">
-  <img src="images/dilate.gif" alt="dilation, pixel by pixel">
-  <p class="say">Dilate asks the opposite: <b>is anything white near you?</b> If yes, you become white &mdash; so white shapes get fatter.</p>
+<section class="slide fig" data-part="1">
+  <h2>Drawn as columns, the Gaussian kernel is a bell; the average kernel is flat</h2>
+  <div class="figbox"><img src="images/gauss_hill.png" alt="Drawn as columns, the Gaussian kernel is a bell; the average kernel is flat"></div>
+  <p class="say" data-click="1">Tall column: a large weight. Each set of 25 adds up to 1.</p>
+<aside class="notes" data-h="5d4ca00fd500"><div class="notes-en"><p>This is the same table of weights, but now every weight is a column. A tall column means a large weight.</p> <p>On the left is cv2.blur with a 5 x 5 kernel. All 25 columns have the same height, 0.040, so the picture is flat. The pixel in the far corner decides as much as the pixel in the middle.</p> <p>On the right is GaussianBlur. The columns make a bell shape. The middle column is 0.141, the ones around it are lower, and the corners are almost on the floor, 0.004. That is all the word Gaussian means here: the weight falls smoothly with the distance.</p> <p>In both pictures the 25 heights add up to 1. A wider bell, which means a bigger sigma, gives a stronger blur, because more far pixels get a real weight.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاد نفس جدول الأوزان، بس هلأ كل وزن صار عمود. العمود الطويل يعني وزن كبير.</p> <p>عاليسار cv2.blur بـ kernel حجمه 5 x 5. كل الـ 25 عمود بنفس الطول، 0.040، فالشكل زي سطح مستوي. الـ pixel اللي بآخر الزاوية بيقرّر قد اللي بالنص بالزبط.</p> <p>عاليمين GaussianBlur. الأعمدة عاملين شكل جرس، bell. عمود النص 0.141، اللي حواليه أقصر، والزوايا تقريباً عالأرض، 0.004. وهاد كل معنى كلمة Gaussian هون: الوزن بينزل شوي شوي مع البعد.</p> <p>بالرسمتين مجموع الـ 25 طول هو 1. وإذا الجرس أعرض، يعني sigma أكبر، الـ blur بيصير أقوى، لأنه pixels بعيدة أكثر بيصير إلها وزن حقيقي.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="1">
-  <img src="images/iterations.gif" alt="eroding and dilating three times">
-  <p class="say"><code>iterations=3</code> simply runs it three times. Three erosions leave 30% of the white;
-  three dilations afterwards bring it back to 99%.</p>
+<section class="slide fig" data-part="1">
+  <h2>A Gaussian blur smears salt-and-pepper noise; the median removes it</h2>
+  <div class="figbox"><img src="images/noise.png" alt="A Gaussian blur smears salt-and-pepper noise; the median removes it"></div>
+  <p class="say" data-click="1">Off: more than 20 levels from the same filter on the clean photo.</p>
+<aside class="notes" data-h="ecd3b5af9a09"><div class="notes-en"><p>The first picture is the clean photo. In the second we spoiled it on purpose: 8% of its pixels became 255 or 0, like dust on a scanner. People call this salt and pepper.</p> <p>A Gaussian cannot remove such a pixel. It is an average, so the 255 goes into the sum and every neighbour gets a share of it. The sharp dots become soft smudges. We counted the pixels that are more than 20 levels away from the same filter on the clean photo: 2,131 of them.</p> <p>The median leaves only 176. It does not average at all, and the next slide shows what it does instead.</p> <p>So the kind of noise decides the filter: a little error everywhere is a job for the Gaussian, and a few completely wrong pixels are a job for the median.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الصورة الأولى هي الصورة النظيفة. بالثانية خرّبناها عن قصد: 8% من الـ pixels صاروا 255 أو 0، زي الغبرة عالـ scanner. بيسمّوها salt and pepper، ملح وفلفل.</p> <p>الـ Gaussian ما بيقدر يشيل هيك pixel. هو معدّل، فالـ 255 بتفوت بالجمع وكل جار بيوخذ منها شوي. النقط الحادّة بتصير لطخات ناعمة. عدّينا الـ pixels اللي بعيدة أكثر من 20 درجة عن نفس الفلتر على الصورة النظيفة: 2,131.</p> <p>الـ median بيخلّي بس 176. هو أصلاً ما بيعمل معدّل، والسلايد الجاي بيورجي شو بيعمل بداله.</p> <p>يعني نوع الـ noise هو اللي بيختار الفلتر: غلط صغير بكل مكان شغل الـ Gaussian، وكم pixel غلط بالمرة شغل الـ median.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="1">
-  <img src="images/open_close.png" alt="opening and closing at three kernel sizes">
-  <p class="say"><b>Opening</b> = erode, then dilate: a speck too small to survive the erosion never comes back.
-  <b>Closing</b> = dilate, then erode: holes fill in, but the specks stay.</p>
+<section class="slide sequence film" data-part="1">
+  <h2>medianBlur sorts the pixels and keeps the median, the middle number</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv4_median.mp4" poster="images/anim_cv4_median.jpg" muted playsinline preload="auto" aria-label="medianBlur sorts the pixels and keeps the median, the middle number"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="We set one table pixel to 255, like a speck of dust."><b>01</b>One wrong pixel</li><li data-frame="1" data-t="3.100" title="Take the nine numbers under the kernel."><b>02</b>Nine numbers</li><li data-frame="2" data-t="4.800" title="Put them in order, small to big. The 255 goes to the end."><b>03</b>Sort them</li><li data-frame="3" data-t="6.500" title="The fifth number is the median: 83. The speck is gone."><b>04</b>Keep the middle</li><li data-frame="4" data-t="8.200" title="The average would be 100: the speck pulls it up by 17."><b>05</b>An average keeps it</li><li data-frame="5" data-t="9.900" title="8% wrong pixels in, clean coins out."><b>06</b>On the photo</li></ol><p class="filmcap" aria-live="polite">We set one table pixel to 255, like a speck of dust.</p>
+<aside class="notes" data-h="cd3878169f79"><div class="notes-en"><p>We set one table pixel to 255 and watch what the median does with it.</p> <ol><li>The kernel collects nine numbers. Eight are between 73 and 87, one is 255.</li> <li>It sorts them from small to big. The 255 moves to the end of the row.</li> <li>It keeps the fifth number, the one in the middle: 83. That is a normal table pixel, so the speck is gone.</li></ol> <p>An average of the same nine numbers would be 100, because the 255 pulls the sum up. In the median the 255 is only one number, and a number at the end of the row changes nothing.</p> <p>On the photo the salt and pepper is gone and the rims are still quite sharp. The coins look a bit flat, though, because small details are also lost when they never reach the middle.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>خلّينا pixel واحد من الطاولة 255، وبنشوف الـ median شو بيعمل فيه.</p> <ol><li>الـ kernel بيجمع تسع أرقام. ثمانية بين 73 و87، وواحد 255.</li> <li>بترتّبهم من الصغير للكبير. الـ 255 بتروح لآخر الصف.</li> <li>بتوخذ الرقم الخامس، اللي بالنص: 83. وهاد pixel طاولة عادي، يعني الـ speck راحت.</li></ol> <p>معدّل نفس التسع أرقام كان بيطلع 100، لأنه الـ 255 بتشدّ المجموع لفوق. بالـ median الـ 255 رقم واحد بس، ورقم بآخر الصف ما بيغيّر إشي.</p> <p>عالصورة، الملح والفلفل راحوا والحواف لسّا حادّة. بس القطع صارت شوي مسطّحة، لأنه التفاصيل الصغيرة كمان بتروح لما ما توصل للنص.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="1">
-  <img src="images/gradient_hats.png" alt="morphological gradient, tophat and blackhat">
-  <p class="say">Gradient keeps only the border. Tophat and blackhat keep what opening and closing
-  threw away: small bright things, and small dark things.</p>
+<section class="slide fig" data-part="1">
+  <h2>Averaging smears the coin's edge; the bilateral filter keeps it sharp</h2>
+  <div class="figbox"><img src="images/edge_smear.png" alt="Averaging smears the coin&#x27;s edge; the bilateral filter keeps it sharp"></div>
+  <p class="say" data-click="1">Edge width: how many pixels the climb needs. The median of 177 rows.</p>
+<aside class="notes" data-h="85e448ba89c9"><div class="notes-en"><p>Blurring has a price, and here we measure it. We take one row of pixels that crosses the rim of a coin and write down its brightness.</p> <p>The black line is the original: the brightness jumps from table to coin in 1 pixel. After cv2.blur with a 9 x 9 kernel, the orange line needs 7 pixels for the same climb. The rim is smeared, so any outline we draw later will be less exact. The Gaussian, in blue, needs 4 pixels and the median, in purple, 2.</p> <p>The green line is bilateralFilter. It removes the noise on both sides and still climbs in 1 pixel.</p> <p>This is not one lucky row. We measured 177 rows on all the coins, and the typical values are the same. The climb is counted from 10% to 90% of the way.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ blur إله ثمن، وهون بنقيسه. بنوخذ صف pixels واحد بيقطع حافة قطعة، وبنكتب إضاءته.</p> <p>الخط الأسود هو الأصل: الإضاءة بتقفز من الطاولة للقطعة بـ 1 pixel. بعد cv2.blur بـ kernel حجمه 9 x 9، الخط البرتقالي بده 7 pixels لنفس الطلعة. الحافة انمسحت، فأي حدود بنرسمها بعدين رح تكون أقل دقّة. الـ Gaussian، بالأزرق، بده 4 pixels والـ median، بالبنفسجي، 2.</p> <p>الخط الأخضر هو bilateralFilter. بيشيل الـ noise من الجهتين ولسّا بيطلع بـ 1 pixel.</p> <p>وهاد مش صف محظوظ. قسنا 177 صف على كل القطع، والأرقام المعتادة طلعت نفسها. والطلعة بنعدّها من 10% لـ 90% من الطريق.</p></div></aside>
 </section>
 
-<section class="slide" data-part="1">
-  <h2>Which morphological operation</h2>
-  <table class="t">
-    <tr><th>you write</th><th>what it does, in one line</th></tr>
-    <tr><td>cv2.erode</td><td>keeps the <b>darkest</b> pixel under the window &mdash; white shrinks</td></tr>
-    <tr><td>cv2.dilate</td><td>keeps the <b>brightest</b> &mdash; white grows</td></tr>
-    <tr><td>cv2.MORPH_OPEN</td><td>erode then dilate &mdash; removes small white specks</td></tr>
-    <tr><td>cv2.MORPH_CLOSE</td><td>dilate then erode &mdash; fills small black holes</td></tr>
-    <tr><td>cv2.MORPH_GRADIENT</td><td>dilate minus erode &mdash; leaves an outline</td></tr>
-    <tr><td>cv2.MORPH_TOPHAT</td><td>image minus opening &mdash; small bright details</td></tr>
-    <tr><td>cv2.MORPH_BLACKHAT</td><td>closing minus image &mdash; small dark details</td></tr>
-  </table>
+<section class="slide fig" data-part="1">
+  <h2>bilateralFilter gives weight only to near and similar pixels</h2>
+  <div class="figbox"><img src="images/bilateral.png" alt="bilateralFilter gives weight only to near and similar pixels"></div>
+  <p class="say" data-click="1">Orange: the pixel we replace. Dark teal: a large weight.</p>
+<aside class="notes" data-h="a656ee46ecd1"><div class="notes-en"><p>How does this filter know where to stop? It asks two questions about each neighbour, and the four squares show them on real pixels at a coin's rim.</p> <p>How near is it? That is the Gaussian's question, and the near cells are dark teal. How alike is it? The orange pixel is a coin, so other coin pixels get a high weight, and the dark table on the left gets almost zero. The final weight is the two weights multiplied. A table pixel right beside the rim is near but not alike, so its weight is almost zero, and the average never crosses the edge.</p> <p>In the call, sigmaSpace sets how far still counts as near and sigmaColor sets how different still counts as alike. We drew this with sigmaSpace 3, so that the nearness is visible; the script uses 21. It is the slowest of the four.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>كيف هالفلتر بيعرف وين يوقف؟ بيسأل سؤالين عن كل جار، والأربع مربعات بيورجوهم على pixels حقيقية من حافة قطعة.</p> <p>قدّيش هو قريب؟ هاد سؤال الـ Gaussian، والقريبين لونهم teal غامق. قدّيش بيشبهني؟ الـ pixel البرتقالي قطعة، فباقي pixels القطعة بيوخذوا وزن عالي، والطاولة الغامقة عاليسار بتوخذ تقريباً صفر. والوزن النهائي هو الوزنين مضروبين ببعض. pixel من الطاولة لازق بالحافة قريب بس ما بيشبه، فوزنه تقريباً صفر، والمعدّل ما بيقطع الحافة أبداً.</p> <p>بالدالة، sigmaSpace بتحدّد لأي بُعد لسّا بنحسبه قريب، وsigmaColor بتحدّد لأي فرق لسّا بنحسبه شبيه. رسمناها بـ sigmaSpace تساوي 3 عشان القُرب يبيّن؛ الـ script بيستخدم 21. والثمن هو الوقت: هاد أبطأ واحد بالأربعة.</p></div></aside>
 </section>
 
-<!-- ============================== 2 blurring ============================== -->
-<section class="slide pic" data-part="2">
-  <img src="images/average.gif" alt="an average blur, window by window">
-  <p class="say">A blur is a sliding window that replaces each pixel with the <b>average</b> of its neighbours.
-  A bigger window gives a softer picture: the script tries 3, 9 and 15.</p>
+<section class="slide fig" data-part="1">
+  <h2>Four blurs, the same photo: pick by the noise you have</h2>
+  <div class="figbox"><img src="images/four_blurs.png" alt="Four blurs, the same photo: pick by the noise you have"></div>
+  <p class="say" data-click="1">The coin counter uses GaussianBlur, 7 x 7.</p>
+<aside class="notes" data-h="660ef3bcecf6"><div class="notes-en"><p>The same animal, the same 9 x 9 kernel, four results. This is the page to come back to when you have a noisy photo.</p> <ul><li>cv2.blur is the simplest. Everything gets soft, also the eye and the back.</li> <li>GaussianBlur is the usual choice for ordinary noise, which books call Gaussian noise. It is softer than the photo but the shape stays clear.</li> <li>medianBlur is for salt and pepper. Edges stay, but the fur turns into flat patches.</li> <li>bilateralFilter smooths the flat areas and keeps the edges, and it is the slowest.</li></ul> <p>Our coin counter uses a GaussianBlur with a 7 x 7 kernel, because the coins only have Gaussian noise. Task 3 lets you test this choice: it scores the filters on two kinds of noise, and the winner changes with the noise.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>نفس الحيوان، ونفس الـ kernel 9 x 9، وأربع نتائج. هاي الصفحة اللي بترجعوا إلها لما يكون عندكم صورة فيها noise.</p> <ul><li>cv2.blur أبسط واحد. كل إشي بيصير ناعم، حتى العين والظهر.</li> <li>GaussianBlur هو الاختيار العادي للـ noise العادي، واسمه بالكتب Gaussian noise. أنعم من الصورة بس الشكل بيضلّ واضح.</li> <li>medianBlur للملح والفلفل. الحواف بتضلّ، بس الفرو بيصير بقع مسطّحة.</li> <li>bilateralFilter بينعّم المناطق المستوية وبيحافظ على الحواف، وهو الأبطأ.</li></ul> <p>عدّاد القطع تبعنا بيستخدم GaussianBlur بـ kernel حجمه 7 x 7، لأنه القطع فيها بس Gaussian noise. والـ task 3 بتخلّيكم تجرّبوا هالاختيار: بتعطي علامة لكل فلتر على نوعين noise، والفائز بيتغيّر حسب الـ noise.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="2">
-  <img src="images/gaussian_weights.png" alt="box weights against Gaussian weights">
-  <p class="say"><code>GaussianBlur</code> is the same average with fairer votes: <b>close neighbours count more</b> than far ones.</p>
+<section class="slide check" data-part="1">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: predict the blur</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>One white 255 among eight 0s: what do a 3 x 3 average and a 3 x 3 median give?</h3><p data-click="1">The average gives 28. The median gives 0.</p></div></li>
+    <li><span class="n">?</span><div><h3>Which blur keeps the coin's edge sharp, and why?</h3><p data-click="2">bilateralFilter: a pixel across the edge looks different, so its weight is almost 0.</p></div></li>
+  </ol>
+<aside class="notes" data-h="c6f11c7bbe8c"><div class="notes-en"><p>The first question is the whole noise lesson in one small sum. Nine numbers: one 255 and eight zeros. The average is 255 divided by 9, which is 28, so a weak gray spot stays. For the median, sort them: eight zeros and then the 255. The fifth number is 0, and the dot is gone.</p> <p>The second question asks for the reason, not only the name. The bilateral filter keeps the rim sharp because a pixel on the other side of the rim looks different, so its weight is almost zero.</p> <p>A common mistake is to think the median always wins. On Gaussian noise every pixel is a little wrong, and there the average is better, because small errors up and down cancel each other.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>السؤال الأول هو كل درس الـ noise بحسبة صغيرة. تسع أرقام: 255 وحدة وثمان أصفار. المعدّل 255 على 9، يعني 28، فبتضلّ نقطة رمادية خفيفة. للـ median رتّبهم: ثمان أصفار وبعدهم الـ 255. الرقم الخامس 0، والنقطة راحت.</p> <p>السؤال الثاني بيسأل عن السبب، مش بس الاسم. الـ bilateral بيخلّي الحافة حادّة لأنه الـ pixel اللي عالجهة الثانية شكله مختلف، فوزنه تقريباً صفر.</p> <p>غلطة بتصير كثير إنه الواحد يفكّر الـ median دايماً بيفوز. بالـ Gaussian noise كل pixel غلطان شوي، وهناك المعدّل أحسن، لأنه الغلطات الصغيرة لفوق ولتحت بتلغي بعض.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="2">
-  <img src="images/gaussian.gif" alt="a Gaussian blur worked out pixel by pixel">
-  <p class="say">The same window walk as <code>cv2.blur</code>, with the weights doing the work: the centre gets <b>36 times</b> the say of a corner. Each sum is checked against <code>cv2.GaussianBlur</code>.</p>
+<section class="slide haspic divider" data-part="2">
+  <figure class="ph side"><img data-photo="1" src="photos/iris.jpg" alt="the black iris, Jordan's national flower" style="object-position:center 18%"></figure><small class="cr">black iris, Jordan: Santiago Martín-Bravo, CC BY 4.0</small>
+  <p class="n">PART 2</p>
+  <h2>Colour: another way to make a mask</h2>
+  <p class="lead" data-click="1">The coins are gray, but a shirt is not. A range of colours makes a mask too.</p>
+  <div class="chips" data-click="2"><span>H</span><span>cv2.inRange</span><span>Red</span></div>
+<aside class="notes" data-h="5ad2c372ad77"><div class="notes-en"><p>The coins are gray, so the counter does not need colour. Many other things do. In the final project you look for a shirt of one colour, and there the colour itself can draw the mask.</p> <p>Chapter 2 already taught the two tools. HSV writes the colour in one number, H. cv2.inRange makes a picture that is white where every number is inside a range, which is exactly a mask. This part adds two things: a proof that H holds the colour and nothing else, and the one colour that needs special care, red.</p> <p>The flower is the black iris, the national flower of Jordan. Its dark purple is easy for us to separate from the green, and that is the job we now give to a range of numbers.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>القطع رمادية، فالعدّاد ما بيحتاج لون. بس أشياء ثانية كثير بتحتاجه. بالمشروع النهائي بتدوّروا على قميص بلون معيّن، وهناك اللون نفسه بيقدر يرسم الـ mask.</p> <p>الفصل 2 علّمنا الأداتين. HSV بيكتب اللون برقم واحد، H. وcv2.inRange بيعمل صورة بيضا محل ما كل الأرقام جوّا مدى معيّن، وهاي بالزبط mask. هاد الجزء بيضيف إشيين: إثبات إنه H فيها اللون وبس، واللون الوحيد اللي بده انتباه، الأحمر.</p> <p>الزهرة هي السوسنة السوداء، الزهرة الوطنية للأردن. لونها البنفسجي الغامق سهل علينا نفصله عن الأخضر، وهاي الشغلة اللي هلأ بنعطيها لمدى من الأرقام.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="2">
-  <img src="images/sharpen.png" alt="a sharpening kernel">
-  <p class="say">Change the numbers and the same window <b>sharpens</b> instead: the centre counts five times and each neighbour
-  counts against it, so every difference from the neighbours gets bigger.</p>
+<section class="slide fig" data-part="2">
+  <h2>Recall chapter 2: HSV keeps the colour in one number, H</h2>
+  <div class="figbox"><img src="images/hsv.png" alt="Recall chapter 2: HSV keeps the colour in one number, H"></div>
+  <p class="say" data-click="1">OpenCV halves the 360 degrees of the colour circle: 0 to 179.</p>
+<aside class="notes" data-h="717dcbc9ff6a"><div class="notes-en"><p>A quick recall from chapter 2. cv2.cvtColor with COLOR_BGR2HSV turns every pixel into three other numbers, and here each one is shown as a gray picture.</p> <ul><li>H is the hue: which colour. The whole field of grass has almost one gray level, in the sun and in the darker spots, because it is one colour.</li> <li>S is the saturation: how pure the colour is. Gray things have an S near 0.</li> <li>V is the value: how bright the pixel is. It looks like a normal black and white photo, with all the light and shadow in it.</li></ul> <p>The bar tells you which number belongs to which colour. OpenCV cuts the 360 degrees of the colour circle in half, so H runs from 0 to 179. Look at the two ends: both are red. That will matter in a moment.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>تذكير سريع من الفصل 2. cv2.cvtColor مع COLOR_BGR2HSV بيحوّل كل pixel لثلاث أرقام ثانية، وهون كل رقم معروض كصورة رمادية.</p> <ul><li>H هي الـ hue: أي لون. كل العشب تقريباً بنفس درجة الرمادي، بالشمس وبالمحلات الأغمق، لأنه لون واحد.</li> <li>S هي الـ saturation: قدّيش اللون صافي. الأشياء الرمادية الـ S تبعتها قريبة من 0.</li> <li>V هي الـ value: قدّيش الـ pixel فاتح. شكلها زي صورة أبيض وأسود عادية، وفيها كل الضو والظل.</li></ul> <p>الشريط بيحكيلكم أي رقم لأي لون. OpenCV بيقسم الـ 360 درجة تبعون دائرة الألوان على 2، فالـ H من 0 لـ 179. شوفوا الطرفين: الثنتين أحمر. وهاد رح يهمّنا كمان شوي.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="2">
-  <img src="images/median.gif" alt="a median blur sorting each window">
-  <p class="say"><code>medianBlur</code> sorts the neighbours and keeps the middle one. A single wrong pixel
-  can never be the middle, so it simply disappears.</p>
+<section class="slide sequence film" data-part="2">
+  <h2>Change only H and every colour moves; light and shadow stay put</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv4_hue.mp4" poster="images/anim_cv4_hue.jpg" muted playsinline preload="auto" aria-label="Change only H and every colour moves; light and shadow stay put"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="The photo as it is. The arrow marks the hue of one grass pixel: H = 41."><b>01</b>The photo</li><li data-frame="1" data-t="3.100" title="Add 30 to every H. Nothing else changes."><b>02</b>H + 30</li><li data-frame="2" data-t="4.800" title="Add 60: the grass turns blue."><b>03</b>H + 60</li><li data-frame="3" data-t="6.500" title="Add 90, half the wheel: every colour becomes its opposite."><b>04</b>H + 90</li><li data-frame="4" data-t="8.200" title="Add 120. The shadows and the ripples never moved: they live in V, not in H."><b>05</b>H + 120</li></ol><p class="filmcap" aria-live="polite">The photo as it is. The arrow marks the hue of one grass pixel: H = 41.</p>
+<aside class="notes" data-h="8e007857ba57"><div class="notes-en"><p>The session script adds a number to H and shows the photo again. We do it four times, 30 more each time, and we never touch S or V.</p> <p>The arrow on the colour bar follows one pixel of the grass. It starts at 41, a yellow green. With 60 more it is blue, with 90 more it is violet. OpenCV counts H from 0 to 179, and after 179 it starts again at 0, because the colours form a circle.</p> <p>Now look at what does not move: the shadows in the grass, the ripples, the bright spots on the water. They live in V. So H is the colour and V is the light.</p> <p>One warning from chapter 2: in a real shadow H does move a little, because the light itself has another colour. So keep the range wide.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ script تبع الجلسة بيزيد رقم على H وبيعرض الصورة كمان مرة. بنعملها أربع مرات، كل مرة 30 زيادة، وما بنلمس لا S ولا V.</p> <p>السهم على شريط الألوان بيتبع pixel واحد من العشب. ببلّش من 41، أخضر مصفرّ. مع 60 زيادة بيصير أزرق، ومع 90 بيصير بنفسجي. OpenCV بيعدّ H من 0 لـ 179، وبعد الـ 179 بيرجع لـ 0، لأنه الألوان دائرة.</p> <p>هلأ شوفوا شو اللي ما تحرّك: الظلال بالعشب، والموجات، واللمعات على المي. هدول ساكنين بـ V. يعني H هي اللون وV هي الضو.</p> <p>تنبيه من الفصل 2: بالظل الحقيقي H بتتحرّك شوي، لأنه الضو نفسه لونه غير. فخلّوا المدى واسع.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="2">
-  <img src="images/bilateral.png" alt="bilateral filter weights next to an edge">
-  <p class="say"><code>bilateralFilter</code> only averages pixels that are <b>close and similar in colour</b>,
-  so flat areas get smooth while edges stay sharp.</p>
+<section class="slide fig" data-part="2">
+  <h2>Red sits at both ends of H, so a red mask needs two ranges</h2>
+  <div class="figbox"><img src="images/red_mask.png" alt="Red sits at both ends of H, so a red mask needs two ranges"></div>
+  <p class="say" data-click="1">Two cv2.inRange masks, joined with cv2.bitwise_or.</p>
+  <small class="cr">Dickelbers, CC BY-SA 3.0</small>
+<aside class="notes" data-h="1b653f708696"><div class="notes-en"><p>Red is the one colour that breaks a simple range. The colours form a circle, and OpenCV cuts that circle exactly at red. So some reds are 1 or 2, and other reds are 178 or 179.</p> <p>The sign is one red to our eyes. With the range 0 to 10 we find 78% of its red, and the top of the sign is full of holes. With the range 170 to 179 we find the other 22%. Neither mask is the sign.</p> <p>The fix is two calls and one join. cv2.inRange runs twice, and cv2.bitwise_or from chapter 3 keeps a pixel if either mask is white. The white letters stay black, as they should, because they are not red.</p> <p>Remember this when you look for a red shirt: two ranges, then bitwise_or.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الأحمر هو اللون الوحيد اللي بيخرّب المدى البسيط. الألوان دائرة، وOpenCV بيقصّ هالدائرة عند الأحمر بالزبط. فشوية من الأحمر رقمه 1 أو 2، وشوية ثانية 178 أو 179.</p> <p>الإشارة لعيوننا أحمر واحد. بالمدى 0 لـ 10 بنلاقي 78% من الأحمر، وفوق الإشارة كلها فراغات. وبالمدى 170 لـ 179 بنلاقي الـ 22% الثانية. ولا وحدة فيهم هي الإشارة.</p> <p>الحل دالتين ووصلة. cv2.inRange مرتين، وبعدها cv2.bitwise_or من الفصل 3 بيخلّي الـ pixel إذا أي mask فيهم بيضا. والحروف البيضا بتضلّ سودا، وهيك الصح، لأنها مش حمرا.</p> <p>تذكّروها لما تدوّروا على قميص أحمر: مداين، وبعدهم bitwise_or.</p></div></aside>
 </section>
 
-<section class="slide" data-part="2">
-  <img src="images/blur_compare.png" alt="four blurs compared" style="width:960px;margin:0 auto 14px;border:0">
-  <table class="t">
-    <tr><th>you write</th><th>what the numbers mean</th></tr>
-    <tr><td>cv2.blur(image, (kX, kY))</td><td>the window's width and height</td></tr>
-    <tr><td>cv2.GaussianBlur(image, (kX, kY), 0)</td><td>the size must be <b>odd</b>; 0 lets OpenCV work out the spread from it</td></tr>
-    <tr><td>cv2.medianBlur(image, k)</td><td>one <b>odd</b> number; the window is k &times; k</td></tr>
-    <tr><td>cv2.bilateralFilter(image, d, sigmaColor, sigmaSpace)</td><td>window diameter, how different a colour may be, how far away still counts</td></tr>
-  </table>
+<section class="slide check" data-part="2">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: a mask from a colour</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>You look for a red shirt. Why is one H range not enough?</h3><p data-click="1">Red is near 0 and near 179: two ranges, then bitwise_or.</p></div></li>
+    <li><span class="n">?</span><div><h3>Why does the coin counter use gray, not colour?</h3><p data-click="2">The coins differ from the table in brightness, not in colour.</p></div></li>
+  </ol>
+<aside class="notes" data-h="f4c32717229f"><div class="notes-en"><p>The first answer is short because red is special. H runs in a circle that OpenCV cuts at red, so a red thing has pixels near 0 and pixels near 179. One range catches only one side. Two ranges, joined with bitwise_or, catch the whole thing. For green, blue or yellow one range is enough.</p> <p>The second answer takes us back to the counter. A colour mask needs a colour, and our coins are gray on a dark table. What separates them is brightness, and one gray number per pixel already holds that. Taking more numbers would only give us more to choose.</p> <p>So pick the number that shows the difference: hue for a shirt, brightness for a coin.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الجواب الأول قصير لأنه الأحمر حالة خاصة. H بتمشي بدائرة وOpenCV بيقصّها عند الأحمر، فالإشي الأحمر فيه pixels قريبة من 0 وpixels قريبة من 179. مدى واحد بيمسك جهة وحدة بس. مداين مع bitwise_or بيمسكوا الكل. للأخضر أو الأزرق أو الأصفر مدى واحد بيكفّي.</p> <p>الجواب الثاني بيرجّعنا للعدّاد. mask اللون بدها لون، وقطعنا رمادية على طاولة غامقة. اللي بيفرّقهم هو الإضاءة، ورقم رمادي واحد لكل pixel فيه هالإشي. أرقام أكثر يعني بس اختيارات أكثر.</p> <p>يعني اختاروا الرقم اللي بيبيّن الفرق: الـ hue للقميص، والإضاءة للقطعة.</p></div></aside>
 </section>
 
-<!-- ============================== 3 colour ============================== -->
-<section class="slide pic" data-part="3">
-  <img src="images/bgr_split.png" alt="the blue, green and red channels">
-  <p class="say"><code>cv2.split</code> gives three grayscale pictures. <b>Bright means a lot</b> of that colour.</p>
+<section class="slide haspic divider" data-part="3">
+  <figure class="ph side"><img data-photo="1" src="photos/camel.jpg" alt="a dark camel against a bright evening sky" style="object-position:72% center"></figure><small class="cr">AMA BAYA, CC BY-SA 4.0</small>
+  <p class="n">PART 3</p>
+  <h2>Session 2: one global threshold splits coin from table</h2>
+  <p class="lead" data-click="1">One question for every pixel: are you brighter than T?</p>
+  <div class="chips" data-click="2"><span>cv2.threshold</span><span>Flags</span><span>Otsu</span></div>
+<aside class="notes" data-h="6969dc7aa4bc"><div class="notes-en"><p>Session 2 starts here, with the step that makes the mask.</p> <p>The tool is called a threshold. It is one number, T, and one question for every pixel: are you brighter than T? If yes, the pixel becomes white, 255. If no, it becomes black, 0. After that there is no gray left.</p> <p>The camel shows why this can work. It is almost completely dark and the sky behind it is bright, so one line between dark and bright cuts its back, neck and head out of the sky. Its legs stand on dark sand, so they are lost: one number is not always enough. Our coins are the other way round: bright things on a dark table.</p> <p>Two questions remain for this part. What happens when we move T? And who should choose it?</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الجلسة 2 بتبلّش من هون، بالخطوة اللي بتعمل الـ mask.</p> <p>الأداة اسمها threshold. هي رقم واحد، T، وسؤال واحد لكل pixel: إنت أفتح من T؟ إذا آه، الـ pixel بيصير أبيض، 255. إذا لأ، بيصير أسود، 0. وبعدها ما بيضلّ رمادي.</p> <p>الجمل بيورجي ليش هاد ممكن يزبط. تقريباً كلّه غامق والسما وراه فاتحة، فخط واحد بين الغامق والفاتح بيقصّ ظهره ورقبته وراسه من السما. بس رجليه على رمل غامق، فبيضيعوا: رقم واحد مش دايماً بيكفّي. قطعنا بالعكس: أشياء فاتحة على طاولة غامقة.</p> <p>بيضلّ سؤالين لهاد الجزء. شو بيصير لما نحرّك T؟ ومين لازم يختاره؟</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="3">
-  <img src="images/hsv.png" alt="hue, saturation and value channels">
-  <p class="say">HSV keeps the colour (H) apart from its strength (S) and its brightness (V) &mdash;
-  which is why it is the space to <b>pick a colour</b> in.</p>
+<section class="slide sequence film" data-part="3">
+  <h2>One question for every pixel: is it brighter than T?</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv4_sweep.mp4" poster="images/anim_cv4_sweep.jpg" muted playsinline preload="auto" aria-label="One question for every pixel: is it brighter than T?"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="T = 50, too low. The table turns white too: 78% of the picture."><b>01</b>T = 50</li><li data-frame="1" data-t="3.100" title="T = 190, too high. Almost nothing passes."><b>02</b>T = 190</li><li data-frame="2" data-t="4.800" title="T = 75, still too low. A third of the table is white too."><b>03</b>T = 75</li><li data-frame="3" data-t="6.500" title="T = 150, still too high. The darker coins break up."><b>04</b>T = 150</li><li data-frame="4" data-t="8.200" title="T = 103, in between: most coins stand alone. Only the bright corner is wrong."><b>05</b>T = 103</li></ol><p class="filmcap" aria-live="polite">T = 50, too low. The table turns white too: 78% of the picture.</p>
+<aside class="notes" data-h="590436c9d410"><div class="notes-en"><p>The chart on the right is a histogram. For each brightness from 0 to 255 it shows how many pixels have it. The dark table makes the bars on the left, and the bright coins make the bars on the right. The orange line is T, and the teal bars are the pixels that pass.</p> <ul><li>T = 50: 78% of the picture is white. The table passed too.</li> <li>T = 190: 2%. Almost nothing is left.</li> <li>T = 75: 58%, still a lot of table.</li> <li>T = 150: 19%. The darker coins break into pieces.</li> <li>T = 103: 42%. Most coins stand alone.</li></ul> <p>So a low T lets the table in, and a high T loses coins. The call is cv2.threshold(blur, T, 255, cv2.THRESH_BINARY). It returns two things: the T it used, and the picture.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الرسمة عاليمين هي histogram. لكل إضاءة من 0 لـ 255 بتورجي كم pixel عنده هالإضاءة. الطاولة الغامقة هي الأعمدة عاليسار، والقطع الفاتحة هي الأعمدة عاليمين. الخط البرتقالي هو T، والأعمدة الـ teal هي الـ pixels اللي نجحوا.</p> <ul><li>T = 50: 78% من الصورة أبيض. الطاولة كمان نجحت.</li> <li>T = 190: 2%. تقريباً ما ضلّ إشي.</li> <li>T = 75: 58%، لسّا في طاولة كثير.</li> <li>T = 150: 19%. القطع الأغمق بتتكسّر.</li> <li>T = 103: 42%. أغلب القطع لحالها.</li></ul> <p>يعني T واطي بيفوّت الطاولة، وT عالي بيضيّع القطع. الدالة هي cv2.threshold(blur, T, 255, cv2.THRESH_BINARY)، وبترجّع إشيين: الـ T اللي استخدمته، والصورة.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="3">
-  <img src="images/hue.gif" alt="rotating the hue of a photo">
-  <p class="say">Only H changes here. The light and the shadows stay exactly where they were &mdash;
-  proof that <b>H holds the colour and nothing else</b>.</p>
+<section class="slide fig" data-part="3">
+  <h2>The flag decides what the answer looks like</h2>
+  <div class="figbox"><img src="images/flags.png" alt="The flag decides what the answer looks like"></div>
+  <p class="say" data-click="1">Graphs: brightness before runs across, the answer runs up. In a mask, the thing you look for is white.</p>
+<aside class="notes" data-h="33b40426757e"><div class="notes-en"><p>The question is always the same: brighter than T? The flag decides what to write as the answer.</p> <p>Read the small graphs like this: the brightness that goes in runs from left to right, and the answer that comes out goes up. The orange line is T, 103.</p> <ul><li>THRESH_BINARY jumps from 0 up to 255 at T. Bright things become white, and that is right for our coins.</li> <li>THRESH_BINARY_INV jumps down. It is for dark things on a bright background, like ink on paper, because the thing we look for must be white.</li> <li>THRESH_TOZERO is 0 up to T and then follows the input. The bright pixels stay as they were. That is not a mask, it is a photo without its table.</li></ul> <p>In all three the top left corner of the table gets the same answer as the coins. Keep it in mind.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>السؤال دايماً نفسه: أفتح من T؟ والـ flag بيقرّر شو نكتب كجواب.</p> <p>الرسمات الصغيرة بتنقرأ هيك: الإضاءة اللي بتفوت ماشية من اليسار لليمين، والجواب اللي بيطلع لفوق. والخط البرتقالي هو T، 103.</p> <ul><li>THRESH_BINARY بيقفز من 0 لـ 255 عند T. الأشياء الفاتحة بتصير بيضا، وهاد الصح لقطعنا.</li> <li>THRESH_BINARY_INV بيقفز لتحت. هاد لأشياء غامقة على خلفية فاتحة، زي الحبر عالورق، لأنه الإشي اللي بندوّر عليه لازم يكون أبيض.</li> <li>THRESH_TOZERO بيضلّ 0 لحد T وبعدها بيمشي مع الأصل. الـ pixels الفاتحة بتضلّ زي ما هي. هاي مش mask، هاي صورة بدون طاولتها.</li></ul> <p>بالثلاثة زاوية الطاولة فوق عاليسار أخذت نفس جواب القطع. خلّوها ببالكم.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="3">
-  <img src="images/lab.png" alt="the L, a and b channels">
-  <p class="say">L*a*b* keeps lightness in L* and puts colour on two axes: <b>green to red</b>, and <b>blue to yellow</b>.</p>
+<section class="slide sequence film" data-part="3">
+  <h2>You do not guess T: Otsu tries every T and keeps the best split</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv4_otsu.mp4" poster="images/anim_cv4_otsu.jpg" muted playsinline preload="auto" aria-label="You do not guess T: Otsu tries every T and keeps the best split"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="The dark table is on the left, the bright coins on the right. Where is the best cut?"><b>01</b>Two groups</li><li data-frame="1" data-t="3.100" title="Each T makes two groups. The dots are their averages. Score: 71 of 100."><b>02</b>Try T = 60</li><li data-frame="2" data-t="4.800" title="Another T, another score: 71. The score is high when the averages are far apart and both groups are big."><b>03</b>Try T = 150</li><li data-frame="3" data-t="6.500" title="The curve is the score of every T from 0 to 255."><b>04</b>Try every T</li><li data-frame="4" data-t="8.200" title="The top of the curve is T = 103. OpenCV returns the same number."><b>05</b>Keep the best</li><li data-frame="5" data-t="9.900" title="The coins come out. But at the top left the table came out white too."><b>06</b>Look at the corner</li></ol><p class="filmcap" aria-live="polite">The dark table is on the left, the bright coins on the right. Where is the best cut?</p>
+<aside class="notes" data-h="5cc662700cc4"><div class="notes-en"><p>We do not want to choose T by eye for every photo. Otsu's method chooses it from the histogram.</p> <p>Every T cuts the pixels into a dark group and a bright group. The two black dots are the averages of the groups. The score is high when the averages are far apart and both groups are big. T = 60 gets 71 out of 100, and T = 150 gets 71. Then we try all 256 values and draw the score of each one. The top of the curve is T = 103, and OpenCV returns the same number.</p> <p>In the call you join two flags: cv2.THRESH_BINARY | cv2.THRESH_OTSU. The T you pass is ignored, so people write 0.</p> <p>The last step shows the problem that is left. In the top left corner the table itself is brighter than 103, so it joined the coins.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>ما بدنا نختار T بالعين لكل صورة. طريقة Otsu بتختاره من الـ histogram.</p> <p>كل T بيقصّ الـ pixels لمجموعة غامقة ومجموعة فاتحة. النقطتين السود هم معدّل كل مجموعة. الـ score بيكون عالي لما المعدّلين بعاد عن بعض والمجموعتين كبار. T = 60 بياخذ 71 من 100، وT = 150 بياخذ 71. بعدين بنجرّب كل الـ 256 قيمة وبنرسم الـ score لكل وحدة. أعلى نقطة عند T = 103، وOpenCV بيرجّع نفس الرقم.</p> <p>بالدالة بنوصل flags ثنتين: cv2.THRESH_BINARY | cv2.THRESH_OTSU. والـ T اللي بتعطيه إنت بينلغي، عشان هيك بيكتبوا 0.</p> <p>آخر خطوة بتورجي المشكلة اللي ضلّت. بالزاوية فوق عاليسار الطاولة نفسها أفتح من 103، فانضمّت للقطع.</p></div></aside>
 </section>
 
-<!-- ============================== 4 thresholding ============================== -->
-<section class="slide pic" data-part="4">
-  <img src="images/thr_sweep.gif" alt="moving the threshold across the histogram">
-  <p class="say">Thresholding is <b>one yes-or-no question per pixel</b>. Move T and the answer changes;
-  the histogram shows how many pixels change sides.</p>
+<section class="slide fig" data-part="3">
+  <h2>Blur before you threshold: 73 specks become 5</h2>
+  <div class="figbox"><img src="images/blur_first.png" alt="Blur before you threshold: 73 specks become 5"></div>
+  <p class="say" data-click="1">Both with T = 103. Orange rings: the specks.</p>
+<aside class="notes" data-h="592e031e6b5d"><div class="notes-en"><p>Both masks use the same T, 103. The only difference is whether we blurred first.</p> <p>On the left we asked the raw photo. Every orange ring is a speck, a white blob too small to be a coin. There are 73 of them. Most sit where the brightness of the table is close to T: there the noise decides, and one pixel says yes while its neighbour says no. The coins are also full of small black scratches, because the dark lines of the engraving fall below T.</p> <p>On the right the 7 x 7 Gaussian ran first. The noise is weaker, so only 5 specks are left, and the coins are almost solid.</p> <p>That is why blur is box 3 and black and white is box 4, and not the other way round. A stronger blur is not better: it smears the rims, and close coins start to join.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ masks الثنتين بنفس الـ T، 103. الفرق الوحيد إذا عملنا blur قبل ولا لأ.</p> <p>عاليسار سألنا الصورة الخام. كل دائرة برتقالية هي speck، blob بيضا أصغر من قطعة. في منهم 73. أغلبهم محل ما إضاءة الطاولة قريبة من T: هناك الـ noise هو اللي بيقرّر، pixel بيحكي آه وجاره بيحكي لأ. والقطع كمان مليانة خدوش سودا صغيرة، لأنه خطوط النقش الغامقة بتنزل تحت T.</p> <p>عاليمين الـ Gaussian 7 x 7 اشتغل أول. الـ noise خفّ، فضلّ بس 5 specks، والقطع تقريباً معبّاية.</p> <p>عشان هيك الـ blur مربع 3 والأبيض والأسود مربع 4، مش العكس. وblur أقوى مش أحسن: بيمسح الحواف، والقطع القريبة ببلّشوا يلزقوا ببعض.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="4">
-  <img src="images/thr_types.gif" alt="the five threshold flags as T moves">
-  <p class="say">The flag decides what the answer looks like. Each graph shows what <b>every input value</b> is turned into.</p>
+<section class="slide check" data-part="3">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: predict the threshold</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>Raise T from 103 to 150: more white, or less?</h3><p data-click="1">Less: from 42% to 19% of the picture.</p></div></li>
+    <li><span class="n">?</span><div><h3>What happens if you skip the blur?</h3><p data-click="2">The noise decides: 73 specks instead of 5.</p></div></li>
+  </ol>
+<aside class="notes" data-h="05fd6e6679fa"><div class="notes-en"><p>The first question checks that we can read the histogram. When T moves to the right, fewer bars are on its bright side, so fewer pixels pass. The white part falls from 42% to 19%, and the darker coins break into pieces.</p> <p>The second question is about the order of the steps. Without the blur, the noise decides for the pixels near T, and we get 73 specks instead of 5. Every speck is a blob, and later we count blobs. So a wrong mask now is a wrong count at the end.</p> <p>One thing is still wrong even with the best T and a blur: the bright corner of the table. The next part is about that corner.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>السؤال الأول بيتأكّد إنه بنعرف نقرأ الـ histogram. لما T يتحرّك لليمين، بيضلّ أعمدة أقل عالجهة الفاتحة، فـ pixels أقل بينجحوا. الأبيض بينزل من 42% لـ 19%، والقطع الأغمق بتتكسّر.</p> <p>السؤال الثاني عن ترتيب الخطوات. بدون blur، الـ noise هو اللي بيقرّر للـ pixels القريبة من T، وبيطلع 73 specks بدل 5. وكل speck هي blob، وإحنا بعدين بنعدّ blobs. يعني mask غلط هلأ هي عدد غلط بالآخر.</p> <p>ولسّا في إشي غلط حتى مع أحسن T ومع blur: الزاوية الفاتحة من الطاولة. الجزء الجاي عن هالزاوية.</p></div></aside>
 </section>
 
-<section class="slide" data-part="4">
-  <h2>The flags, and what each one changes</h2>
-  <table class="t">
-    <tr><th>you write</th><th>what happens to a pixel</th></tr>
-    <tr><td>cv2.THRESH_BINARY</td><td>brighter than T becomes <b>255</b>, the rest <b>0</b></td></tr>
-    <tr><td>cv2.THRESH_BINARY_INV</td><td>the other way round &mdash; for dark things on a bright background, like ink on paper</td></tr>
-    <tr><td>cv2.THRESH_TRUNC</td><td>above T is <b>cut down to T</b>; below is untouched</td></tr>
-    <tr><td>cv2.THRESH_TOZERO</td><td>below T becomes <b>0</b>; above keeps its value</td></tr>
-    <tr><td>cv2.THRESH_TOZERO_INV</td><td>above T becomes <b>0</b>; below keeps its value</td></tr>
-    <tr><td>| cv2.THRESH_OTSU</td><td>added to any of these, OpenCV <b>picks T for you</b> &mdash; and ignores the T you passed, so pass 0</td></tr>
-  </table>
-  <p style="margin-top:14px">&ldquo;Brighter than T&rdquo; means strictly greater: a pixel exactly equal to T counts as not brighter.</p>
+<section class="slide haspic divider" data-part="4">
+  <figure class="ph side"><img data-photo="1" src="photos/siq.jpg" alt="sun and shadow on the rock of the Siq, Petra" style="object-position:center 85%"></figure><small class="cr">the Siq, Petra: Dosseman, CC BY-SA 4.0</small>
+  <p class="n">PART 4</p>
+  <h2>When one global threshold fails</h2>
+  <p class="lead" data-click="1">One corner of our table is as bright as a coin. One T cannot be right everywhere.</p>
+  <div class="chips" data-click="2"><span>adaptiveThreshold</span><span>blockSize</span><span>C</span></div>
+<aside class="notes" data-h="5dc420b8535a"><div class="notes-en"><p>Light is almost never even. In this photo of the Siq, the way into Petra, the same rock is bright gold where the sun reaches it and nearly black where it does not. If we ask "is it bright?", we find the sun, not the rock.</p> <p>Our coins have the same problem in a small way. The lamp was nearer to the top left, so the table there is as bright as a dark coin somewhere else. One T for the whole photo cannot be right in both places.</p> <p>The idea of this part is simple. We stop asking "is this pixel bright?" and start asking "is it brighter than the pixels around it?" Then every pixel gets its own T.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الضو تقريباً عمره ما بيكون متساوي. بهالصورة من السيق، الطريق لجوّا البترا، نفس الصخر ذهبي محل ما الشمس بتوصل، وتقريباً أسود محل ما ما بتوصل. إذا سألنا "هل هو فاتح؟"، بنلاقي الشمس، مش الصخر.</p> <p>قطعنا عندها نفس المشكلة بشكل أصغر. اللمبة كانت أقرب لفوق عاليسار، فالطاولة هناك فاتحة زي قطعة غامقة بمكان ثاني. T واحد لكل الصورة ما بيقدر يكون صح بالمكانين.</p> <p>فكرة هاد الجزء بسيطة. بنبطّل نسأل "هل هالـ pixel فاتح؟" وبنبلّش نسأل "هل هو أفتح من اللي حواليه؟" وهيك كل pixel بيوخذ T لحاله.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="4">
-  <img src="images/otsu.gif" alt="Otsu trying every threshold">
-  <p class="say">You do not guess T. Otsu tries all of them and keeps the one that separates dark from bright best &mdash;
-  on <code>coins01.png</code> that is <b>191</b>, exactly what <code>cv2.threshold</code> returns.</p>
+<section class="slide fig" data-part="4">
+  <h2>One T cannot suit uneven light: Otsu joins the corner to the coins</h2>
+  <div class="figbox"><img src="images/one_t_fails.png" alt="One T cannot suit uneven light: Otsu joins the corner to the coins"></div>
+  <p class="say" data-click="1">Orange: one blob, as big as nine coins.</p>
+<aside class="notes" data-h="f74b15db3d3a"><div class="notes-en"><p>The orange frame marks the bright corner. The table there is brighter than 103, so with one T it turns white and joins the coins next to it. The orange region is a single blob of 13,554 pixels. A normal coin has about 1,506, so this blob is as big as nine coins.</p> <p>If we count the blobs that are big enough to be a coin, we get 22, but there are 24 coins.</p> <p>Moving T does not help. A higher T removes the corner but breaks the dark coins, and we saw that at 150. A lower T lets in more table.</p> <p>On the right every pixel had its own T. The corner is gone and 24 blobs are coin-sized, one for each coin. The last coin has a small tail: that is table beside the black edge of the photo, and session 4 comes back to it.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الإطار البرتقالي بيعلّم الزاوية الفاتحة. الطاولة هناك أفتح من 103، فمع T واحد بتصير بيضا وبتلزق بالقطع اللي جنبها. المنطقة البرتقالية blob وحدة فيها 13,554 pixels. القطعة العادية فيها حوالي 1,506، يعني هالـ blob قد تسع قطع.</p> <p>إذا عدّينا الـ blobs اللي كبيرة كفاية تكون قطعة، بيطلع 22، بس القطع 24.</p> <p>تحريك T ما بيفيد. T أعلى بيشيل الزاوية بس بيكسّر القطع الغامقة، وهاد شفناه عند 150. وT أوطى بيفوّت طاولة أكثر.</p> <p>عاليمين كل pixel كان إله T لحاله. الزاوية راحت و24 blobs بحجم قطعة، وحدة لكل قطعة. آخر قطعة إلها ذيل صغير: هاي طاولة جنب الحافة السودا تبعت الصورة، وبالجلسة 4 بنرجعلها.</p></div></aside>
 </section>
 
-<!-- ============================== 5 adaptive ============================== -->
-<section class="slide pic" data-part="5">
-  <img src="images/adaptive_compare.png" alt="simple, Otsu and adaptive thresholds on an unevenly lit page">
-  <p class="say">When one corner of the page is darker than another, <b>no single T works</b>:
-  the dark corner turns to solid ink and the bright corner loses its text.</p>
+<section class="slide sequence film" data-part="4">
+  <h2>adaptiveThreshold gives every pixel its own T, from its own neighbourhood</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv4_adaptive.mp4" poster="images/anim_cv4_adaptive.jpg" muted playsinline preload="auto" aria-label="adaptiveThreshold gives every pixel its own T, from its own neighbourhood"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="The block is 101 x 101 pixels. Its average is 78, so T is 83 here. The pixel is 132: coin."><b>01</b>A dark place</li><li data-frame="1" data-t="3.100" title="This is table, but bright: 110. Otsu&#x27;s 103 called it coin. Its own T is 122: table."><b>02</b>The bright corner</li><li data-frame="2" data-t="4.800" title="The coin beside it is 164, brighter than its own T of 119: coin."><b>03</b>A coin in that corner</li><li data-frame="3" data-t="6.500" title="Do it for every pixel, and all 24 coins stand alone."><b>04</b>Every pixel, its own T</li></ol><p class="filmcap" aria-live="polite">The block is 101 x 101 pixels. Its average is 78, so T is 83 here. The pixel is 132: coin.</p>
+<aside class="notes" data-h="2a4c9efab95c"><div class="notes-en"><p>adaptiveThreshold looks at a big window, the block, around each pixel, 101 x 101, and takes the average. T is that average plus 5. A pixel must be clearly brighter than its own neighbourhood.</p> <ol><li>Down in the dark part the average is 78, so T is 83. This pixel is 132: coin.</li> <li>In the bright corner this pixel is table, but it is 110. Otsu's 103 called it coin. Its own T is 122, so now it is table.</li> <li>A coin close to that corner is 164, over its own T of 119: coin.</li></ol> <p>Why plus 5 when the call says -5? OpenCV computes average minus C, and minus minus 5 is plus 5. Without this margin, flat table would split half and half, because half of its pixels are a little over their average.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>adaptiveThreshold بيتطلّع على window كبيرة، اسمها block، حوالين كل pixel، 101 x 101، وبيوخذ المعدّل. T هو هالمعدّل زائد 5. يعني الـ pixel لازم يكون أفتح بوضوح من اللي حواليه.</p> <ol><li>تحت بالجزء الغامق المعدّل 78، فـ T هو 83. وهالـ pixel 132: قطعة.</li> <li>بالزاوية الفاتحة هالـ pixel طاولة، بس قيمته 110. الـ 103 تبع Otsu حكت عنه قطعة. T تبعه لحاله 122، فهلأ هو طاولة.</li> <li>قطعة قريبة من هالزاوية 164، فوق T تبعها 119: قطعة.</li></ol> <p>ليش زائد 5 والدالة مكتوب فيها -5؟ OpenCV بيحسب المعدّل ناقص C، وناقص ناقص 5 هي زائد 5. وبدون هالهامش الطاولة المستوية بتنقسم نص بنص، لأنه نص الـ pixels أعلى شوي من معدّلهم.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="5">
-  <img src="images/adaptive.gif" alt="adaptive threshold computing a local T">
-  <p class="say"><code>adaptiveThreshold</code> works out a separate T for every pixel:
-  <b>the average of its 21 &times; 21 neighbourhood, minus C</b>.</p>
+<section class="slide fig" data-part="4">
+  <h2>blockSize sets how local the comparison is; C sets how strict</h2>
+  <div class="figbox"><img src="images/knobs.png" alt="blockSize sets how local the comparison is; C sets how strict"></div>
+<aside class="notes" data-h="ffd38506d65f"><div class="notes-en"><p>Two numbers are left for us to choose, and we can choose them by counting. Each picture is one pair of settings, with its number of blobs and how many of them are big enough to be a coin.</p> <p>Go down a column to change blockSize, the size of the window. With 11 the window fits inside a coin, so the middle of a coin is not brighter than its surroundings and turns black. With 51 there are still some holes. With 101 the window always sees coin and table, and the coins stay whole. Our coins are about 46 pixels wide: take at least twice that.</p> <p>Go along a row to change C, the margin. With 0 there are 40 blobs, so many specks pass. With -15 there are fewer specks, but the coins begin to lose pixels. We take -5, the green frame, and clean the rest later.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بيضلّ رقمين إحنا بنختارهم، وبنقدر نختارهم بالعدّ. كل صورة هي زوج أرقام، ومعها كم blob طلع وكم واحد منهم كبير كفاية يكون قطعة.</p> <p>انزلوا مع العمود بيتغيّر blockSize، حجم الـ window. مع 11 الـ window بتفوت كلها جوّا القطعة، فنص القطعة مش أفتح من اللي حواليه وبيصير أسود. مع 51 لسّا في شوية فراغات. ومع 101 الـ window دايماً شايفة قطعة وطاولة، والقطع بتضلّ كاملة. قطعنا عرضها حوالي 46 pixels، فخذوا على الأقل ضعف العرض.</p> <p>امشوا مع الصف بيتغيّر C، الهامش. مع 0 في 40 blobs، يعني specks كثير بيمرقوا. مع -15 الـ specks أقل، بس القطع بتبلّش تخسر pixels. بنوخذ -5، الإطار الأخضر، وبننظّف الباقي بعدين.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="5">
-  <img src="images/adaptive_params.png" alt="blockSize and C compared">
-  <p class="say">Mean or Gaussian average, how big the neighbourhood is, and how strict to be &mdash; the three choices you make.</p>
+<section class="slide fig" data-part="4">
+  <h2>The famous example: one T loses half a sudoku, a T per pixel keeps it</h2>
+  <div class="figbox"><img src="images/sudoku.png" alt="The famous example: one T loses half a sudoku, a T per pixel keeps it"></div>
+  <small class="cr">photo: OpenCV samples, Apache-2.0</small>
+<aside class="notes" data-h="27f480e3f7b0"><div class="notes-en"><p>This is the example that almost every OpenCV course uses, from OpenCV's own tutorial: a sudoku photographed on a page that is not lit evenly.</p> <p>On the left is the photo. We can read every number, because our eyes compare each number with the paper right beside it.</p> <p>In the middle is one threshold, T = 127. The dark side of the paper is below 127, so paper and ink both turn black there, and more than half of the puzzle is lost. A lower T helps only partly. At 50 the bottom corner is still black, and the numbers on the bright side begin to break.</p> <p>On the right every pixel has its own T from a small 11 x 11 window. All the numbers and the lines are back. Some small specks are left on the paper. The next part removes such things.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاد المثال اللي تقريباً كل كورس OpenCV بيستخدمه، وهو من الـ tutorial تبع OpenCV نفسه: سودوكو متصوّرة على ورقة ضوّها مش متساوي.</p> <p>عاليسار الصورة. بنقدر نقرأ كل رقم، لأنه عيوننا بتقارن كل رقم مع الورق اللي جنبه بالزبط.</p> <p>بالنص threshold واحد، T = 127. الجهة الغامقة من الورقة أقل من 127، فالورق والحبر الثنتين بيصيروا سود هناك، وأكثر من نص اللعبة بيضيع. T أوطى بيساعد بس شوي. عند 50 الزاوية اللي تحت لسّا سودا، والأرقام بالجهة الفاتحة بتبلّش تتقطّع.</p> <p>عاليمين كل pixel إله T لحاله من window صغيرة 11 x 11. كل الأرقام والخطوط رجعوا. في شوية specks صغيرة عالورق، والجزء الجاي من الجلسة بيشيل هيك أشياء.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>The same fix reads a page in shadow</h2>
+  <div class="figbox"><img src="images/page_shadow.png" alt="The same fix reads a page in shadow"></div>
+  <p class="say" data-click="1">Poems of al-Mutanabbi. Ink comes out white here.</p>
+  <small class="cr">Osama S. M. Amin, CC BY-SA 4.0; shadow added</small>
+<aside class="notes" data-h="647bbf9be24b"><div class="notes-en"><p>The same fix works on paper, and the final project needs it: a price tag photographed under a shop lamp is never lit evenly.</p> <p>This is a page from an old copy of the poems of al-Mutanabbi. The page is real. The shadow on the left is ours: we darkened that side with a calculation, so we can repeat the test exactly. Ink is dark on bright paper, so we use BINARY_INV and the ink comes out white.</p> <p>One T calls 100% of the dark third ink. The shadow itself is darker than T, so every word in it is lost. With a T for every pixel the same third is 25% ink, and we can read the lines again. Here the window is 41 x 41 and C is plus 10: ink must be clearly darker than its surroundings.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>نفس الحل بيزبط عالورق، والمشروع النهائي بيحتاجه: بطاقة سعر متصوّرة تحت لمبة محل عمرها ما بتكون مضوّية بالتساوي.</p> <p>هاي صفحة من نسخة قديمة من ديوان المتنبي. الصفحة حقيقية. الظل اللي عاليسار من عنّا: غمّقنا هالجهة بحسبة، عشان التجربة تكون واضحة ونقدر نعيدها. الحبر غامق على ورق فاتح، فبنستخدم BINARY_INV والحبر بيطلع أبيض.</p> <p>T واحد بيحكي عن 100% من الثلث الغامق إنه حبر. الظل نفسه أغمق من T، فكل كلمة فيه ضاعت. ومع T لكل pixel نفس الثلث فيه 25% حبر، وبنقدر نقرأ السطور كمان مرة. هون الـ window حجمها 41 x 41 وC زائد 10: الحبر لازم يكون أغمق بوضوح من اللي حواليه.</p></div></aside>
+</section>
+
+<section class="slide check" data-part="4">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: one T or many?</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>A page photographed half in shadow: Otsu or adaptive?</h3><p data-click="1">Adaptive: each pixel is compared with its own surroundings.</p></div></li>
+    <li><span class="n">?</span><div><h3>blockSize 11, coins 46 pixels wide: what goes wrong?</h3><p data-click="2">Inside a coin the 11 x 11 block sees only coin, so the middle turns black.</p></div></li>
+  </ol>
+<aside class="notes" data-h="a9252d355130"><div class="notes-en"><p>The first question is the choice you will make on every real photo. If the light is even, Otsu is simpler: nothing to choose. If one side is darker, use adaptiveThreshold, because then each pixel is compared only with its own surroundings.</p> <p>The second question is the mistake most people make first. A window of 11 is much smaller than a coin of 46 pixels. In the middle of the coin the window sees only coin, the pixel is not brighter than its average, and it turns black. What is left is a ring. We measured it: half of the coin pixels are lost.</p> <p>The rule to keep: the window must see the thing and some of the background at the same time.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>السؤال الأول هو القرار اللي رح توخذوه بكل صورة حقيقية. إذا الضو متساوي، Otsu أبسط: ما في إشي تختاره. إذا جهة أغمق، استخدموا adaptiveThreshold، لأنه هيك كل pixel بيتقارن بس باللي حواليه.</p> <p>السؤال الثاني هو أول غلطة بيعملوها أغلب الناس. window حجمها 11 أصغر بكثير من قطعة عرضها 46 pixels. بنص القطعة الـ window بتشوف بس قطعة، والـ pixel مش أفتح من معدّله، فبيصير أسود. واللي بيضلّ حلقة. وقسناها: نص pixels القطع ضاعوا.</p> <p>القاعدة اللي بنحفظها: الـ window لازم تشوف الإشي وشوية من الخلفية بنفس الوقت.</p></div></aside>
+</section>
+
+<section class="slide haspic divider" data-part="5">
+  <figure class="ph side"><img data-photo="1" src="photos/arch.jpg" alt="a rock arch in Wadi Rum, shaped by erosion" style="object-position:center"></figure><small class="cr">Wadi Rum: Zairon, CC BY-SA 3.0</small>
+  <p class="n">PART 5</p>
+  <h2>Clean the mask: morphology</h2>
+  <p class="lead" data-click="1">29 blobs for 24 coins. Wear the small ones away.</p>
+  <div class="chips" data-click="2"><span>Erode</span><span>Dilate</span><span>Open</span><span>Close</span></div>
+<aside class="notes" data-h="9b266f5ee490"><div class="notes-en"><p>The mask is good but not clean. We counted 29 blobs for 24 coins. The other 5 are small white pieces near the top border that passed the threshold. In other masks we also saw black holes inside the coins.</p> <p>The tools for this are called morphology, which means the study of shape. They slide a kernel over the mask again, but they do not average. They ask if there is a black pixel under the kernel, or a white one.</p> <p>The two basic steps are erode and dilate. The word erode comes from nature: wind and sand take a rock away from the outside, layer by layer. This arch in Wadi Rum was made that way. Thin parts go first and thick parts survive, and that is exactly how our specks will go.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ mask منيحة بس مش نظيفة. عدّينا 29 blobs لـ 24 قطعة. الـ 5 الزيادة قطع بيضا صغيرة جنب الحد الفوقاني مرقت من الـ threshold. وبـ masks ثانية شفنا كمان فراغات سودا جوّا القطع.</p> <p>الأدوات لهالشغلة اسمها morphology، يعني دراسة الشكل. بيزحلقوا kernel على الـ mask كمان مرة، بس ما بيعملوا معدّل. بيسألوا إذا في pixel أسود تحت الـ kernel، أو أبيض.</p> <p>الخطوتين الأساسيات هم erode وdilate. كلمة erode جاية من الطبيعة: الهوا والرمل بياكلوا الصخر من برّا، طبقة ورا طبقة. هالقوس بوادي رم انعمل هيك. الأجزاء الرفيعة بتروح أول والسميكة بتضلّ، وهيك بالزبط رح يروحوا الـ specks تبعنا.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="5">
+  <h2>Erode: one black pixel under the kernel and the pixel turns black</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv4_erode.mp4" poster="images/anim_cv4_erode.jpg" muted playsinline preload="auto" aria-label="Erode: one black pixel under the kernel and the pixel turns black"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="A block with a hole, one speck, one thin bar."><b>01</b>Three white shapes</li><li data-frame="1" data-t="3.100" title="Every cell under the kernel is white, so the pixel stays white."><b>02</b>All nine white</li><li data-frame="2" data-t="4.800" title="Beside the hole one cell under the kernel is black. One is enough: the pixel turns black."><b>03</b>One is black</li><li data-frame="3" data-t="6.500" title="The block lost a layer and its hole grew. The speck and the thin bar are gone."><b>04</b>Every pixel</li></ol><p class="filmcap" aria-live="polite">A block with a hole, one speck, one thin bar.</p>
+<aside class="notes" data-h="8369c01dd3cf"><div class="notes-en"><p>The drawing is small so that we can follow single pixels: a white block with a hole, one lone white pixel, and a thin bar.</p> <ol><li>The kernel is 3 x 3. In the first place all nine cells are white, so the pixel stays white.</li> <li>Beside the hole the kernel sees eight white cells and one black cell. One is enough: the pixel turns black.</li> <li>After every pixel the block has lost one layer all around, and its hole has grown. The lone pixel is gone, and the bar is gone too, because it was only two pixels thick.</li></ol> <p>So erode makes white smaller. It removes every white thing that is too thin to hold a full kernel. OpenCV simply writes the smallest value in the kernel, and on a mask that is black if there is any black. None in the call means the usual 3 x 3 square.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الرسمة صغيرة عشان نقدر نتبع pixel pixel: مربع أبيض فيه فراغ، وpixel أبيض لحاله، وخط رفيع.</p> <ol><li>الـ kernel 3 x 3. بأول مكان التسع خانات بيض، فالـ pixel بيضلّ أبيض.</li> <li>جنب الفراغ الـ kernel بيشوف ثمن خانات بيض وخانة وحدة سودا. وحدة بتكفّي: الـ pixel بيصير أسود.</li> <li>بعد كل الـ pixels المربع خسر طبقة من كل الجهات، والفراغ جوّاته كبر. الـ pixel الوحيد راح، والخط كمان راح، لأنه سمكه كان بس pixels ثنتين.</li></ol> <p>يعني erode بيصغّر الأبيض. بيشيل كل إشي أبيض رفيع ما بيوسع kernel كامل. OpenCV ببساطة بيكتب أصغر قيمة تحت الـ kernel، وعالـ mask هاي أسود إذا في أي أسود. وNone بالدالة يعني المربع العادي 3 x 3.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="5">
+  <h2>Dilate: one white pixel under the kernel and the pixel turns white</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv4_dilate.mp4" poster="images/anim_cv4_dilate.jpg" muted playsinline preload="auto" aria-label="Dilate: one white pixel under the kernel and the pixel turns white"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="The same picture as before."><b>01</b>The same shapes</li><li data-frame="1" data-t="3.100" title="This pixel is black, but it has white neighbours: it turns white."><b>02</b>Inside the hole</li><li data-frame="2" data-t="4.800" title="One white cell in the corner of the kernel is enough."><b>03</b>Beside the speck</li><li data-frame="3" data-t="6.500" title="The hole is filled, the bar is thicker, and the speck is now 3 x 3."><b>04</b>Every pixel</li></ol><p class="filmcap" aria-live="polite">The same picture as before.</p>
+<aside class="notes" data-h="67ba00c68aac"><div class="notes-en"><p>Dilate is the same walk with the opposite rule. If there is one white cell in the kernel, the pixel turns white.</p> <ol><li>Inside the hole the pixel is black, but the kernel also covers white cells, so it turns white.</li> <li>Beside the lone pixel, one white cell in the corner of the kernel is enough.</li> <li>After every pixel the hole is closed, the bar is thicker and touches the block, and the lone pixel has become a 3 x 3 square.</li></ol> <p>So dilate makes white bigger. It closes small black holes, but it also makes specks bigger and joins things that are close together.</p> <p>Neither step is enough alone. Erode removes the specks but the coins get smaller. Dilate brings the size back. Used one after the other, they clean.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ dilate نفس المشوار بس بالقاعدة المعاكسة. إذا في خانة بيضا وحدة تحت الـ kernel، الـ pixel بيصير أبيض.</p> <ol><li>جوّا الفراغ الـ pixel أسود، بس الـ kernel كمان مغطّي خانات بيضا، فبيصير أبيض.</li> <li>جنب الـ pixel الوحيد، خانة بيضا وحدة بزاوية الـ kernel بتكفّي.</li> <li>بعد كل الـ pixels الفراغ تسكّر، والخط صار أسمك ولزق بالمربع، والـ pixel الوحيد صار مربع 3 x 3.</li></ol> <p>يعني dilate بيكبّر الأبيض. بيسكّر الفراغات السودا الصغيرة، بس كمان بيكبّر الـ specks وبيلزّق الأشياء القريبة ببعض.</p> <p>ولا وحدة بتكفّي لحالها. erode بيشيل الـ specks بس القطع بتصغر. وdilate بيرجّع الحجم. ورا بعض، بينظّفوا.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="5">
+  <h2>Erode three times, then dilate three times: the specks are gone, the coins come back</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv4_iters.mp4" poster="images/anim_cv4_iters.jpg" muted playsinline preload="auto" aria-label="Erode three times, then dilate three times: the specks are gone, the coins come back"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="29 blobs for 24 coins. The orange ones are too small to be coins."><b>01</b>The mask</li><li data-frame="1" data-t="3.100" title="One layer of white is gone from every shape."><b>02</b>Erode once</li><li data-frame="2" data-t="4.800" title="Three layers gone. The small specks had fewer than that, so they are gone."><b>03</b>Erode 3 times</li><li data-frame="3" data-t="6.500" title="Now grow back. A speck that is gone has nothing to grow from."><b>04</b>Dilate once</li><li data-frame="4" data-t="8.200" title="The coins are back to 99% of their white. 25 blobs are left: 24 coins and one piece of table."><b>05</b>Dilate 3 times</li></ol><p class="filmcap" aria-live="polite">29 blobs for 24 coins. The orange ones are too small to be coins.</p>
+<aside class="notes" data-h="764ca67a0641"><div class="notes-en"><p>Now on our real mask. Orange blobs are too small to be coins, and the numbers are for the whole mask.</p> <p>At the start there are 29 blobs. After one erosion 28 are left. After three erosions the small specks are gone, and the coins are thinner: only 69% of the white is left. Three dilations then bring the coins to 99% of their white, but the specks do not come back: nothing is left of them to grow.</p> <p>25 blobs remain: 24 coins and one bigger piece at the top right. It is plain table. The photo has a black corner there, and the black pulls the average of the window down, so the table beside it passes. The piece is too thick for this cleaning; sessions 3 and 4 drop it by its size.</p> <p>In the call, iterations=3 means: do the same step three times.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هلأ على الـ mask الحقيقية تبعتنا. القطع البرتقالية هي الـ blobs اللي أصغر من قطعة نقدية، والأرقام عاليمين للـ mask كلها.</p> <p>بالبداية في 29 blobs. بعد erode وحدة بيضلّ 28. بعد ثلاث مرات الـ specks الصغيرة راحت، والقطع صارت أنحف: ضلّ بس 69% من الأبيض. بعدين بنرجع. ثلاث dilate بيرجّعوا القطع لـ 99% من الأبيض تبعها، بس الـ specks ما بترجع. ما ضلّ منها إشي يكبر.</p> <p>بيضلّ 25 blobs: 24 قطعة وحتّة أكبر فوق عاليمين. هاي طاولة عادية. الصورة إلها زاوية سودا هناك، والأسود بينزّل معدّل الـ window، فالطاولة اللي جنبه بتطلع بيضا. الحتّة سميكة على هالتنظيف، فالجلستين 3 و4 بيشيلوها من حجمها.</p> <p>بالدالة، iterations=3 يعني: اعمل نفس الخطوة ثلاث مرات.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="5">
+  <h2>The kernel can have any shape: square, disc or cross</h2>
+  <div class="figbox"><img src="images/shapes.png" alt="The kernel can have any shape: square, disc or cross"></div>
+  <p class="say" data-click="1">OpenCV calls it a structuring element. Opening with each 5 x 5 shape: the cross has the fewest cells, so more specks survive.</p>
+<aside class="notes" data-h="849fdad2feab"><div class="notes-en"><p>So far the kernel was a square. cv2.getStructuringElement can make other shapes, and OpenCV calls the kernel of morphology a structuring element.</p> <p>In a 5 x 5 size, the square looks at all 25 cells, the disc at 17 and the cross at only 9. The pictures show the same cleaning, erode and then dilate, on the picture from the session script, which has many specks. It starts with 37 specks. The square and the disc leave 11. The cross leaves 23: it looks at fewer cells, so a small speck has a better chance to cover all of them and survive.</p> <p>The shape also leaves its mark on corners. For round coins we take the disc, MORPH_ELLIPSE, because a square would make the round rims a bit square.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>لهلأ الـ kernel كان مربع. cv2.getStructuringElement بيقدر يعمل أشكال ثانية، وOpenCV بيسمّي الـ kernel تبع الـ morphology باسم structuring element.</p> <p>بحجم 5 x 5، المربع بيتطلّع على كل الـ 25 خانة، والقرص على 17، والصليب بس على 9. الصور بتورجي نفس التنظيف، erode وبعدها dilate، على الصورة تبعت الـ script اللي فيها specks كثير. ببلّش بـ 37 specks. المربع والقرص بيخلّوا 11. الصليب بيخلّي 23: بيتطلّع على خانات أقل، فالـ speck الصغيرة إلها فرصة أكبر تغطّيهم كلهم وتضلّ.</p> <p>الشكل كمان بيترك أثر عالزوايا. للقطع المدوّرة بنوخذ القرص، MORPH_ELLIPSE، لأنه المربع بيخلّي الحواف المدوّرة شوي مربّعة.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="5">
+  <h2>Opening removes the specks the threshold left; closing fills the holes</h2>
+  <div class="figbox"><img src="images/open_close.png" alt="Opening removes the specks the threshold left; closing fills the holes"></div>
+<aside class="notes" data-h="a53f4de9addf"><div class="notes-en"><p>Erode and dilate are so often used together that the pairs have names, and one call does both: cv2.morphologyEx.</p> <p>The top row is opening: erode, then dilate. It removes small white things, marked with orange rings at the top edge. Our mask starts with 29 blobs. A 3 x 3 disc leaves 28, because wider specks survive it. A 7 x 7 disc leaves 25, so 4 specks are gone.</p> <p>The bottom row is closing: dilate, then erode. It fills small black holes, drawn in orange. This mask was made with the smaller blockSize, 51, and has 24 holes. After the 7 x 7 closing 3 are left.</p> <p>The first step does the cleaning and the second only repairs the size. Our counter uses the opening. Be careful with big kernels: a large closing also joins neighbouring coins.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>erode وdilate بيستخدموهم مع بعض كثير لدرجة إنه الأزواج إلها أسماء، ودالة وحدة بتعمل الثنتين: cv2.morphologyEx.</p> <p>الصف الفوقاني هو الـ opening: erode وبعدها dilate. بيشيل الأشياء البيضا الصغيرة، ومعلّمين عليها بدوائر برتقالية عند الحد الفوقاني. الـ mask تبعتنا ببلّش بـ 29 blobs. قرص 3 x 3 بيخلّي 28، لأنه الـ specks الأعرض بيضلّوا. وقرص 7 x 7 بيخلّي 25، يعني 4 specks راحوا.</p> <p>الصف التحتاني هو الـ closing: dilate وبعدها erode. بيعبّي الفراغات السودا الصغيرة، المرسومة بالبرتقالي. هاي الـ mask انعملت بـ blockSize أصغر، 51، وفيها 24 فراغ. بعد closing 7 x 7 بيضلّ 3.</p> <p>أول خطوة هي اللي بتنظّف والثانية بس بترجّع الحجم. عدّادنا بيستخدم الـ opening. وديروا بالكم من الـ kernels الكبيرة: closing كبير بيلزّق القطع اللي جنب بعض.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="5">
+  <h2>Four operations on one letter: before and after</h2>
+  <div class="figbox"><img src="images/letter_j.png" alt="Four operations on one letter: before and after"></div>
+  <small class="cr">picture: OpenCV tutorials, Apache-2.0</small>
+<aside class="notes" data-h="9509700daf65"><div class="notes-en"><p>This letter j is from OpenCV's own tutorial, and it is the easiest way to remember the four words. In every pair the left picture is before and the right one is after.</p> <ul><li>Erode: the letter gets thinner, because a border pixel always has a black neighbour under the kernel.</li> <li>Dilate: the letter gets thicker, for the opposite reason.</li> <li>Open: the left picture has white specks around the letter. After erode and dilate they are gone, and the letter has its old thickness.</li> <li>Close: here the letter itself has small black holes. After dilate and erode they are filled.</li></ul> <p>So look at your mask first and ask one question: is the dirt outside the shape or inside it? White dirt outside needs an open. Black holes inside need a close.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>حرف الـ j هاد من الـ tutorial تبع OpenCV، وهو أسهل طريقة تتذكّروا فيها الأربع كلمات. بكل زوج الصورة اليسار قبل واليمين بعد.</p> <ul><li>Erode: الحرف بيصير أرفع، لأنه الـ pixel اللي عالحد دايماً إله جار أسود تحت الـ kernel.</li> <li>Dilate: الحرف بيصير أسمك، لنفس السبب بالعكس.</li> <li>Open: بالصورة اليسار في specks بيضا حوالين الحرف. بعد erode وdilate راحوا، والحرف رجعت سماكته.</li> <li>Close: هون الحرف نفسه فيه فراغات سودا صغيرة. بعد dilate وerode تعبّوا.</li></ul> <p>يعني أول إشي تطلّعوا على الـ mask واسألوا سؤال واحد: الوسخ برّا الشكل ولا جوّاته؟ وسخ أبيض برّا بده open. وفراغات سودا جوّا بدها close.</p></div></aside>
+</section>
+
+<section class="slide check" data-part="5">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: open or close?</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>Specks on a mask, holes in the coins: open or close for each?</h3><p data-click="1">Open for specks, close for holes.</p></div></li>
+    <li><span class="n">?</span><div><h3>Why does the counter open with 7 x 7, not 3 x 3?</h3><p data-click="2">3 x 3 leaves 28 blobs, 7 x 7 leaves 25.</p></div></li>
+    <li><span class="n">?</span><div><h3>Dilated mask minus eroded mask: what is left?</h3><p data-click="3">Only the border of each blob: the morphological gradient.</p></div></li>
+  </ol>
+<aside class="notes" data-h="8d2709021153"><div class="notes-en"><p>The first question gives the rule for daily work. Specks are white, so we need erode first: that is opening. Holes are black, so we need dilate first: that is closing.</p> <p>The second question is about size. The kernel must be wider than the speck, or the speck holds a full kernel and survives. With 3 x 3 there are still 28 blobs, with 7 x 7 there are 25. But it must be much thinner than a coin, or the coins go too.</p> <p>The third one you can work out from the two rules. Dilate adds a layer outside, erode takes a layer away inside. Subtract them and only the border is left. OpenCV calls this MORPH_GRADIENT, and it is our first outline of a coin. Sessions 3 and 4 find contours in a better way.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>السؤال الأول بيعطي القاعدة لشغل كل يوم. الـ specks بيضا، فبدنا erode أول: هاد opening. الفراغات سودا، فبدنا dilate أول: هاد closing.</p> <p>السؤال الثاني عن الحجم. الـ kernel لازم يكون أعرض من الـ speck، وإلا الـ speck بتوسع kernel كامل وبتضلّ. مع 3 x 3 لسّا في 28 blobs، ومع 7 x 7 في 25. بس لازم تكون أرفع بكثير من القطعة، وإلا القطع بتروح كمان.</p> <p>الثالث بتقدروا تطلعوه من القاعدتين. dilate بيزيد طبقة من برّا، وerode بيشيل طبقة من جوّا. اطرحوهم وبيضلّ بس الحد. OpenCV بيسمّيه MORPH_GRADIENT، وهاد أول حدود لقطعة بنرسمها. الجلستين 3 و4 بيلاقوا الحدود بطريقة أحسن.</p></div></aside>
 </section>
 
 <section class="slide" data-part="5">
-  <h2>Which tool, when</h2>
-  <table class="t">
-    <tr><th>you want to</th><th>reach for</th></tr>
-    <tr><td>remove white specks</td><td><b>cv2.MORPH_OPEN</b> with a kernel just bigger than the specks</td></tr>
-    <tr><td>fill small holes</td><td><b>cv2.MORPH_CLOSE</b></td></tr>
-    <tr><td>smooth sensor noise</td><td><b>cv2.GaussianBlur</b></td></tr>
-    <tr><td>remove salt and pepper</td><td><b>cv2.medianBlur</b></td></tr>
-    <tr><td>smooth but keep edges</td><td><b>cv2.bilateralFilter</b></td></tr>
-    <tr><td>pick out one colour</td><td>convert to <b>HSV</b>, then <b>cv2.inRange</b> on the hue</td></tr>
-    <tr><td>separate object from background</td><td><b>cv2.threshold</b> with <b>THRESH_OTSU</b></td></tr>
-    <tr><td>read a page in uneven light</td><td><b>cv2.adaptiveThreshold</b></td></tr>
-  </table>
+  <h2>What we can do now: a mask; next, contours and a count</h2>
+  <div class="aside">
+    <ol class="steps">
+      <li data-click="1"><span class="n">1</span><div><h3>The photo draws its mask</h3><p>blur, adaptive, opening</p></div></li>
+      <li data-click="2"><span class="n">2</span><div><h3>Still fails: 25 blobs, 24 coins</h3><p>a mask cannot count</p></div></li>
+      <li data-click="3"><span class="n">3</span><div><h3>Next: sessions 3 and 4</h3><p>edges, contours, the count</p></div></li>
+      <li data-click="4"><span class="n">4</span><div><h3>Practise: tasks 1 and 3</h3><p>tasks/chapter_4</p></div></li>
+    </ol>
+    <figure class="apic"><img src="images/mask_edges.png" alt=""></figure>
+  </div>
+<aside class="notes" data-h="7148441fa921"><div class="notes-en"><p>The photo now makes its own mask. We blur with a 7 x 7 kernel, compare each pixel with its own 101 x 101 neighbourhood, and open with a 7 x 7 disc.</p> <p>What still fails: the mask has 25 blobs for 24 coins, because one piece of table beside the photo's black corner is still white. And a mask is only a picture. It says which pixels are coin, but it has no list of coins, so the program cannot print a number yet.</p> <p>The picture on the right is a taste of the next two sessions. It marks the places where the brightness jumps, so it shows where a coin ends. From edges and from the mask we will get outlines, and outlines we can count.</p> <p>To practise, task 1 is about thresholds and cleaning, and task 3 about the blurs.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الصورة هلأ بتعمل الـ mask لحالها. بنعمل blur بـ kernel حجمه 7 x 7، بنقارن كل pixel باللي حواليه، 101 x 101، وبنعمل opening بقرص 7 x 7.</p> <p>شو لسّا ما بيزبط: الـ mask فيها 25 blobs لـ 24 قطعة، لأنه حتّة طاولة جنب الزاوية السودا تبعت الصورة لسّا بيضا. والـ mask بس صورة. بتحكي أي pixels هم قطعة، بس ما عندها قائمة قطع، فالبرنامج لسّا ما بيقدر يطبع رقم.</p> <p>الصورة عاليمين طعمة من الجلستين الجايات. بتعلّم المحلات اللي الإضاءة بتقفز فيها، يعني وين القطعة بتخلص. من الـ edges ومن الـ mask رح نطلّع حدود، والحدود بنقدر نعدّها.</p> <p>للتدريب، task 1 عن الـ thresholds والتنظيف، وtask 3 عن الـ blur.</p></div></aside>
 </section>
 
+<section class="slide cheatsheet" data-part="5">
+<style>.cheatsheet .cs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px}.cheatsheet .cs figure{margin:0;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:#fff}body.dark .cheatsheet .cs figure{background:var(--panel)}.cheatsheet .cs img{display:block;background:#fff}.cheatsheet .cs figcaption{padding:5px 8px 7px;font-size:14px;line-height:1.28}.cheatsheet .cs b{display:block;font-size:15px;color:var(--ink)}.cheatsheet .cs span{display:block;color:var(--ink)}.cheatsheet .cs em{display:block;color:var(--accent-t);font-style:normal}</style>  <h2>Cheat sheet: sessions 1 and 2 on one page</h2>
+  <p class="sub">Left: before. Right: after.</p>
+
+  <div class="cs">
+    <figure><img src="images/sheet_gauss.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>GaussianBlur</b><span>a weighted average of the neighbours</span><em>Use: Gaussian noise</em></figcaption></figure>
+    <figure><img src="images/sheet_median.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>medianBlur</b><span>the median of the neighbours</span><em>Use: salt-and-pepper noise</em></figcaption></figure>
+    <figure><img src="images/sheet_bilateral.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>bilateralFilter</b><span>averages only similar pixels</span><em>Use: smooth, but keep edges</em></figcaption></figure>
+    <figure><img src="images/sheet_inrange.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>HSV + cv2.inRange</b><span>white where H is in a range</span><em>Use: find a colour</em></figcaption></figure>
+    <figure><img src="images/sheet_otsu.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>THRESH_OTSU</b><span>one T for the whole photo</span><em>Use: even light</em></figcaption></figure>
+    <figure><img src="images/sheet_adaptive.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>adaptiveThreshold</b><span>a T for every pixel</span><em>Use: uneven light, shadows</em></figcaption></figure>
+    <figure><img src="images/sheet_erode.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>erode, dilate</b><span>white gets thinner, or thicker</span><em>Use: change the size of blobs</em></figcaption></figure>
+    <figure><img src="images/sheet_open.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>open, close</b><span>removes specks, fills holes</span><em>Use: clean a mask</em></figcaption></figure>
+  </div>
+<aside class="notes" data-h="a56b1227ac7b"><div class="notes-en"><p>Both sessions on one page. In every small picture the left half is before and the right half is after.</p> <p>Read it in the order of the counter. First choose a blur by looking at the noise: Gaussian for Gaussian noise, median for salt and pepper, bilateral when the edges must stay. Then make the mask. Use HSV with inRange when the thing has a colour. Use Otsu when it is brighter or darker than the background and the light is even, and adaptiveThreshold when the light is not even. At the end clean the mask: opening for white specks, closing for black holes.</p> <p>Our counter uses the Gaussian, the adaptive threshold and the opening. The page is also saved as an image, cheatsheet_1_2.png, beside the slides.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الجلستين بصفحة وحدة. بكل صورة صغيرة النص اليسار قبل والنص اليمين بعد.</p> <p>اقرؤوها بترتيب العدّاد. أول إشي اختاروا blur حسب الـ noise: Gaussian للـ Gaussian noise، median للملح والفلفل، bilateral لما الحواف لازم تضلّ. بعدين اعملوا الـ mask. استخدموا HSV مع inRange لما الإشي إله لون. استخدموا Otsu لما يكون أفتح أو أغمق من الخلفية والضو متساوي، وadaptiveThreshold لما الضو مش متساوي. وبالآخر نظّفوا الـ mask: opening للـ specks البيضا، وclosing للفراغات السودا.</p> <p>عدّادنا بيستخدم الـ Gaussian والـ adaptive threshold والـ opening. والصفحة كمان محفوظة كصورة، cheatsheet_1_2.png، جنب السلايدات.</p></div></aside>
+</section>
 </div>
 
 <div id="bar"></div>
-<div id="hint">&rarr; next &middot; d draw &middot; b board &middot; g grid &middot; ? all keys</div>
+<div id="hint">&rarr; next &middot; a all &middot; d draw &middot; b board &middot; g grid &middot; ? all keys</div>
 <canvas id="wb"></canvas>
 <div id="wbar">
   <button data-c="#e5484d" style="--c:#e5484d" title="red (1)"></button>
@@ -335,12 +936,17 @@ body.grid #bar{display:none}
   <button data-a="close" title="stop drawing (Esc)">done</button>
 </div>
 <div id="help"><table>
-<tr><td>&rarr; space</td><td>next slide</td></tr>
+<tr><td>&rarr; space</td><td>next step, then the next slide</td></tr>
+<tr><td>a</td><td>reveal the whole slide at once</td></tr>
+<tr><td>k</td><td>film: play / pause (or click it); the arrows move step by step, a step number jumps</td></tr>
+<tr><td>z</td><td>film: zoom it to the whole screen (or double-click it, or its zoom button); z or Esc comes back</td></tr>
 <tr><td>&larr;</td><td>previous</td></tr>
 <tr><td>1 &ndash; 5</td><td>jump to that part</td></tr>
 <tr><td>g</td><td>see every slide at once</td></tr>
 <tr><td>f</td><td>fullscreen</td></tr>
 <tr><td>p</td><td>print, one slide per page</td></tr>
+<tr class="gap"><td>m</td><td>stop / start the motion (or the button, bottom left)</td></tr>
+<tr><td>r</td><td>replay this slide's animation</td></tr>
 <tr class="gap"><td>d</td><td>draw on the slide (again, or Esc, to stop)</td></tr>
 <tr><td>b</td><td>blank whiteboard over this slide</td></tr>
 <tr><td>1 &ndash; 5</td><td>while drawing: pick a colour</td></tr>
@@ -368,12 +974,74 @@ const firstOfPart = {};
 slides.forEach((sl, k) => { const p = sl.dataset.part; if (p && !(p in firstOfPart)) firstOfPart[p] = k; });
 
 let i = 0;
+/* how many reveals a slide has, and where each one is up to. A slide with none behaves
+   exactly as it did before: one arrow press moves on. */
+const REVEAL = document.body.classList.contains('dark');   // the NLP decks; the CV decks land whole
+const steps = slides.map(s => REVEAL ? Math.max(0, ...[...s.querySelectorAll('[data-click],[data-play],[data-frame]')]
+                                                    .map(e => +(e.dataset.click || e.dataset.play || e.dataset.frame) || 0)) : 0);
+const at = slides.map(() => 0);
+
+function reveal() {
+  const s = slides[i], k = at[i];
+  s.querySelectorAll('[data-click]').forEach(e => {
+    const n = +e.dataset.click || 0;
+    e.classList.toggle('shown', n <= k);
+    e.classList.toggle('now', n === k && k < steps[i]);   // mark the newest, until the slide is whole
+  });
+  const frames = [...s.querySelectorAll('[data-frame]')];
+  frames.forEach((frame, n) => {
+    const current = n === Math.min(k, frames.length - 1);
+    frame.classList.toggle('current', current);
+    // display:none also hides inactive frames from the accessibility tree.
+  });
+  // a film with steps: one step forward plays on to that step and holds; any other move jumps there
+  s.querySelectorAll('.film video').forEach(v => {
+    const chips = [...s.querySelectorAll('.filmsteps [data-frame]')];
+    if (!chips.length) return;
+    const j = Math.min(k, chips.length - 1), t = +chips[j].dataset.t;
+    const cap = s.querySelector('.filmcap'); if (cap) cap.textContent = chips[j].title;
+    if (v._step === j) return;
+    const forward = v._step !== undefined && j === v._step + 1;
+    if (forward && v._stop != null && !v.paused) v.currentTime = v._stop;   // pressed again mid-step: finish it at once
+    v._step = j; v._stop = t;
+    if (forward) { const p = v.play(); if (p) p.catch(() => {}); }
+    else { v._stop = null; v.pause(); try { v.currentTime = t; } catch (e) {} }
+  });
+  // a figure is already on screen; the arrow starts it, and going back rewinds it
+  s.querySelectorAll('video[data-play]').forEach(v => {
+    if ((+v.dataset.play || 1) <= k) { const p = v.play(); if (p) p.catch(() => {}); }
+    else { v.pause(); try { v.currentTime = 0; } catch (e) {} }
+  });
+}
+
+function step(d) {                              // right/left: through a slide's reveals, then on
+  if (d > 0 && at[i] < steps[i]) { at[i]++; reveal(); return; }
+  if (d < 0 && at[i] > 0) { at[i]--; reveal(); return; }
+  show(i + d);
+}
+
+// a film can be zoomed: its whole slide fills the screen; z, a double-click or the corner button; z or Esc comes back
+document.querySelectorAll('.film .frames').forEach(f => (f.querySelector('.slot3d') || f).insertAdjacentHTML('beforeend',
+  '<button class="filmzoom" type="button" title="zoom the film to the whole screen (z or double-click; z or Esc to come back)">&#x2922; zoom</button>'));
+function zoom() {
+  if (document.fullscreenElement) { document.exitFullscreen?.(); return; }
+  if (slides[i].classList.contains('film')) slides[i].requestFullscreen?.();
+}
+document.addEventListener('fullscreenchange', () => {   // the corner button says which way it goes
+  const zoomed = document.fullscreenElement && document.fullscreenElement.classList.contains('film');
+  document.querySelectorAll('.filmzoom').forEach(b => { b.innerHTML = zoomed ? '&#x2921; back' : '&#x2922; zoom'; });
+});
+
 function show(n, keepGrid) {
+  const fs = document.fullscreenElement;            // leaving a zoomed film: back to the deck first
+  if (fs && fs.classList.contains('slide') && fs !== slides[Math.max(0, Math.min(slides.length - 1, n))]) document.exitFullscreen?.();
   i = Math.max(0, Math.min(slides.length - 1, n));
   slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  at[i] = steps[i] && at[i] === 0 ? 0 : at[i];
   document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
   if (!keepGrid) document.body.classList.remove('grid');
   history.replaceState(null, '', i ? '#' + (i + 1) : location.pathname);
+  reveal();
   paint();
 }
 
@@ -476,8 +1144,11 @@ addEventListener('keydown', e => {
     return;
   }
   if (firstOfPart[k] !== undefined) { show(firstOfPart[k]); return; }
-  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { show(i + 1); e.preventDefault(); }
-  else if (k === 'ArrowLeft' || k === 'PageUp') show(i - 1);
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { step(1); e.preventDefault(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') step(-1);
+  else if (k === 'a') { at[i] = steps[i]; reveal(); }        // show the whole slide at once
+  else if (k === 'k') slides[i].querySelectorAll('.film video').forEach(pause);
+  else if (k === 'z') zoom();                                 // outside drawing; while drawing, z is undo
   else if (k === 'Home') show(0);
   else if (k === 'End') show(slides.length - 1);
   else if (k === 'f') document.documentElement.requestFullscreen?.();
@@ -487,8 +1158,29 @@ addEventListener('keydown', e => {
 /* ---- clicks: never turn the page. The keyboard is the only way to change slides,
    so drawing on a slide or pointing at it cannot skip it. Clicks still follow a
    link and pick a slide in the grid. ------------------------------------------ */
+// a film: a click on it, or k, pauses and resumes; it plays where it stopped, or from the start once ended
+function pause(v) { v._stop = null; if (v.paused) { const p = v.play(); if (p) p.catch(() => {}); } else v.pause(); }
+// while a film plays: hold at the step it is heading for, and light the chip of the step it is in
+(function watch() {
+  document.querySelectorAll('.slide.on.film video').forEach(v => {
+    if (v.paused) return;
+    if (v._stop != null && v.currentTime >= v._stop) { v.pause(); v.currentTime = v._stop; v._stop = null; return; }
+    if (v._stop != null) return;
+    const s = v.closest('.slide'), chips = [...s.querySelectorAll('.filmsteps [data-frame]')];
+    let j = 0; chips.forEach((c, n) => { if (v.currentTime >= +c.dataset.t) j = n; });
+    if (chips.length && j !== v._step) { v._step = j; at[i] = j; reveal(); }
+  });
+  requestAnimationFrame(watch);
+})();
+
 addEventListener('click', e => {
   if (drawing || e.target.closest('#wbar')) return;
+  const grid = document.body.classList.contains('grid');
+  const chip = !grid && e.target.closest('.filmsteps [data-frame]');
+  if (chip) { at[i] = +chip.dataset.frame; reveal(); return; }
+  if (!grid && e.target.closest('.filmzoom')) { zoom(); return; }
+  const film = !grid && e.target.closest('.film video');
+  if (film) { pause(film); return; }
   if (help.classList.contains('on')) { help.classList.remove('on'); return; }
   if (document.body.classList.contains('grid')) {
     const sl = e.target.closest('.slide');
@@ -497,14 +1189,249 @@ addEventListener('click', e => {
   }
   const link = e.target.closest('a');
   if (link) {
-    if (link.hash && link.hash.length > 1) { show(parseInt(link.hash.slice(1)) - 1); e.preventDefault(); }
+    const localSlide = /^#([1-9]\d*)$/.exec(link.getAttribute('href') || '');
+    if (localSlide) { show(Number(localSlide[1]) - 1); e.preventDefault(); }
     return;
   }
 });
 
+addEventListener('dblclick', e => {                  // the two clicks play and pause again, so only the zoom stays
+  if (!drawing && !document.body.classList.contains('grid') && e.target.closest('.film video')) zoom();
+});
+
 addEventListener('resize', size);
 size();
+/* the slide fills the window, whatever the window is, keeping 1120:630 */
+function fit() {
+  const pad = innerWidth < 700 ? 0 : 24;          // a little air, except on a phone
+  const s = Math.min((innerWidth - pad) / 1120, (innerHeight - pad) / 630);
+  document.documentElement.style.setProperty('--scale', s.toFixed(4));
+}
+addEventListener('resize', fit);
+fit();
+
 show(parseInt(location.hash.slice(1)) - 1 || 0);
 </script>
+<!-- deck_extras.html: added by deck.build() only to decks that use speaker notes or big type (the GenAI decks).
+     n: the notes drawer. s: the speaker window (this slide's notes, the next slide, a timer; arrows there turn the
+     deck's pages too). body.big: the larger type, so nothing reads under ~32 px on a 1920 screen. -->
+<style>
+.slide aside.notes{display:none}
+#notesbox{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:42vh;overflow:auto;display:none;
+  background:#16242e;color:#f4efe6;font:400 20px/1.5 Inter,'Noto Sans Arabic',system-ui,sans-serif;padding:16px 26px 20px}
+body.notes-on #notesbox{display:block}
+#notesbox strong{color:#f6b26b}
+/* bilingual notes: English left, Arabic right, so both fit the drawer without scrolling */
+body.notes-on #notesbox:has(.notes-ar){display:flex;gap:30px;align-items:flex-start}
+#notesbox .notes-en,#notesbox .notes-ar{flex:1 1 0;min-width:0}
+#notesbox .notes-ar{border-left:1px solid rgba(244,239,230,.22);padding-left:28px;line-height:1.7}
+
+/* a 3D still with HTML labels (deck.scene3d) */
+.slide.scene3d.on{display:flex;flex-direction:column}
+.scene3d .sc{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:24px}
+.scene3d .slot{position:relative;height:100%;max-height:410px;aspect-ratio:var(--ar);max-width:100%}
+.scene3d .sc.withside .slot{max-width:66%}
+.scene3d .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.slot3d .lbl,.scene3d .lbl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;z-index:2;
+  font:600 19px/1.2 Inter,'Noto Sans Arabic',system-ui,sans-serif;color:var(--ink,#16242e);
+  background:rgba(251,248,242,.9);padding:1px 6px;border-radius:4px}
+.slot3d .lbl.l,.scene3d .lbl.l{transform:translate(-100%,-50%)} .slot3d .lbl.r,.scene3d .lbl.r{transform:translate(0,-50%)}
+.slot3d .lbl.up,.scene3d .lbl.up{transform:translate(-50%,-100%)} .slot3d .lbl.dn,.scene3d .lbl.dn{transform:translate(-50%,0)}
+.slot3d .lbl.big,.scene3d .lbl.big{font-size:22px}
+.slot3d .lbl .hi,.scene3d .lbl .hi{background:#f6d58a;padding:0 4px;border-radius:3px}
+.slot3d .lbl .ar,.scene3d .lbl .ar,.scene3d .ar{font-family:'Noto Sans Arabic',Inter,sans-serif;direction:rtl;unicode-bidi:isolate}
+.scene3d .scside{flex:0 0 30%;display:flex;flex-direction:column;gap:12px;font-size:19px;line-height:1.45}
+.scene3d .scside b{color:var(--accent)}
+
+/* a 3D animation with HTML labels (courses/genai/stills.anim): the film runtime plays it step by step and holds;
+   a label shows once its part has arrived (data-t0) and until it is replaced (data-t1) */
+.film .frames:has(.slot3d){container-type:size;overflow:visible}   /* a label near the edge may spill, never be cut */
+.film .frames:has(.slot3d) .filmzoom{top:auto;bottom:3px;right:3px}   /* clips start their Arabic at the top right */
+.slot3d{position:absolute;inset:0;margin:auto;aspect-ratio:var(--ar);width:min(100cqw,calc(100cqh * var(--arn)));height:auto}
+.slot3d .lbl{opacity:0;transition:opacity .35s}
+.slot3d .lbl.on{opacity:1}
+body.grid .slot3d .lbl.fin{opacity:1}
+@media print{.slot3d .lbl.fin{opacity:1}}
+body.big .slide.film:has(.slot3d) p.filmcap{font-size:19px;line-height:1.4}
+body.big .slide.film:has(.slot3d) .filmsteps li{font-size:18px}
+
+/* big type: canvas px (the 1120-wide slide is shown about 1.7x on a 1920 screen). Narrow margins: the picture gets the
+   room, and every slide starts at the same left edge */
+body.big .slide{padding:56px 48px 34px}
+body.big .axis,body.big footer{left:48px;right:48px}
+body.big .axis{top:14px}
+body.big.dark h2{font-size:36px;line-height:1.15;margin-bottom:14px}
+body.big.dark h2:has(+ .sub){margin-bottom:9px}
+/* a clip draws its own white panel: the border goes on it, not on the box around it */
+body.big .film .frames:has(.slot3d){background:none;border:0}
+body.big .film .slot3d,body.big .film .slot3d video{border-radius:8px}
+body.big .film .slot3d{box-shadow:0 0 0 1px var(--rule)}
+body.big.dark .divider h2{font-size:50px;margin-bottom:16px}
+body.big.dark .divider .lead,body.big.dark .divider p.lead{font-size:24px;line-height:1.4}
+body.big.dark .glossary .gl b{font-size:20px} body.big.dark .glossary .gl p{font-size:17px}
+body.big.dark .slide.film .filmsteps li b{font-size:15px}
+body.big.dark .worked p,body.big.dark .col > p:not(.fx),body.big.dark .aside > div > p:not(.fx){font-size:19px;margin-bottom:6px}
+/* a card's picture is seen whole, and its credit stands under it instead of covering it */
+body.big .cards .card .cpic{height:auto;overflow:visible;background:none;margin-bottom:8px}
+body.big .cards .card .cpic img{height:228px;border-radius:6px;background:#fff}
+body.big .cards:has(.card:nth-child(4)) .cpic img{height:168px}
+body.big .cards .card .cpic figcaption{position:static;background:none;color:var(--quiet);padding:3px 0 0;white-space:normal}
+/* the questions are the slide: big enough to answer from the back row */
+body.big.dark .check .steps li{padding-bottom:20px}
+body.big.dark .check .steps li h3{font-size:26px;line-height:1.3}
+body.big.dark .check .steps li p{font-size:22px;color:var(--teal-t)}
+body.big.dark .check .steps li .n{font-size:22px}
+body.big.dark .slide > p.sub,body.big.dark p,body.big.dark .tag{font-size:20px}
+body.big.dark .define{font-size:20px}
+body.big.dark .slide:not(.pic) > .say{font-size:20px}
+body.big.dark table.t td,body.big.dark table.t th{font-size:19px}
+body.big.dark .cards .card h3,body.big.dark .compare .cmp h3,body.big.dark .steps li h3{font-size:22px}
+body.big.dark .cards .card p,body.big.dark .compare .cmp p,body.big.dark .steps li p{font-size:19px}
+body.big.dark .fx{font-size:26px}
+body.big.dark code,body.big.dark pre{font-size:16px}
+body.big .slide.film .filmsteps li,body.big .slide.film .filmsteps:has(li:nth-child(6)) li{font-size:17px;line-height:1.3}
+body.big .slide.film p.filmcap{font-size:17px}
+body.big .slide.film p.say{font-size:20px}
+@media print{#notesbox{display:none!important}}
+/* the black page (theme="dark", the owner's choice of 2026-12-22): film frames, clips and .panel stay white, so the words
+   inside them use the ink colours of the light theme; Inter, like the words in the pictures */
+body.dark.big:not(.paper){--serif:Inter,'Noto Sans Arabic',Carlito,"Segoe UI",system-ui,sans-serif}
+body.dark:not(.paper) .slot3d,body.dark:not(.paper) .scene3d,body.dark:not(.paper) .panel,.engine .t,.lv .p,.sym>div{
+  --field:#FBF8F2;--panel:#FFFFFF;--panel2:#F5F0E6;--cell:#EFEAE0;--rule:#E2DACB;--ink:#2B3550;--white:#1F2A44;--quiet:#5B6478;
+  --dim:#667085;--teal:#008E8C;--amber:#DD6227;--green:#3F8F4E;--red:#8E2148;--purple:#6F4BA8;--rose:#8E2148;--teal-t:#0B6E70;
+  --amber-t:#B4541F;--green-t:#2F7A3E;--purple-t:#6F4BA8;--rose-t:#8E2148;color:var(--ink)}
+body.dark.big:not(.paper) .slide img{border-radius:10px}
+body.dark:not(.paper) .filmsteps li.current{color:#101010;font-weight:600}   /* the bright chip: dark words, 6:1 or more */
+/* photographs behind or beside the words (photo.py) */
+.ph{position:absolute;z-index:0;overflow:hidden;margin:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;border-radius:0!important}
+.ph.full{inset:0}.ph.full:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,8,8,.93) 0%,rgba(8,8,8,.72) 48%,rgba(8,8,8,.12) 100%)}
+.ph.side{top:0;right:0;bottom:0;width:50%}.ph.side:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#121212 0%,rgba(18,18,18,0) 22%)}
+.cr{position:absolute;right:12px;bottom:10px;z-index:3;font:500 14px/1.2 Inter,sans-serif;color:#fff;background:rgba(0,0,0,.68);padding:4px 8px;border-radius:5px}
+.haspic>*:not(.ph):not(.cr):not(.notes):not(style):not(footer):not(.axis){position:relative;z-index:1}
+.haspic>footer,.haspic>.axis{z-index:1}
+.haspic>footer span{background:rgba(0,0,0,.6);color:#e8e8e8;padding:3px 9px;border-radius:5px}
+.divider.haspic>p,.divider.haspic>h2,.divider.haspic>.chips{max-width:470px}
+.ph.full~.cr{bottom:auto;top:12px}
+</style>
+<div id="notesbox" aria-live="polite"></div>
+<script>
+(() => {
+  const box = document.getElementById('notesbox');
+  const notesOf = s => { const a = s && s.querySelector('aside.notes'); return a ? a.innerHTML : ''; };
+  const titleOf = s => s ? ((s.querySelector('h1,h2') || {}).textContent || '').trim() : '';
+  window.__deck = {                          // what the speaker window reads (it is opened from here, so file:// works)
+    get i() { return i; }, n: slides.length, step: d => step(d),
+    notes: k => notesOf(slides[k]), title: k => titleOf(slides[k]),
+  };
+  (function labels3d() {                     // an animation's labels follow its video's time
+    document.querySelectorAll('.slide.on .slot3d').forEach(s => {
+      const t = s.querySelector('video').currentTime + 0.04;
+      s.querySelectorAll('.lbl').forEach(l => l.classList.toggle('on', t >= +l.dataset.t0 && t < +(l.dataset.t1 || 1e9)));
+    });
+    requestAnimationFrame(labels3d);
+  })();
+  let last = -1;
+  setInterval(() => { if (i !== last) { last = i; box.innerHTML = notesOf(slides[i]) || '<em>no notes for this slide</em>'; } }, 150);
+  const PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Speaker notes</title><style>
+    body{margin:0;background:#16242e;color:#f4efe6;font:400 24px/1.55 Inter,'Noto Sans Arabic',system-ui,sans-serif}
+    header{display:flex;gap:24px;align-items:baseline;padding:14px 26px;background:#0f1a22;font-size:18px;color:#c9c2b5}
+    header b{color:#f4efe6;font-size:22px} #t{margin-left:auto;font-variant-numeric:tabular-nums;font-size:26px;color:#f6b26b}
+    main{padding:18px 30px 90px} main strong{color:#f6b26b}
+    #m:has(.notes-ar){display:flex;gap:32px;align-items:flex-start} #m .notes-en,#m .notes-ar{flex:1 1 0;min-width:0}
+    #m .notes-ar{border-left:1px solid rgba(244,239,230,.22);padding-left:30px;line-height:1.7} #next{position:fixed;bottom:0;left:0;right:0;padding:12px 26px;
+    background:#0f1a22;font-size:18px;color:#c9c2b5} #next b{color:#f4efe6} button{font:inherit;font-size:16px;margin-left:8px}
+    </style></head><body><header><b id="c"></b><span id="h"></span><span id="t">0:00</span>
+    <button id="p">&larr;</button><button id="n">&rarr;</button><button id="r">reset timer</button></header>
+    <main id="m"></main><div id="next"></div><script>
+    const d = () => opener && opener.__deck; let t0 = Date.now(), seen = -1;
+    function tick() { const D = d(); if (!D) return;
+      if (D.i !== seen) { seen = D.i; document.getElementById('c').textContent = (D.i + 1) + ' / ' + D.n;
+        document.getElementById('h').textContent = D.title(D.i); document.getElementById('m').innerHTML = D.notes(D.i) || '<em>no notes</em>';
+        document.getElementById('next').innerHTML = 'Next: <b>' + (D.i + 1 < D.n ? D.title(D.i + 1) : '(the end)') + '</b>'; }
+      const s = Math.floor((Date.now() - t0) / 1000); document.getElementById('t').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+    setInterval(tick, 200);
+    document.getElementById('p').onclick = () => d() && d().step(-1); document.getElementById('n').onclick = () => d() && d().step(1);
+    document.getElementById('r').onclick = () => t0 = Date.now();
+    addEventListener('keydown', e => { if (!d()) return; if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { d().step(1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') d().step(-1); });
+    <\/script></body></html>`;
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'n') document.body.classList.toggle('notes-on');
+    else if (e.key === 's') { const w = open('', 'qafza-speaker', 'width=980,height=680');
+      if (w) { w.document.open(); w.document.write(PAGE); w.document.close(); } }
+  });
+  const help = document.querySelector('#help table');      // list the two keys in the ? help
+  if (help) help.insertAdjacentHTML('afterbegin', '<tr><td>n</td><td>speaker notes for this slide</td></tr>' +
+                                                  '<tr><td>s</td><td>speaker window: notes, next slide, timer</td></tr>');
+})();
+</script>
+<!-- deck-runtime -->
+<!-- written by slides_kit/motion.py: re-run it instead of editing this block -->
+<style>
+@media screen { html body:not(.grid) .slide { transform: scale(var(--fit, 1)); transform-origin: center } }
+#motion { position: fixed; left: 14px; bottom: 8px; z-index: 25; font: 12px/1 "DejaVu Sans Mono", ui-monospace, monospace;
+  color: #c9d4da; background: rgba(13, 21, 25, .8); border: 1px solid #3a4a53; border-radius: 14px;
+  padding: 6px 12px; cursor: pointer }
+#motion:hover, #motion:focus-visible { color: #fff; border-color: #6d8795; outline: none }
+body.grid #motion { display: none }
+@media print { #motion { display: none } }
+</style>
+<button id="motion" type="button"></button>
+<script>
+(() => {
+  // the slide is laid out at 1120 x 630 and scaled to fill the screen, up as well as down
+  const fit = () => document.documentElement.style.setProperty('--fit', Math.min(innerWidth / 1120, innerHeight / 630) * .96);
+  addEventListener('resize', fit); fit();
+
+  const btn = document.getElementById('motion');
+  let on = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try { const saved = localStorage.getItem('deck-motion'); if (saved) on = saved === 'on'; } catch (e) {}
+  const here = () => document.querySelector('.slide.on');
+  const vids = s => s ? [...s.querySelectorAll('video')] : [];
+  const play = v => { const p = v.play(); if (p) p.catch(() => {}); };
+
+  // arriving: an animation starts from its first step; with motion stopped, show the finished picture
+  function arrive(slide) {
+    document.querySelectorAll('video').forEach(v => { if (!slide.contains(v)) v.pause(); });
+    // a figure with data-play belongs to the deck's own arrow. Touching it here would undo
+    // what reveal() just did, because this observer fires after show() has already run.
+    vids(slide).forEach(v => {
+      if (v.dataset.play) return;
+      if (on) { v.currentTime = 0; play(v); } else { v.pause(); v.load(); }
+    });
+  }
+  function label() {
+    btn.textContent = on ? '\u275a\u275a  stop motion  (m)' : '\u25b6  start motion  (m)';
+    btn.setAttribute('aria-pressed', String(!on));
+  }
+  function toggle() {                       // stops where it is, and starts again from there
+    on = !on;
+    try { localStorage.setItem('deck-motion', on ? 'on' : 'off'); } catch (e) {}
+    vids(here()).forEach(v => on ? play(v) : v.pause());
+    label();
+  }
+  function replay() { vids(here()).forEach(v => { v.currentTime = 0; play(v); }); }
+
+  new MutationObserver(list => list.forEach(m => {
+    const t = m.target;
+    if (t.classList.contains('slide') && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) arrive(t);
+  })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(input|textarea)$/i.test(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (k !== 'm' && k !== 'r') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    k === 'm' ? toggle() : replay();
+  }, true);
+  btn.addEventListener('click', e => { e.stopPropagation(); toggle(); btn.blur(); });
+
+  label();
+  if (here()) arrive(here());
+})();
+</script>
+<!-- /deck-runtime -->
 </body>
 </html>

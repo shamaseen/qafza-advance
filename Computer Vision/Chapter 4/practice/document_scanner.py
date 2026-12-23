@@ -45,12 +45,16 @@ contours = sorted(contours, key=cv2.contourArea, reverse = True)[:5]
 # Then this perimeter is used to calculate the epsilon value for cv2.approxPolyDP()
 # function with a precision factor for approximating a shape
 
+screenCnt = None   # stays None when no outline has 4 corners
 for c in contours:
 	peri = cv2.arcLength(c, True)
 	approx = cv2.approxPolyDP(c, 0.02 * peri, True)
 	if len(approx) == 4:
 		screenCnt = approx
 		break
+if screenCnt is None:   # say so, instead of a NameError on the next line
+	raise SystemExit("No outline with 4 corners was found: try a photo with the whole page on a darker "
+	                 "background, or change the threshold above.")
 cv2.drawContours(doc, [screenCnt], -1, (0, 255, 0), 2)
 cv2.imshow('doc', doc)
 cv2.waitKey(0)

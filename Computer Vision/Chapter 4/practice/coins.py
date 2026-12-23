@@ -4,6 +4,7 @@
 import argparse
 import cv2
 import imutils
+import numpy as np
 
     
 ap = argparse.ArgumentParser()
@@ -21,15 +22,15 @@ gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 cv2.imshow('gray', gray)
 cv2.waitKey(0)
 
-gauss = cv2.GaussianBlur(gray, (15,15), 0)
+gauss = cv2.GaussianBlur(gray, (11, 11), 0)   # the numbers of the course's edge route: coins.jpg gives 24
 cv2.imshow('gauss', gauss)
 cv2.waitKey(0)
 
-canny = cv2.Canny(gauss, 90, 170, 3)
+canny = cv2.Canny(gauss, 30, 150, apertureSize=3)   # the 4th positional argument would be `edges`, not the aperture
 cv2.imshow('canny', canny)
 cv2.waitKey(0)
 
-dil = cv2.dilate(canny, (3,3), iterations=5)
+dil = cv2.dilate(canny, np.ones((3, 3), np.uint8), iterations=2)   # a (3,3) tuple is read as a 2 x 1 kernel
 cv2.imshow('dil', dil)
 cv2.waitKey(0)
 
@@ -38,7 +39,7 @@ contours = imutils.grab_contours(contours)
 output = image.copy()
 
 for cnt in contours:
-    cv2.drawContours(output, cnt, -1, (0, 255, 0), 3)
+    cv2.drawContours(output, [cnt], -1, (0, 255, 0), 3)   # a list of one contour: the outline, not its points one by one
     cv2.imshow('output', output)
     cv2.waitKey(0)
     
