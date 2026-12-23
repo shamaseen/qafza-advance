@@ -1,0 +1,126 @@
+{
+ "a_bridge.png": {
+  "title": "A hand-written rule gets 52% accuracy; a network that learns gets 86.5%",
+  "sub": ""
+ },
+ "a_sizes.png": {
+  "title": "More data keeps helping a deep network for longer",
+  "sub": ""
+ },
+ "a_layers.png": {
+  "title": "A network is layers of neurons, one after another",
+  "sub": ""
+ },
+ "a_brain.png": {
+  "title": "A neuron copies one idea from the brain: add the signals, then fire",
+  "sub": ""
+ },
+ "a_bend.png": {
+  "title": "Without an activation function, stacking layers adds nothing",
+  "sub": ""
+ },
+ "a_relu.png": {
+  "title": "Hidden layers: start with ReLU",
+  "sub": ""
+ },
+ "a_last.png": {
+  "title": "The output layer: the task decides",
+  "sub": ""
+ },
+ "a_net.png": {
+  "title": "The notebook's network: 784 pixels in, 47 classes out",
+  "sub": ""
+ },
+ "a_loop.png": {
+  "title": "Learning repeats four stages: forward, loss, backward, update",
+  "sub": ""
+ },
+ "a_loss.png": {
+  "title": "Loss: one number says how wrong the answer is",
+  "sub": ""
+ },
+ "a_update.png": {
+  "title": "Update: every weight takes a small step against its gradient",
+  "sub": ""
+ },
+ "a_repeat.png": {
+  "title": "Repeat: after 100 training steps the loss falls from 0.34 to 0.01",
+  "sub": ""
+ },
+ "a_boundary.png": {
+  "title": "One neuron, 400 steps: the decision boundary finds its place",
+  "sub": ""
+ },
+ "a_valleys.png": {
+  "title": "Gradient descent can end in a local minimum, not the global one",
+  "sub": ""
+ },
+ "a_ce.png": {
+  "title": "Cross-entropy loss: minus the log of the correct class's probability",
+  "sub": ""
+ },
+ "a_run.png": {
+  "title": "The notebook's EMNIST run: the loss falls, epoch by epoch",
+  "sub": ""
+ },
+ "f_signal.png": {
+  "title": "Two layers back, the gradient is about 46 times smaller",
+  "sub": ""
+ },
+ "f_slopes.png": {
+  "title": "The gradient is multiplied by each activation's slope",
+  "sub": ""
+ },
+ "f_twenty.png": {
+  "title": "With He initialization, the gradient survives 20 ReLU layers",
+  "sub": ""
+ },
+ "f_batchnorm.png": {
+  "title": "Batch norm keeps layer 8's activations in a usable range",
+  "sub": ""
+ },
+ "f_shortcut.png": {
+  "title": "Four fixes let a hundred layers train",
+  "sub": ""
+ },
+ "f_batches.png": {
+  "title": "Mini-batches: 32 to 128 examples a step",
+  "sub": ""
+ },
+ "b_optimizer.png": {
+  "title": "The optimizer changes the weights so the loss gets smaller",
+  "sub": ""
+ },
+ "f_curves.png": {
+  "title": "Too few weights underfit; too many weights overfit",
+  "sub": ""
+ },
+ "f_dropout.png": {
+  "title": "Some dropout narrows the gap; too much hurts both",
+  "sub": ""
+ },
+ "f_halving.png": {
+  "title": "A falling learning rate settles; a fixed high one keeps jumping",
+  "sub": ""
+ },
+ "f_gain.png": {
+  "title": "Together the fixes raise the score on new data from 83.2% to 86.8%",
+  "sub": ""
+ },
+ "f_confusions.png": {
+  "title": "Its most common mistakes are pairs that look alike",
+  "sub": ""
+ },
+ "b_closing.png": {
+  "title": "What we can do now, and what is next",
+  "sub": ""
+ },
+ "f_clipping.png": {
+  "title": "Appendix: gradient clipping limits one huge gradient",
+  "sub": ""
+ },
+ "f_leaky.png": {
+  "title": "Appendix: ReLU and three variants, and their slopes",
+  "sub": ""
+ }
+}

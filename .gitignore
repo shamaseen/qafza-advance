@@ -30,3 +30,33 @@ NLP/**/*.npz
 
 # LibreOffice lock files, left behind while a pptx is open
 .~lock.*#
+
+# the contact sheets the figure scripts write for looking at their own output
+_contact_*.png
+
+# manim writes its font/text cache beside whatever ran it
+media/
+
+# API keys (GenAI/.env holds GEMINI_API_KEY) and the API answer cache
+.env
+**/.env
+GenAI/.cache/
+Final Project/starter/.cache/
+
+# NLP picture gallery: downloaded candidates and 3D studio renders stay local (over 2 GB);
+# the decks carry the chosen pictures, and _build/ holds the scripts that rebuild the gallery
+NLP/image_candidates/*
+!NLP/image_candidates/_build/
+# Blender's automatic backups
+*.blend1
+# agent planning notes
+docs/superpowers/
+
+# agent research notes and reports stay local, never pushed
+reports/
+research_notes/
+
+# the build kit (deck builder, notebook builders, skills) lives in a private repository, not here
+slides_kit/
+nbbuild/
+.claude/
