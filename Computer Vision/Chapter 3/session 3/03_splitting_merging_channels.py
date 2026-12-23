@@ -36,7 +36,7 @@ cv2.waitKey(0)
 cv2.destroyAllWindows()
 
 # visualize each channel in color
-zeros = np.zeros(image.shape[:2], dtype="uint8")
+zeros = np.zeros(image.shape[:2], dtype="uint8")   # zeros, not ones: the other two channels must be off
 cv2.imshow("Red", cv2.merge([zeros, zeros, R]))
 cv2.imshow("Green", cv2.merge([zeros, G, zeros]))
 cv2.imshow("Blue", cv2.merge([B, zeros, zeros]))

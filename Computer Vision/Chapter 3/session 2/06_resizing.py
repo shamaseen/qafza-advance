@@ -34,8 +34,8 @@ cv2.waitKey(0)
 cv2.destroyAllWindows()
 
 # interpolation
-path = 'images/elon.jpg'
-elon = cv2.imread(path)
+path = 'images/portrait.jpg'
+portrait = cv2.imread(path)
 
 methods = [
 	("cv2.INTER_NEAREST", cv2.INTER_NEAREST),
@@ -44,9 +44,9 @@ methods = [
 	("cv2.INTER_CUBIC", cv2.INTER_CUBIC),
 	("cv2.INTER_LANCZOS4", cv2.INTER_LANCZOS4)]
 
-cv2.imshow('elon', elon)
+cv2.imshow('portrait', portrait)
 for i, (name, method) in enumerate(methods):
-    resized = imutils.resize(elon, width=elon.shape[1] * 2, inter=method)
+    resized = imutils.resize(portrait, width=portrait.shape[1] * 2, inter=method)
     cv2.imshow("Method: {}".format(name), resized)
     cv2.waitKey(0)
 cv2.destroyAllWindows()

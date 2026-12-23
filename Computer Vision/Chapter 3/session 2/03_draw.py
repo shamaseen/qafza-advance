@@ -1,5 +1,5 @@
 # USAGE
-# python 03_draw.py --image images/elon.jpg
+# python 03_draw.py --image images/portrait.jpg
 
 import cv2
 import argparse
@@ -9,14 +9,14 @@ ap.add_argument("-i", "--images", required=True,
  	help="Image Path")
 args = vars(ap.parse_args())
 
-elon = cv2.imread(args['images'])
-(h, w, d) = elon.shape
-cv2.imshow('elon', elon)
+portrait = cv2.imread(args['images'])
+(h, w, d) = portrait.shape
+cv2.imshow('portrait', portrait)
 
 # Drawing 
 
 # ------------------- Rectangle -------------------
-output = elon.copy()
+output = portrait.copy()
 cv2.rectangle(output, (165, 165), (225, 225), (0, 0, 255), 2)
 cv2.imshow('rectangle' ,output)
 cv2.waitKey(0)
@@ -30,19 +30,19 @@ cv2.waitKey(0)
 
 
 # ------------------- Circle -------------------
-output = elon.copy()
+output = portrait.copy()
 cv2.circle(output, (30, 50), 10, (0, 0, 255), 1)
 cv2.imshow('circle', output)
 cv2.waitKey(0)
 
 # ------------------- Line -------------------
-output = elon.copy()
+output = portrait.copy()
 cv2.line(output, (0, 0), (200, 200), (0, 255, 0), 3)
 cv2.imshow('line', output)
 cv2.waitKey(0)
 
 # ------------------- Text -------------------
-output = elon.copy()
-cv2.putText(output, "Hey Qafza, this is elon!", (70, 120), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 255, 255), 1)
+output = portrait.copy()
+cv2.putText(output, "Hey Qafza, this is a portrait!", (70, 120), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 255, 255), 1)
 cv2.imshow('text', output)
 cv2.waitKey(0)

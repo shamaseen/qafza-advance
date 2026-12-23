@@ -1,5 +1,5 @@
 # USAGE
-# python 02_bitwise_masking.py --image images/elon.jpg
+# python 02_bitwise_masking.py --image images/portrait.jpg
 
 import cv2
 import numpy as np
@@ -12,9 +12,9 @@ ap.add_argument("-i", "--images", required=True,
  	help="Image Path")
 args = vars(ap.parse_args())
 
-elon = cv2.imread(args['images'])
-(h, w, d) = elon.shape
-cv2.imshow('elon', elon)
+portrait = cv2.imread(args['images'])
+(h, w, d) = portrait.shape
+cv2.imshow('portrait', portrait)
 
 
 # ------------------- Bitwise -------------------
@@ -46,13 +46,13 @@ cv2.destroyAllWindows()
 
 
 # ------------------- Masking -------------------
-cv2.imshow('elon', elon)
+cv2.imshow('portrait', portrait)
 
-mask = np.zeros(elon.shape[:2], dtype="uint8")
+mask = np.zeros(portrait.shape[:2], dtype="uint8")
 cv2.rectangle(mask, (130, 25), (190, 90), 255, -1)
 cv2.imshow("Rectangular Mask", mask)
 cv2.waitKey(0)
 
-masked = cv2.bitwise_and(elon, elon, mask=mask)
+masked = cv2.bitwise_and(portrait, portrait, mask=mask)
 cv2.imshow("Mask Applied to Image", masked)
 cv2.waitKey(0)
