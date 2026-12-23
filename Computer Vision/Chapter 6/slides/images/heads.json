@@ -1,0 +1,106 @@
+{
+ "course.png": {
+  "title": "Where this chapter fits",
+  "sub": ""
+ },
+ "bridge.png": {
+  "title": "Our classifier is confident there is a person, and can say nothing more",
+  "sub": ""
+ },
+ "four_tasks.png": {
+  "title": "One photo, four kinds of answer",
+  "sub": ""
+ },
+ "void.png": {
+  "title": "VOC's cream border belongs to no class, so no mask, box or score counts it",
+  "sub": ""
+ },
+ "cls_results.png": {
+  "title": "Both classifiers beat the majority-class baseline by 19 to 20 points",
+  "sub": ""
+ },
+ "confusion.png": {
+  "title": "Precision: how many positive predictions are right? Recall: how many person photos are found?",
+  "sub": ""
+ },
+ "pr_circles.png": {
+  "title": "The same two questions as one picture: the circle is what the model picked",
+  "sub": ""
+ },
+ "cls_miss.png": {
+  "title": "The smaller the person, the lower the classifier's recall",
+  "sub": ""
+ },
+ "yolo_desk.png": {
+  "title": "A detector gives every object a name, a box and a score",
+  "sub": ""
+ },
+ "iou_formula.png": {
+  "title": "IoU, intersection over union: the shared area over the covered area",
+  "sub": ""
+ },
+ "two_families.png": {
+  "title": "Two families of detectors: one-stage and two-stage",
+  "sub": ""
+ },
+ "faster_rcnn_map.png": {
+  "title": "Faster R-CNN on one page: two stages, one CNN",
+  "sub": ""
+ },
+ "ap.png": {
+  "title": "AP is the area under precision-recall: rank the boxes, then mark each true positive",
+  "sub": ""
+ },
+ "det_results.png": {
+  "title": "At a threshold of 0.5, YOLO26n counts better, but Faster R-CNN has the higher AP",
+  "sub": ""
+ },
+ "sweep.png": {
+  "title": "With a threshold chosen on other photos, Faster R-CNN counts best",
+  "sub": ""
+ },
+ "det_fail.png": {
+  "title": "On our photo YOLO26n counts nobody while Faster R-CNN counts all three",
+  "sub": ""
+ },
+ "fcn_flow.png": {
+  "title": "Downsample, score every place, upsample: the fully convolutional network",
+  "sub": ""
+ },
+ "sem_inst.png": {
+  "title": "Counting blobs in a semantic mask gives 6 for 3 riders",
+  "sub": ""
+ },
+ "dice.png": {
+  "title": "Dice is never lower than IoU: Dice = 2 IoU / (1 + IoU)",
+  "sub": ""
+ },
+ "seg_results.png": {
+  "title": "Pixel accuracy misleads: an all-background baseline scores 93.6%, but IoU 0",
+  "sub": ""
+ },
+ "seg_fail.png": {
+  "title": "On our photo DeepLabV3 misses most of the riders' bodies",
+  "sub": ""
+ },
+ "whatwon.png": {
+  "title": "All three tasks beat their baseline by a clear margin",
+  "sub": ""
+ },
+ "request.png": {
+  "title": "One request: the photo goes in, 3 boxes come back as JSON",
+  "sub": ""
+ },
+ "endpoints.png": {
+  "title": "Four endpoints, one per question",
+  "sub": ""
+ },
+ "fastapi_docs.png": {
+  "title": "FastAPI also draws a page where you can try every endpoint",
+  "sub": ""
+ },
+ "closing.png": {
+  "title": "What we can do now, and what is next",
+  "sub": ""
+ }
+}

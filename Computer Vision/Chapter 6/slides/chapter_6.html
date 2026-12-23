@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 6, One Dataset, Three Tasks, One API</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Arabic:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 :root{
   --field:#f7f8f9; --rule:#dfe5e8; --ink:#16242e; --quiet:#5a6b76;
@@ -27,13 +27,13 @@ body{margin:0;background:#0d1519;color:var(--ink);font-family:var(--serif);overf
 
 /* a slide that is one figure: the figure carries its own title */
 .slide.pic{justify-content:flex-start;padding-top:60px}
-.slide.pic img{width:960px;max-width:100%;height:auto;max-height:452px;object-fit:contain;
+.slide.pic img,.slide.pic video{width:960px;max-width:100%;height:auto;max-height:452px;object-fit:contain;
   margin:0 auto;display:block;border:0}
 .say{font-size:20px;line-height:1.5;color:var(--ink);margin:14px auto 0;max-width:62ch;text-align:center}
 .say b{font-weight:600}
 
 .axis{position:absolute;top:24px;left:72px;right:72px;height:20px;display:flex;
-  align-items:flex-start;font-family:var(--mono);font-size:12px;color:var(--quiet)}
+  align-items:flex-start;font-family:var(--mono);font-size:14px;color:var(--quiet)}
 .axis .bar{position:absolute;left:0;right:0;top:9px;height:1px;background:var(--rule)}
 .axis span{position:relative;width:2.2em;text-align:center;padding-top:14px}
 .axis span::before{content:"";position:absolute;top:5px;left:50%;width:1px;height:5px;background:var(--rule)}
@@ -55,12 +55,91 @@ code{font-family:var(--mono);font-size:.85em;background:rgba(22,36,46,.06);paddi
 .toc a i{font-family:var(--mono);font-size:15px;font-style:normal;color:var(--mark);width:1.4em}
 .toc a b{font-weight:600;color:var(--ink)}
 .toc a code{font-size:14px}
+.toc.long a{padding:7px 4px;font-size:19px}   /* eight parts and a closing line do not fit at the usual spacing */
 
 table.t{border-collapse:collapse;width:100%;font-size:18px}
 table.t th{text-align:left;font-weight:600;color:var(--ink);border-bottom:1px solid var(--ink);padding:0 16px 8px 0;font-size:16px}
 table.t td{padding:9px 16px 9px 0;border-bottom:1px solid var(--rule);color:var(--quiet);vertical-align:top;line-height:1.4}
 table.t td:first-child{font-family:var(--mono);font-size:15px;color:var(--mark);white-space:nowrap}
 table.t td b{color:var(--ink);font-weight:600}
+
+/* ---- the shapes a lecture needs beyond a table ------------------------------------
+   A part opener, a row of cards, numbered steps, columns set against each other, a
+   formula with its terms named, and a worked example read left to right. Every one is
+   sized to leave the part axis alone (it sits in the top 58px) and to stop short of the
+   bottom edge; slides_kit/overflow.py is the check, and deck.py caps how much each one
+   holds so a deck cannot quietly overflow.
+   .row/.col/.big/.tag/ul.plain came from deeplearning/Chapter 1/slides/chapter_1.html, which proved them. */
+
+.row{display:flex;gap:44px;align-items:center}
+.row.top{align-items:flex-start}
+.col{flex:1;min-width:0}
+.tag{font-size:18px;line-height:1.5;color:var(--quiet);max-width:34ch}
+:not(body).big{font-family:var(--serif);font-size:72px;line-height:1;color:var(--ink);font-weight:600;
+  font-variant-numeric:tabular-nums}
+ul.plain{margin:0;padding:0;list-style:none;font-size:21px;line-height:1.6;max-width:44ch}
+ul.plain li{padding-left:26px;position:relative;color:var(--quiet);margin-bottom:8px}
+ul.plain li::before{content:"";position:absolute;left:2px;top:13px;width:10px;height:2px;background:var(--mark)}
+
+/* a part opener: which part, what it is called, and what is in it */
+.divider .n{font-family:var(--mono);font-size:15px;color:var(--mark);margin:0 0 18px;letter-spacing:.08em}
+.divider h2{font-size:56px;margin-bottom:18px}
+.divider .lead{font-size:25px;line-height:1.45;color:var(--quiet);max-width:46ch;margin:0}
+.divider .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.divider .chips span{font-family:var(--mono);font-size:14px;color:var(--quiet);
+  border:1px solid var(--rule);border-radius:13px;padding:5px 13px;background:rgba(255,255,255,.6)}
+
+/* 2 to 4 panels: the pro/con series, the kinds-of-thing series */
+.cards{display:flex;gap:20px;align-items:stretch}
+.cards .card{flex:1;min-width:0;border:1px solid var(--rule);border-top:2px solid var(--mark);
+  border-radius:3px;padding:16px 18px 18px;background:rgba(255,255,255,.62)}
+.cards.warn .card{border-top-color:var(--flag)}
+.cards .card .eyebrow{display:block;font-family:var(--mono);font-size:14px;color:var(--mark);
+  letter-spacing:.06em;margin-bottom:9px;font-weight:400}
+.cards.warn .card .eyebrow{color:var(--flag)}
+.cards .card h3{font-size:20px;line-height:1.25;margin:0 0 9px;font-weight:600;color:var(--ink)}
+.cards .card p{font-size:16.5px;line-height:1.45;color:var(--quiet);margin:0 0 7px;max-width:none}
+.cards .card p:last-child{margin-bottom:0}
+
+/* numbered rows, with the thread running down through the numbers */
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:1px;
+  background:rgba(42,120,214,.28)}   /* the thread: --rule on --field is a 3% difference, invisible */
+.steps li{display:flex;gap:20px;align-items:flex-start;padding:0 0 15px}
+.steps li:last-child{padding-bottom:0}
+.steps li .n{flex:0 0 31px;height:31px;border-radius:50%;background:var(--field);
+  border:1px solid var(--mark);color:var(--mark);font-family:var(--mono);font-size:14px;
+  display:grid;place-items:center;position:relative;z-index:1}
+.steps.key li .n{border-color:var(--rule);color:var(--quiet)}
+.steps.key::before{background:rgba(90,107,118,.22)}
+.steps li h3{font-size:21px;line-height:1.2;margin:3px 0 4px;font-weight:600;color:var(--ink)}
+.steps li p{font-size:17.5px;line-height:1.45;color:var(--quiet);margin:0;max-width:76ch}
+
+/* two or three columns set against each other */
+.compare{display:flex;align-items:stretch}
+.compare .cmp{flex:1;min-width:0;padding:0 26px}
+.compare .cmp:first-child{padding-left:0}
+.compare .cmp:last-child{padding-right:0}
+.compare .cmp + .cmp{border-left:1px solid var(--rule)}
+.compare .cmp h3{font-size:22px;line-height:1.2;margin:0 0 5px;font-weight:600;color:var(--ink)}
+.compare .cmp .sub{font-family:var(--mono);font-size:14px;color:var(--mark);margin:0 0 14px}
+.compare .cmp:nth-child(2) .sub{color:var(--flag)}
+.compare .cmp p{font-size:17px;line-height:1.45;color:var(--quiet);margin:0 0 10px;max-width:none}
+
+/* one formula, its terms named, a worked case beside it */
+.fx{font-family:var(--mono);font-size:25px;line-height:1.5;color:var(--ink);margin:0 0 20px;max-width:none}
+.fx em{font-style:normal;color:var(--mark)}
+.worked{border-left:2px solid var(--rule);padding-left:26px}
+.worked .hd{font-family:var(--mono);font-size:14px;color:var(--quiet);letter-spacing:.06em;margin:0 0 12px}
+
+/* input, arrow, output - the worked example read left to right */
+.example{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}
+.example .ex{border:1px solid var(--rule);border-radius:3px;padding:12px 16px;
+  background:rgba(255,255,255,.62);min-width:0}
+.example .ex b{display:block;font-family:var(--mono);font-size:14px;color:var(--mark);
+  letter-spacing:.05em;margin-bottom:6px;font-weight:400}
+.example .ex span{display:block;font-size:19px;line-height:1.4;color:var(--ink)}
+.example .to{color:var(--quiet);font-size:22px;flex:0 0 auto}
 
 footer{position:absolute;left:72px;right:72px;bottom:26px;display:flex;justify-content:space-between;
   font-size:16px;color:var(--quiet)}
@@ -75,6 +154,221 @@ footer{position:absolute;left:72px;right:72px;bottom:26px;display:flex;justify-c
 #help td:first-child{color:#7fd0e0;text-align:right}
 #help tr.gap td{padding-top:14px}
 
+/* =====================================================================================
+   The dark theme, from the course author's own "Text Representation" deck. Every colour
+   below was read out of that .pptx, not picked: #0D1B3E is its canvas, #2D3A5E its panel
+   border, #0D9488 its teal, #8CA9C5 its subtitle grey. Calibri and Consolas are what it
+   sets, so Carlito and a mono stack stand in where those are not installed.
+
+   It is opt-in - deck.build(..., theme="dark") - because the Computer Vision decks are
+   built from a different deck of the author's, a light one, and must not move.
+   Each part carries its own accent, as the sections of that deck do.
+   ===================================================================================== */
+body.dark{
+  /* The canvas and the type are the course's live deck, sampled from it rather than picked:
+     #121212 behind everything, #dddddd on top, and headings at weight 400. The accents stay
+     the author's, from Text Representation.pptx. */
+  --field:#121212; --panel:#181818; --panel2:#1d1d1d; --cell:#0a0a0a;
+  --rule:#2c2c2c; --ink:#dddddd; --white:#f2f2f2; --quiet:#9a9a9a; --dim:#8a8a8a;
+  --teal:#0D9488; --amber:#F59E0B; --green:#22C55E; --red:#E53E3E;
+  --purple:#A855F7; --rose:#EC4899;
+  --teal-t:#2DD4BF; --amber-t:#F59E0B; --green-t:#22C55E; --purple-t:#C084FC; --rose-t:#F472B6;   /* the same, as text */
+  --accent-t:var(--teal-t);
+  --mark:var(--teal); --flag:var(--amber); --accent:var(--teal);
+  --serif:Carlito,Calibri,Inter,"Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  background:#080808;
+}
+body.dark a{color:#e7c58c;text-underline-offset:3px}
+body.dark a:visited{color:#d7b8e8}
+/* "dark paper": the same layouts and reveals as the dark theme, on a light page - cream
+   canvas, navy type, orange and teal accents and no blue, to match the icon infographics
+   the light NLP lessons are drawn with (slides_kit/infographic.py) */
+body.dark.paper{
+  --field:#FBF8F2; --panel:#FFFFFF; --panel2:#F5F0E6; --cell:#EFEAE0;
+  --rule:#E2DACB; --ink:#2B3550; --white:#1F2A44; --quiet:#5B6478; --dim:#667085;
+  /* teal, orange, purple and wine pass the colour-blind and contrast checks in every pair (dataviz validator,
+     2026-12-22); the -t ones are for text, 4.6:1 or better on the cream page */
+  --teal:#008E8C; --amber:#DD6227; --green:#3F8F4E; --red:#8E2148; --purple:#6F4BA8; --rose:#8E2148;
+  --teal-t:#0B6E70; --amber-t:#B4541F; --green-t:#2F7A3E; --purple-t:#6F4BA8; --rose-t:#8E2148;
+  --serif:Inter,Carlito,"Segoe UI",system-ui,sans-serif;
+  background:#E9E4DA;
+}
+body.dark.paper a{color:#B4541F}
+body.dark.paper a:visited{color:#7D5BA6}
+body.dark.paper .slide{box-shadow:0 8px 30px rgba(31,42,68,.18)}
+body.dark.paper .sequence .frames{border:1px solid var(--rule)}
+body.dark.paper .chip.cut{color:#9A3412}
+body.dark.paper .chip.new{color:#14532D}
+body.dark .slide{background:var(--field);box-shadow:0 10px 44px rgba(0,0,0,.6)}
+body.dark .slide[data-part]{border-left:9px solid var(--accent)}
+body.dark .slide[data-part="1"]{--accent:var(--teal);--accent-t:var(--teal-t)}
+body.dark .slide[data-part="2"]{--accent:var(--amber);--accent-t:var(--amber-t)}
+body.dark .slide[data-part="3"]{--accent:var(--purple);--accent-t:var(--purple-t)}
+body.dark .slide[data-part="4"]{--accent:var(--green);--accent-t:var(--green-t)}
+body.dark .slide[data-part="5"]{--accent:var(--rose);--accent-t:var(--rose-t)}
+
+body.dark h1,body.dark h2{color:var(--white);font-weight:700;letter-spacing:-.005em}
+body.dark h2{font-size:38px;line-height:1.15;margin-bottom:8px}
+body.dark .slide > p.sub{font-style:italic;font-size:19px;line-height:1.4;color:var(--quiet);
+  margin:0 0 15px;max-width:92ch}
+/* the formula slide is the tallest shape and .slide.on centres its content, so anything
+   over 630 spills out of both ends at once. It pays for its subtitle out of its own
+   spacing: a narrower gap so the two columns are wider and wrap less, and a size that
+   keeps the formula on one line. */
+body.dark .fx{margin-bottom:12px;padding:12px 18px;font-size:21px;line-height:1.4}
+body.dark .worked{padding:12px 18px}
+body.dark .row{gap:30px}
+body.dark .worked p,body.dark .col > p{margin-bottom:7px;line-height:1.45}
+body.dark .lead,body.dark .byline{color:var(--quiet)}
+body.dark p b{color:var(--white)}
+body.dark code{background:rgba(141,169,197,.14);color:var(--ink)}
+
+/* the part opener: a pill, the name, one line, and the chips */
+body.dark .divider .n{align-self:flex-start;font-family:var(--serif);font-weight:700;font-size:14px;
+  letter-spacing:.09em;color:var(--field);background:var(--accent-t);border-radius:14px;padding:5px 15px;
+  margin:0}   /* .slide.on is a column flexbox: without align-self the pill stretches */
+body.dark .divider h2{font-size:54px;margin-top:20px}
+body.dark .divider .chips span{background:var(--panel);border-color:var(--rule);color:var(--ink)}
+
+/* every panel is the same object: panel fill, hairline border, rounded */
+body.dark .cards .card,body.dark .example .ex{background:var(--panel);border:1px solid var(--rule);
+  border-top:3px solid var(--accent);border-radius:8px}
+body.dark .cards.warn .card{border-top-color:var(--red)}
+body.dark .cards .card h3,body.dark .compare .cmp h3{color:var(--white);font-weight:700}
+body.dark .cards .card .eyebrow,body.dark .example .ex b{display:table;font-family:var(--serif);
+  font-weight:700;font-size:14px;letter-spacing:.07em;color:#08131f;background:var(--accent);
+  border-radius:10px;padding:3px 10px;margin-bottom:10px}
+body.dark .cards.warn .card .eyebrow{background:var(--red);color:#fff}
+
+body.dark .compare .cmp{background:var(--panel);border:1px solid var(--rule);border-radius:8px;
+  padding:18px 20px;margin-right:16px}
+body.dark .compare .cmp:last-child{margin-right:0}
+body.dark .compare .cmp + .cmp{border-left:1px solid var(--rule)}
+body.dark .compare .cmp:first-child{border-top:3px solid var(--teal)}
+body.dark .compare .cmp:nth-child(2){border-top:3px solid var(--amber)}
+body.dark .compare .cmp:nth-child(3){border-top:3px solid var(--purple)}
+body.dark .compare .cmp .sub{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--teal-t)}
+body.dark .compare .cmp:nth-child(2) .sub{color:var(--amber-t)}
+body.dark .compare .cmp:nth-child(3) .sub{color:var(--purple-t)}
+
+/* numbered rows: the thread and the numbers take the part's accent */
+/* the head (badge, subtitle, define band) costs about a row, so the rows give one back */
+body.dark .steps li{padding-bottom:9px}
+body.dark .steps li p{line-height:1.38}
+body.dark .steps li h3{margin:2px 0 3px}
+body.dark .steps::before{background:var(--rule)}
+body.dark .steps li .n{background:var(--panel);border-color:var(--accent);color:var(--accent-t);font-weight:700}
+body.dark .steps.key li .n{border-color:var(--rule);color:var(--quiet)}
+body.dark .steps li h3{color:var(--white);font-weight:700}
+
+/* the formula, and the worked case beside it in its own panel */
+body.dark .fx{color:var(--white);background:var(--cell);border:1px solid var(--rule);border-radius:8px;
+  padding:18px 22px}
+body.dark .fx em{color:var(--teal-t)}
+body.dark .worked{background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--accent);
+  border-radius:8px;padding:16px 20px}
+body.dark .worked .hd{font-family:var(--serif);font-weight:700;letter-spacing:.07em;color:var(--accent-t)}
+body.dark .big{color:var(--white)}
+
+/* a table is a dark header row over tinted rows */
+body.dark table.t th{color:var(--white);border-bottom:2px solid var(--accent);padding-bottom:10px}
+body.dark table.t td{border-bottom:1px solid var(--rule);color:var(--ink)}
+body.dark table.t tr:nth-child(even) td{background:rgba(141,169,197,.05)}
+body.dark table.t td:first-child{color:var(--accent-t);font-weight:600}
+body.dark table.t td b{color:var(--white)}
+
+/* the line under a shape is the deck's conclusion bar */
+body.dark .slide:not(.pic) > .say{background:var(--panel);border-left:3px solid var(--accent);
+  border-radius:0 6px 6px 0;padding:11px 18px;max-width:none;text-align:left;color:var(--ink);
+  font-size:18px;margin:20px 0 0}   /* .say centres itself with margin:auto; this is a strip */
+
+body.dark .toc{border-top-color:var(--rule)}
+body.dark .toc a{border-bottom-color:var(--rule);color:var(--quiet)}
+body.dark .toc a b{color:var(--white)}
+body.dark .toc a i{color:var(--teal-t)}
+body.dark .toc a:hover,body.dark .toc a:focus-visible{color:var(--white);background:rgba(13,148,136,.12)}
+body.dark .axis{color:var(--dim)}
+body.dark .axis .bar,body.dark .axis span::before{background:var(--rule)}
+body.dark .axis span.at{color:var(--accent-t)}
+body.dark .axis span.at::before{background:var(--accent)}
+body.dark footer{color:var(--dim)}
+body.dark #bar{background:var(--teal)}
+body.dark ul.plain li::before{background:var(--accent)}
+body.dark ul.plain li{color:var(--ink)}
+body.dark .tag{color:var(--quiet)}
+
+/* A figure is the slide. The slide is 1120 x 630, which is exactly 16:9, so a manim frame
+   fills it edge to edge instead of being letterboxed into a 960 x 452 box and scaled to 42%
+   of what it was drawn at. That is where the author's own deck puts its diagrams. */
+body.dark .slide.pic{padding:0;justify-content:center}
+body.dark .slide.pic img,body.dark .slide.pic video{width:100%;height:100%;max-height:none;
+  object-fit:cover;border-radius:0}
+body.dark .slide.pic[data-part]{border-left:0}
+body.dark .slide.pic .axis{display:none}   /* the figure has its own title where the axis sits */
+body.dark .slide.pic > .say{position:absolute;left:0;right:0;bottom:0;margin:0;padding:12px 28px;
+  background:rgba(6,8,15,.82);border-left:9px solid var(--accent);text-align:left;max-width:none}
+
+/* ---- the shapes the author's deck is actually made of --------------------------------
+   A badge saying where in a topic's sequence this slide is, a band holding the sentence
+   that defines the thing, rows of token boxes, a data grid with a colour per column, and
+   a flow of boxes. Dark theme only: these are the NLP decks' vocabulary. */
+
+body.dark .badge{align-self:flex-start;font-family:var(--serif);font-weight:700;font-size:14px;
+  letter-spacing:.09em;color:#08131f;background:var(--accent);border-radius:12px;padding:4px 13px;
+  margin:0 0 8px;text-transform:uppercase}
+body.dark .define{background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--accent);
+  border-radius:0 7px 7px 0;padding:10px 18px;margin:0 0 15px;max-width:none;
+  font-size:19px;line-height:1.45;color:var(--ink);font-style:normal}
+
+/* token boxes: a word, and what a step did to it. Each row is a band with a plain-language
+   label on the left, and a small arrow joins one row to the next, so a slide reads top to
+   bottom as "this, then this". Colours carry the meaning: green kept or good, red removed
+   or bad, teal the word being talked about. */
+body.dark .toks{display:flex;flex-direction:column;gap:6px}
+body.dark .crow{display:flex;align-items:center;gap:18px;background:var(--panel);border:1px solid var(--rule);
+  border-radius:10px;padding:6px 14px;position:relative}
+body.dark .crow + .crow{margin-top:14px}
+body.dark .crow + .crow::before{content:"\2193";position:absolute;top:-19px;left:64px;color:var(--quiet);
+  font-size:18px;line-height:1}
+body.dark .crow .rl{flex:0 0 140px;font-family:var(--sans,inherit);font-size:16px;font-weight:600;
+  color:var(--white);text-align:left;line-height:1.25}
+body.dark .crow .cs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+body.dark .toks .c{font-family:var(--mono);font-size:18px;line-height:1.2;color:var(--ink);
+  background:var(--field);border:1px solid var(--rule);border-radius:7px;padding:5px 11px;
+  display:flex;flex-direction:column;align-items:center;gap:3px}
+body.dark .toks .c i{font-family:inherit;font-style:normal;font-size:14px;letter-spacing:.02em;
+  color:var(--quiet);text-transform:uppercase}
+body.dark .toks .c.hot{background:var(--accent-t);border-color:var(--accent-t);color:var(--field);font-weight:700}
+body.dark .toks .c.hot i{color:inherit}
+body.dark .toks .c.cut{text-decoration:line-through;text-decoration-thickness:2px;color:#fecaca;
+  background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.55)}
+body.dark .toks .c.cut i{text-decoration:none;color:#fca5a5}   /* strike the word, not the label under it */
+body.dark .toks .c.new{background:rgba(34,197,94,.18);border-color:var(--green);color:#bbf7d0;font-weight:600}
+body.dark .toks .c.dim{opacity:.34}
+body.dark .clegend{display:flex;gap:10px;margin-top:8px;align-items:center}
+body.dark .clegend::before{content:"key";font-size:14px;color:var(--quiet);margin-right:4px}
+body.dark .clegend .c{font-size:14px;padding:4px 10px}
+
+/* the data grid: one colour per column, an empty cell for a zero */
+body.dark table.g{border-collapse:separate;border-spacing:5px;margin:0 auto;font-family:var(--mono)}
+body.dark table.g th{font-size:15px;font-weight:700;color:#08131f;background:var(--c);
+  border-radius:5px;padding:6px 14px;text-align:center;line-height:1.15}
+body.dark table.g td{font-size:21px;text-align:center;padding:7px 13px;border-radius:5px;
+  background:var(--cell);color:var(--quiet);border:1px solid var(--rule);min-width:58px}
+body.dark table.g td.on{background:var(--c);color:#08131f;font-weight:700;border-color:var(--c)}
+body.dark table.g td.rh{background:none;border:0;color:var(--ink);font-size:15px;text-align:right;
+  padding-right:10px;min-width:0;white-space:nowrap}
+body.dark .gnote{font-size:16px;color:var(--quiet);margin:11px 0 0;text-align:center;max-width:none}
+
+/* boxes with arrows between them */
+body.dark .flow{display:flex;gap:10px;align-items:stretch;justify-content:center;flex-wrap:wrap}
+body.dark .flow .fb{flex:1 1 0;min-width:0;background:var(--panel);border:1px solid var(--rule);
+  border-top:3px solid var(--accent);border-radius:8px;padding:14px 16px;text-align:center}
+body.dark .flow .fb b{display:block;font-size:19px;font-weight:700;color:var(--white);margin-bottom:6px}
+body.dark .flow .fb span{display:block;font-size:15px;line-height:1.4;color:var(--quiet)}
+body.dark .flow .to{align-self:center;color:var(--accent-t);font-size:26px;flex:0 0 auto}
+
 /* whiteboard: draw on any slide with a mouse, pen or finger */
 #wb{position:fixed;inset:0;width:100vw;height:100vh;z-index:25;pointer-events:none;touch-action:none}
 body.drawing #wb{pointer-events:auto;cursor:crosshair}
@@ -87,6 +381,175 @@ body.drawing #wbar{display:flex}
 #wbar button[data-c]{width:28px;padding:0;background:var(--c)}
 #wbar button[aria-pressed=true]{outline:2px solid #e7edf0;outline-offset:1px}
 
+/* ---- the lighter hand ----------------------------------------------------------------
+   Taken from the course's own live deck: a regular-weight heading rather than a bold one,
+   smaller type with more air under it, and no filled panel where a rule will do. The
+   structure stays - badge, definition, chips, grid - it is only drawn with less ink. */
+body.dark h2{font-weight:400;font-size:31px;letter-spacing:0;margin-bottom:6px}
+body.dark .divider h2{font-weight:400;font-size:46px}
+body.dark h1{font-weight:400}
+body.dark .slide > p.sub{font-size:16px;line-height:1.5;margin-bottom:14px}
+body.dark p,body.dark .tag{font-size:16px;line-height:1.7}
+body.dark .define{background:none;border:0;border-left:2px solid var(--accent);
+  border-radius:0;padding:2px 0 2px 14px;margin:0 0 20px;font-size:17px;line-height:1.6}
+body.dark .badge{background:none;color:var(--accent-t);padding:0;font-size:14px;
+  letter-spacing:.1em;margin-bottom:8px}
+
+body.dark .cards .card{background:none;border:0;border-top:1px solid var(--rule);
+  border-radius:0;padding:13px 16px 0 0}
+body.dark .cards.warn .card{border-top-color:var(--rule)}
+body.dark .cards .card h3,body.dark .compare .cmp h3,body.dark .steps li h3{font-weight:600;font-size:18px}
+body.dark .cards .card .eyebrow,body.dark .example .ex b{background:none;color:var(--accent-t);
+  padding:0;font-size:14px;letter-spacing:.08em;margin-bottom:7px}
+body.dark .cards.warn .card .eyebrow{background:none;color:var(--red)}
+body.dark .cards .card p{font-size:15px;line-height:1.6}
+
+body.dark .compare .cmp{background:none;border:0;border-top:1px solid var(--rule);
+  border-radius:0;padding:13px 22px 0 0;margin-right:0}
+body.dark .compare .cmp + .cmp{border-left:0;padding-left:22px}
+body.dark .compare .cmp:first-child,body.dark .compare .cmp:nth-child(2),
+body.dark .compare .cmp:nth-child(3){border-top:1px solid var(--rule)}
+body.dark .compare .cmp p{font-size:15px;line-height:1.6}
+body.dark .compare .cmp .sub{font-size:14px;letter-spacing:.08em;font-style:normal;text-transform:uppercase}
+
+body.dark .steps li .n{background:none;border:0;color:var(--accent-t);font-weight:400;
+  justify-content:flex-start}
+body.dark .steps::before{display:none}
+body.dark .steps li p{font-size:15px;line-height:1.6}
+
+body.dark .worked{background:none;border:0;border-left:2px solid var(--rule);border-radius:0;
+  padding:2px 0 2px 18px}
+body.dark .fx{background:none;border:0;border-radius:0;padding:0;font-size:22px;color:var(--white)}
+body.dark .flow .fb{background:none;border:0;border-top:1px solid var(--rule);border-radius:0;
+  padding:12px 12px 0;text-align:left}
+body.dark .flow .fb b{font-weight:600;font-size:17px}
+body.dark .flow .fb span{font-size:14px}
+body.dark .example .ex{background:none;border:0;border-top:1px solid var(--rule);border-radius:0}
+body.dark .slide:not(.pic) > .say{background:none;border-left:2px solid var(--accent);
+  border-radius:0;padding:2px 0 2px 14px;font-size:16px;margin-top:18px}
+body.dark table.t td,body.dark table.t th{font-size:15.5px}
+body.dark .divider .chips span{background:none;border-color:var(--rule);color:var(--quiet)}
+
+/* the chapter on one page: three dense columns of term and value */
+body.dark .sheet{display:flex;gap:30px;align-items:flex-start}
+body.dark .sheet .shcol{flex:1;min-width:0;border-top:1px solid var(--rule);padding-top:12px}
+body.dark .sheet .shcol h3{font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent-t);margin:0 0 11px}
+body.dark .sheet .shcol p{display:flex;gap:10px;font-size:14px;line-height:1.45;margin:0 0 8px;
+  max-width:none;align-items:baseline}
+body.dark .sheet .shcol p b{flex:0 0 33%;color:var(--white);font-weight:600;font-family:var(--mono);
+  font-size:14px}
+body.dark .sheet .shcol p span{flex:1;color:var(--quiet)}
+
+/* a figure slide like every other slide: heading and line in type, then the picture in the
+   space that is left - all of it, at whatever size keeps its shape */
+body.dark .slide.fig{justify-content:flex-start}
+body.dark .slide.fig .figbox{flex:1 1 auto;min-height:0;display:flex;align-items:center;
+  justify-content:center;margin-top:6px}
+body.dark .slide.fig .figbox img{width:100%;height:100%;object-fit:contain;display:block;
+  border-radius:6px}  /* small reference diagrams scale up to the space, keeping their shape */
+body.dark .slide.fig > .say{margin-top:14px}
+
+/* a card with a photograph of the thing it is about: the picture first, the words under it,
+   and the credit on the picture where it belongs */
+body.dark .cards .card.has-pic{padding-top:0;overflow:hidden}
+body.dark .cards .card .cpic{position:relative;margin:0 0 12px;height:138px;border-radius:6px;overflow:hidden;
+  background:var(--cell)}
+body.dark .cards .card .cpic img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+body.dark .cards .card .cpic figcaption{position:absolute;right:0;bottom:0;max-width:100%;
+  font-family:var(--serif);font-size:14px;line-height:1.3;color:#fff;background:rgba(0,0,0,.72);
+  padding:2px 6px;border-top-left-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* a diagram with its few words beside it (deck.aside): the words on the left arrive one at
+   a time, the drawing on the right is there from the start, on white like a page */
+body.dark .aside{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:38% 1fr;
+  grid-template-rows:minmax(0,1fr);gap:30px;align-items:center;margin-top:10px}
+body.dark .aside .steps{margin:0}
+body.dark .aside .apic{position:relative;margin:0;height:100%;min-height:0;display:flex;
+  align-items:center;justify-content:center}
+body.dark .aside .apic img{max-width:100%;max-height:100%;object-fit:contain;display:block;
+  border-radius:6px;background:#fff}
+body.dark .aside .apic figcaption{position:absolute;right:0;bottom:-20px;font-family:var(--serif);
+  font-size:14px;color:var(--quiet)}
+
+/* the chapter's new words (deck.glossary): a picture, the word, one plain line */
+body.dark .glossary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px;margin-top:14px}
+body.dark .glossary .gl{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+body.dark .glossary .gl img,body.dark .glossary .gl-none{width:100%;height:64px;object-fit:contain;
+  background:#fff;border-radius:5px;display:block;margin-bottom:8px}
+body.dark .glossary .gl-none{background:var(--cell)}
+body.dark .glossary .gl b{display:block;color:var(--white);font-size:16px;margin-bottom:3px}
+body.dark .glossary .gl p{margin:0;font-size:14px;line-height:1.35;color:var(--quiet)}
+
+/* Learner-paced pictures: one frame at a time, no timer or autoplay. */
+.slide.sequence{justify-content:flex-start}
+.sequence .frames{flex:1;min-height:0;position:relative;background:#fff;border-radius:8px;overflow:hidden}
+.sequence .frames img{display:none;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.sequence .frames img.current{display:block}
+.film .frames video{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;cursor:pointer}
+.filmsteps{list-style:none;display:flex;gap:6px;margin:8px 0 0;padding:0}
+.filmsteps li{flex:1 1 0;min-width:0;font-size:14px;line-height:1.3;padding:5px 8px;border:1px solid var(--rule);
+  border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--quiet)}
+.filmsteps li b{margin-right:6px;color:var(--accent-t);font-weight:600}
+.filmsteps li.current{background:var(--accent-t,var(--mark));color:#fff;border-color:var(--accent-t,var(--mark))}
+.filmsteps li.current b{color:inherit}
+body .slide.film p.filmcap{font-size:14px;line-height:1.4;color:var(--quiet);margin:6px 0 0;max-width:none;
+  min-height:2.8em;text-align:center}
+body .slide.film p.say{margin-top:4px;font-size:18px}
+/* A film takes the slide: the picture on the left, from the heading down to the narration; the definition, every
+   step in full and the caption in a column beside it. z, a double-click or the corner button zooms the slide to the
+   whole screen. */
+body .slide.film.on{display:grid;grid-template-columns:minmax(0,1fr) 232px;column-gap:18px;align-content:stretch;
+  grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto}
+.slide.film > h2,.slide.film > .badge,.slide.film > .sub{grid-column:1 / -1}
+.slide.film > .frames{grid-column:1;grid-row:2 / 6;margin:0;background:var(--field)}
+body.dark .slide.film > .define{grid-column:2;grid-row:2;font-size:14px;line-height:1.4;margin:0 0 8px;padding:6px 10px}
+.slide.film > .filmsteps{grid-column:2;grid-row:3;flex-direction:column;margin:0;gap:4px}
+.slide.film .filmsteps li{flex:none;white-space:normal;font-size:14px;line-height:1.3;padding:4px 9px}
+.slide.film .filmsteps:has(li:nth-child(6)) li{padding:3px 8px;font-size:14px;line-height:1.25}   /* six steps or more */
+body .slide.film p.filmcap{grid-column:2;grid-row:4;text-align:left;margin:8px 0 0;font-size:14px;line-height:1.35;min-height:0}
+body .slide.film p.say{grid-column:1 / -1;grid-row:7;margin-top:10px;font-size:17px}
+/* the key: what each symbol in the film stands for, right under the film (Mayer: words next to the picture) */
+.slide.film > .filmkey{grid-column:1 / -1;grid-row:6;display:flex;flex-wrap:wrap;gap:1px 16px;margin:5px 0 0;
+  font-size:14px;line-height:1.3;color:var(--quiet)}
+.slide.film > .filmkey ~ p.say{margin-top:6px}
+.filmkey div{display:flex;gap:6px}
+.filmkey dt{font-weight:700;color:var(--ink);white-space:nowrap}
+.filmkey dd{margin:0}
+.slide.film:fullscreen .filmkey{font-size:15px}
+.film .frames .filmzoom{position:absolute;top:8px;right:8px;z-index:2;border:1px solid var(--rule);border-radius:6px;
+  background:rgba(255,255,255,.88);color:#16242e;font:600 13px/1 Inter,system-ui,sans-serif;padding:6px 9px;cursor:pointer}
+/* zoomed: the film slide alone, at the screen's own resolution (the browser drops the slide's scale) */
+.slide.film:fullscreen{padding:22px 34px 26px;grid-template-columns:minmax(0,1fr) 300px}
+.slide.film:fullscreen .axis{display:none}
+.slide.film:fullscreen .filmsteps li{font-size:15px}
+body .slide.film:fullscreen p.filmcap{font-size:16px}
+body.grid .film .frames .filmzoom{display:none}
+@media print{.film .frames .filmzoom{display:none}}
+body.grid .sequence .frames img{display:none}
+body.grid .sequence .frames img:last-child{display:block}
+@media print{
+  .sequence .frames img{display:none!important}
+  .sequence .frames img:last-child{display:block!important}
+}
+
+/* ---- progressive reveal -------------------------------------------------------------
+   One idea at a time: a slide's cards, rows and chips arrive on the right arrow rather
+   than all at once, so the room cannot read ahead of the person talking. An element opts
+   in with data-click="n"; deck.py puts those on the repeated children of every shape.
+   Everything is visible in the grid overview, in print, and for a reader who has asked
+   their system for reduced motion. */
+[data-click]{transition:opacity .22s ease}
+body.dark .slide.on [data-click]:not(.shown){opacity:0;pointer-events:none}
+/* the newest point is marked, and the earlier ones stay fully readable - dimming them
+   makes the finished slide, the printed deck and the contact sheet unreadable */
+body.dark .slide.on [data-click].now > h3,body.dark .slide.on [data-click].now > div > h3,
+body.dark .slide.on [data-click].now > b,body.dark .slide.on .crow.now .rl{color:var(--accent-t)}
+body.dark .slide.on .steps li.now .n{color:var(--accent-t);font-weight:700}
+body.grid [data-click],body.grid [data-click]:not(.shown){opacity:1!important}
+@media print{[data-click],[data-click]:not(.shown){opacity:1!important}}
+@media (prefers-reduced-motion:reduce){[data-click]{transition:none}}
+
 body.grid{overflow:auto}
 body.grid #stage{position:static;display:grid;grid-template-columns:repeat(auto-fill,325px);gap:14px;padding:20px;place-items:start}
 body.grid .slide{display:flex!important;transform:scale(.29)!important;transform-origin:top left;
@@ -94,8 +557,10 @@ body.grid .slide{display:flex!important;transform:scale(.29)!important;transform
 body.grid .slide.on{outline:2px solid var(--mark)}
 body.grid #bar{display:none}
 
-@media (max-width:1200px){ body:not(.grid) .slide{transform:scale(.78);transform-origin:center} }
-@media (max-width:940px){ body:not(.grid) .slide{transform:scale(.58)} }
+/* A slide is 1120 x 630 and the window is whatever it is, so it is scaled to fit - up as
+   well as down. It used to only ever scale down, which left a 1120-wide rectangle marooned
+   in the middle of a 1920 screen. fit() sets --scale; the grid overview sets its own. */
+body:not(.grid) .slide{transform:scale(var(--scale,1));transform-origin:center}
 @media print{
   body{overflow:visible;background:#fff;height:auto}
   #stage{position:static;display:block}
@@ -106,122 +571,666 @@ body.grid #bar{display:none}
 :focus-visible{outline:2px solid var(--mark);outline-offset:3px}
 </style>
 </head>
-<body>
+<body class="dark big">
 <div id="stage">
-<section class="slide on">
-  <p class="byline">Qafza advanced course, Computer Vision chapter 6</p>
+<section class="slide on haspic">
+  <figure class="ph full"><img data-photo="1" src="photos/amman_night.jpg" alt=""></figure><small class="cr">Basman Street, Amman: GhaythFuad, CC BY-SA 4.0</small>
+  <p class="byline">Qafza advanced course: Computer Vision, chapter 6</p>
   <h1>One Dataset, Three Tasks, One API</h1>
-  <p class="lead" style="margin-top:22px">Classification, detection and segmentation from the same masks &mdash; then all three served behind FastAPI.</p>
+  <p class="lead" data-click="1" style="margin-top:22px">Is there a person? Where, and how many? Which pixels? Then any app can ask.</p>
   <footer><span>press &rarr; to start, <b>d</b> to draw, <b>b</b> for a whiteboard</span><span>? for every key</span></footer>
+<aside class="notes" data-h="77be3396244a"><div class="notes-en"><p>Chapter 5 ended with a CNN that says what is in a photo. In this chapter we ask more of the same kind of network. <b>Is there a person?</b> is called classification. <b>Where, and how many?</b> is detection: one box for each person. <b>Which pixels?</b> is segmentation: we colour the person exactly.</p>
+<p>We answer all of these from one dataset, PASCAL VOC 2012, because one kind of label, the mask, holds the other labels inside it. For each question we train two models, and we always compare them with a <b>baseline</b>: a trivial answer that learned nothing.</p>
+<p>At the end we put the models behind a web address with FastAPI. Any app can then send a photo and get an answer. That matters because a model that lives only in a notebook helps nobody.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الفصل 5 خلص بـ CNN بتحكيلنا شو في بالصورة. بهاد الفصل بنطلب أكثر من نفس نوع الشبكة. <b>في شخص؟</b> هاي اسمها classification. <b>وين، وكم واحد؟</b> هاي detection: box لكل شخص. <b>أي pixels؟</b> هاي segmentation: بنلوّن الشخص بالزبط.</p>
+<p>بنجاوب على كل هالأسئلة من dataset وحدة، PASCAL VOC 2012، لأنه في نوع label واحد، الـ mask، جواته كل الـ labels الثانية. لكل سؤال بندرّب موديلين، ودايماً بنقارنهم مع <b>baseline</b>: جواب بسيط ما تعلّم إشي.</p>
+<p>بالآخر بنحط الموديلات ورا عنوان ويب بـ FastAPI، فأي app بتقدر تبعث صورة وتاخذ جواب. وهاد مهم، لأنه موديل عايش بس جوا notebook ما بيفيد حدا.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="1">
+  <h2>Where this chapter fits</h2>
+  <div class="figbox" data-click="1"><img src="images/course.png" alt="Where this chapter fits"></div>
+  <p class="say" data-click="2">Today closes the vision half of the course. Photo: PASCAL VOC 2012.</p>
+<aside class="notes" data-h="617964840ead"><div class="notes-en"><p>This is the road so far, shown on the photo we use in the whole chapter.</p>
+<p><b>CV 1–4:</b> we found edges and shapes with rules that we wrote by hand. <b>Deep learning:</b> a network learns its own numbers from its mistakes: the loss, the gradient, a small step. <b>CV 5:</b> a CNN joins the two ideas. It learns its own filters, and it says what is in the photo: person, 0.98.</p>
+<p><b>CV 6, today:</b> we keep that CNN and ask it where the people are, how many there are, and which pixels they cover. You can see the answer in the picture: a coloured mask and a box for each rider.</p>
+<p>This closes the vision half of the course. After it comes NLP, where the input is words and not pixels, and then GenAI and the final project.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي الطريق اللي مشيناها لهلأ، على نفس الصورة اللي بنستخدمها طول الفصل.</p>
+<p><b>CV 1–4:</b> لقينا الحواف والأشكال بقواعد كتبناها بإيدنا. <b>Deep learning:</b> الشبكة بتتعلم أرقامها لحالها من غلطها: loss، بعدين gradient، بعدين خطوة صغيرة. <b>CV 5:</b> الـ CNN بتجمع الفكرتين. بتتعلم الـ filters تبعتها، وبتحكي شو في بالصورة: person، 0.98.</p>
+<p><b>CV 6، اليوم:</b> بنخلي نفس الـ CNN وبنسألها وين الناس، وكم واحد، وأي pixels مغطيين. الجواب مبيّن بالصورة: mask ملوّن و box لكل درّاج.</p>
+<p>هون بيخلص نص الكورس تبع الرؤية. بعده بيجي NLP، والـ input هناك كلمات مش pixels، وبعدين GenAI والمشروع النهائي.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="1">
+  <h2>Our classifier is confident there is a person, and can say nothing more</h2>
+  <div class="figbox" data-click="1"><img src="images/bridge.png" alt="Our classifier is confident there is a person, and can say nothing more"></div>
+  <p class="say" data-click="2">ResNet18 with a new head, as in chapter 5: one answer for the whole picture. Photo: PASCAL VOC 2012.</p>
+<aside class="notes" data-h="bdb9eb5fd14d"><div class="notes-en"><p>In chapter 5 we took a trained network, changed its last layer, and taught it new classes. Here we did the same with ResNet18, for person and no person, and gave it a new photo. Its answer is good: person, with 0.98.</p>
+<p>But that is its only answer. It gives one number for the whole picture. It cannot say <b>where</b> the riders are, <b>how many</b> there are, or <b>which pixels</b> belong to them. A shop that counts its customers needs how many. A car that brakes for people needs where. An app that cuts a person out of a photo needs the pixels.</p>
+<p>Why this photo? The VOC dataset has a mask around every rider in it. So we can check every answer we get today against the truth.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بالفصل 5 أخذنا شبكة متدرّبة، غيّرنا آخر layer فيها، وعلّمناها classes جديدة. هون عملنا نفس الإشي مع ResNet18، لـ person و no person، وأعطيناها صورة جديدة. جوابها منيح: person بـ 0.98.</p>
+<p>بس هاد كل اللي عندها. بتعطينا رقم واحد للصورة كلها. ما بتقدر تحكي <b>وين</b> الدرّاجين، ولا <b>كم واحد</b>، ولا <b>أي pixels</b> إلهم. محل بده يعد زباينه بيحتاج العدد. سيارة بدها توقف للناس بتحتاج المكان. و app بتقص شخص من صورة بتحتاج الـ pixels.</p>
+<p>ليش هاي الصورة؟ لأنه dataset الـ VOC فيها mask حوالين كل درّاج. يعني كل جواب بنطلع فيه اليوم بنقدر نفحصه مع الحقيقة.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="1">
+  <h2>One photo, four kinds of answer</h2>
+  <div class="figbox" data-click="1"><img src="images/four_tasks.png" alt="One photo, four kinds of answer"></div>
+  <p class="say" data-click="2">Photo: PASCAL VOC 2012. After the row of pictures in Stanford's CS231n.</p>
+<aside class="notes" data-h="af16aaad10a8"><div class="notes-en"><p>This row of pictures is how most vision courses explain the four tasks. Here it is on our own photo, painted with VOC's own labels.</p>
+<p><b>Classification</b> gives one answer for the whole photo: person. It does not say where. <b>Detection</b> gives a box for every person, so it can point and count: three. <b>Semantic segmentation</b> gives every pixel a class. All riders have the same colour, and all bicycles have the same colour, so we see exact shapes, but we cannot see where one rider ends and the next one begins. <b>Instance segmentation</b> gives every object its own mask: three people and three bicycles, each with its own colour.</p>
+<p>The price grows from left to right. A yes or no is quick to label, and a mask takes minutes. So choose the simplest task that answers your question. A shop that counts people needs boxes, not masks.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>صف الصور هاد هو الطريقة اللي أغلب كورسات الـ vision بتشرح فيها المهام الأربع. هون عملناه على صورتنا، وملوّن من الـ labels تبعت VOC نفسها.</p>
+<p>الـ <b>classification</b> بتعطي جواب واحد للصورة كلها: person. ما بتحكي وين. الـ <b>detection</b> بتعطي box لكل شخص، فبتقدر تأشّر وتعد: ثلاث. الـ <b>semantic segmentation</b> بتعطي كل pixel الـ class تبعه. كل الدرّاجين نفس اللون، وكل البسكليتات نفس اللون، فبنشوف الشكل بالزبط، بس ما بنعرف وين درّاج بيخلص والثاني بيبلّش. الـ <b>instance segmentation</b> بتعطي كل إشي mask لحاله: ثلاث أشخاص وثلاث بسكليتات، وكل واحد بلونه.</p>
+<p>والسعر بيزيد من اليسار لليمين. آه أو لأ بتنكتب بسرعة، والـ mask بياخذ دقايق. فاختاروا أبسط مهمة بتجاوب على سؤالكم. محل بده يعد الناس بيحتاج boxes، مش masks.</p></div></aside>
 </section>
 
 <section class="slide">
-  <h2>Five parts</h2>
+  <h2>Five questions, one part each</h2>
   <nav class="toc">
-    <a href="#3"><i>1</i><span><b>One dataset.</b> Three kinds of label from one set of masks.</span></a>
-    <a href="#6"><i>2</i><span><b>Classification.</b> Is there a person? And the baseline to beat.</span></a>
-    <a href="#8"><i>3</i><span><b>Detection.</b> Boxes, IoU and non-max suppression.</span></a>
-    <a href="#11"><i>4</i><span><b>Segmentation.</b> Semantic against instance; IoU and Dice.</span></a>
-    <a href="#13"><i>5</i><span><b>Serving.</b> An endpoint per task.</span></a>
+    <a href="#2" data-click="1"><i>1</i><span><b>Where do the labels come from?</b> </span></a>
+    <a href="#10" data-click="2"><i>2</i><span><b>Is there a person?</b> </span></a>
+    <a href="#17" data-click="3"><i>3</i><span><b>Where, and how many?</b> </span></a>
+    <a href="#33" data-click="4"><i>4</i><span><b>Which pixels?</b> </span></a>
+    <a href="#43" data-click="5"><i>5</i><span><b>How can any app ask?</b> </span></a>
   </nav>
-  <p style="margin-top:18px">Press a number to jump to a part. <b>d</b> draws on any slide; <b>b</b> opens a blank whiteboard.</p>
+<aside class="notes" data-h="905f8710ecbc"><div class="notes-en"><p>The chapter has five parts, and each one is a question. <b>Part 1</b> asks where the labels come from: we label once and compute the rest. <b>Part 2</b> asks if there is a person. It is the cheapest question, and it teaches us to compare with a baseline. <b>Part 3</b> asks where the people are and how many there are. It is the longest part, because it needs new tools: IoU, non-max suppression and AP. <b>Part 4</b> asks which pixels. <b>Part 5</b> puts the models behind an address.</p>
+<p>Parts 2, 3 and 4 have the same shape: the question, how the model works, how we score it, and one photo where it fails. Each part ends with a check. Notebooks 01 to 04 run the same steps in code.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الفصل خمس أجزاء، وكل جزء سؤال. <b>الجزء 1</b> بيسأل من وين بتيجي الـ labels: بنعمل label مرة وحدة وبنحسب الباقي. <b>الجزء 2</b> بيسأل إذا في شخص. هاد أرخص سؤال، وبيعلّمنا نقارن مع baseline. <b>الجزء 3</b> بيسأل وين الناس وكم واحد. هاد أطول جزء، لأنه بده أدوات جديدة: IoU و non-max suppression و AP. <b>الجزء 4</b> بيسأل أي pixels. <b>الجزء 5</b> بيحط الموديلات ورا عنوان.</p>
+<p>الأجزاء 2 و 3 و 4 إلهم نفس الشكل: السؤال، كيف الموديل بيشتغل، كيف بنقيّمه، وصورة وحدة بيفشل فيها. وكل جزء بيخلص بـ check. والـ notebooks من 01 لـ 04 بتعمل نفس الخطوات بالكود.</p></div></aside>
 </section>
 
-<section class="slide" data-part="1">
-  <h2>Three tasks from one mask</h2>
-  <table class="t">
-    <tr><th>from the mask</th><th>we get</th></tr>
-    <tr><td>are any pixels a person?</td><td>a yes/no flag &mdash; <b>classification</b></td></tr>
-    <tr><td>the extent of each person's pixels</td><td>a box, and a count &mdash; <b>detection</b></td></tr>
-    <tr><td>the pixels themselves</td><td>the mask &mdash; <b>segmentation</b></td></tr>
-  </table>
-  <p style="margin-top:14px">Nothing is labelled twice. The dataset is PASCAL VOC 2012: 1,464 training and 1,449 validation images with masks, some with people and some without.</p>
+<section class="slide haspic divider" data-part="1">
+  <figure class="ph side"><img data-photo="1" src="photos/stencil.jpg" alt="a wooden stencil: the shapes are cut out of the board" style="object-position:50% 45%"></figure><small class="cr">Haeferl, CC BY-SA 4.0</small>
+  <p class="n">PART 1</p>
+  <h2>One photo, three labels</h2>
+  <p class="lead" data-click="1">Drawing a mask takes minutes. So we label once, and compute the rest.</p>
+  <div class="chips" data-click="2"><span>Our photo</span><span>Mask to box</span><span>The void border</span></div>
+<aside class="notes" data-h="79b71f8b9cb2"><div class="notes-en"><p>Drawing one mask by hand takes minutes. If we had to draw a mask, then a box, and then write a count for every photo, we would do the same job three times. So this part is about one idea: <b>label once, and compute the rest</b>.</p>
+<p>The photograph shows the same idea. This old wooden stencil has the shapes cut out of the board. If you have it, you already know where each shape starts, where it ends, and how many shapes there are.</p>
+<p>PASCAL VOC 2012 gives us such stencils, called masks, for 1,464 training photos and 1,449 validation photos. From each mask a few lines of code compute the box, the count, and the yes or no. We will do it on our own photo, and then look at the cream border that VOC draws around every object.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>رسم mask واحد بالإيد بياخذ دقايق. لو بدنا نرسم mask، وبعدين box، وبعدين نكتب العدد لكل صورة، بنكون عملنا نفس الشغل ثلاث مرات. عشان هيك هاد الجزء فيه فكرة وحدة: <b>اعمل label مرة وحدة، واحسب الباقي</b>.</p>
+<p>الصورة بتورجي نفس الفكرة. هاد قالب خشب قديم (stencil) والأشكال مقصوصة منه. إذا القالب معك، إنت أصلاً بتعرف كل شكل وين بيبلّش، ووين بيخلص، وكم شكل في.</p>
+<p>الـ PASCAL VOC 2012 بيعطينا قوالب زي هاي، اسمها masks، لـ 1,464 صورة training و 1,449 صورة validation. ومن كل mask كم سطر كود بيحسبوا الـ box والعدد والآه أو لأ. رح نعملها على صورتنا، وبعدين بنشوف الحد الكريمي اللي VOC بترسمه حوالين كل إشي.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="1">
-  <img src="images/labels.gif" alt="labels">
-  <p class="say">A box is the smallest and largest x and y of a mask; a count is the number of masks; the flag is whether there are any at all.</p>
+<section class="slide sequence film" data-part="1">
+  <h2>One set of masks gives the flag, the boxes and the count</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv6_labels.mp4" poster="images/anim_cv6_labels.jpg" muted playsinline preload="auto" aria-label="One set of masks gives the flag, the boxes and the count"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="Three riders and three bicycles. We follow this photo through the whole chapter."><b>01</b>One photo</li><li data-frame="1" data-t="3.100" title="People at VOC painted every object by hand: 3 riders in colour, 3 bicycles in grey."><b>02</b>A mask per object</li><li data-frame="2" data-t="4.800" title="The box is the smallest and largest x and y inside the mask. Nobody draws it."><b>03</b>Mask to box</li><li data-frame="3" data-t="6.500" title="Three rider masks: the count is 3. At least one mask: the answer is yes."><b>04</b>Count, then yes or no</li></ol><p class="filmcap" aria-live="polite">Three riders and three bicycles. We follow this photo through the whole chapter.</p>
+<aside class="notes" data-h="72e71d6a2126"><div class="notes-en"><p>This is the photo we follow until the end: three riders and three bicycles.</p>
+<p><b>First</b>, the photo alone. <b>Second</b>, the masks. The people at VOC painted every object by hand, so there are 6 masks: 3 riders, in colour, and 3 bicycles, in grey. <b>Third</b>, the boxes. Look at rider 2. The smallest x in the mask is 72 and the largest is 269. The smallest y is 0 and the largest is 459. These four numbers are the box. Nobody drew it.</p>
+<p><b>Fourth</b>, the count and the flag. Three rider masks, so the count is 3. At least one mask, so the answer to “is there a person?” is yes.</p>
+<p>One label gave us three tasks. This is why the mask is the richest label: you can always go from a mask to a box, but never from a box back to a mask.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي الصورة اللي رح نمشي معها للآخر: ثلاث درّاجين وثلاث بسكليتات.</p>
+<p><b>أول إشي</b>، الصورة لحالها. <b>ثاني إشي</b>، الـ masks. الناس اللي عملوا VOC لوّنوا كل إشي بإيدهم، فعنا 6 masks: ثلاث درّاجين ملوّنين، وثلاث بسكليتات رمادي. <b>ثالث إشي</b>، الـ boxes. طلّعوا على الدرّاج 2. أصغر x بالـ mask هو 72 وأكبر واحد 269. أصغر y هو 0 وأكبر واحد 459. هالأربع أرقام هم الـ box. ما حدا رسمه.</p>
+<p><b>رابع إشي</b>، العدد والـ flag. ثلاث masks لدرّاجين، يعني العدد 3. وفي على الأقل mask واحد، يعني جواب «في شخص؟» هو آه.</p>
+<p>يعني label واحد أعطانا ثلاث مهام. عشان هيك الـ mask هو أغنى label: دايماً بتقدر تروح من mask لـ box، بس مستحيل ترجع من box لـ mask.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="1">
-  <img src="images/void.png" alt="void">
-  <p class="say">VOC paints a <b>void</b> border (255) around every object. It is not person and not background, so the vote leaves it out.</p>
+<section class="slide fig" data-part="1">
+  <h2>VOC's cream border belongs to no class, so no mask, box or score counts it</h2>
+  <div class="figbox" data-click="1"><img src="images/void.png" alt="VOC&#x27;s cream border belongs to no class, so no mask, box or score counts it"></div>
+  <p class="say" data-click="2">VOC's own masks and colours. 255 is the void label: the person drawing was not sure.</p>
+<aside class="notes" data-h="4527ad45fd0e"><div class="notes-en"><p>These are VOC's own two masks of our photo, in VOC's own colours. In the first one every object has its colour: 3 riders and 3 bicycles, 6 objects. In the second one every class has its colour: person is pink and bicycle is green. In both, a thin cream line runs around everything.</p>
+<p>The bars count the pixels. Person is class <b>15</b>, with 61,143 pixels. Background is <b>0</b>, bicycle is <b>2</b>. The cream line has the number <b>255</b>, and VOC calls it void: 17,285 pixels. The person who drew the mask was not sure who owns them, so they wrote “I do not know”.</p>
+<p>What do we do with them? We leave them out. If we counted 255 as part of the rider, his box would grow. If we counted it as background, we would punish a model for pixels that nobody could decide. Our data code skips 255 when it makes masks and boxes, and when it decides what class an object is.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هدول الـ masks الاثنين تبعون VOC لصورتنا، وبألوان VOC نفسها. بالأول كل object إله لون: 3 درّاجين و 3 بسكليتات، يعني 6 objects. بالثاني كل class إله لون: الـ person زهري والـ bicycle أخضر. وبالاثنين في خط كريمي رفيع حوالين كل إشي.</p>
+<p>الأعمدة بتعد الـ pixels. الـ person هو class رقم <b>15</b>، وإله 61,143 pixel. الـ background هو <b>0</b>، والـ bicycle هو <b>2</b>. والخط الكريمي رقمه <b>255</b>، و VOC بتسميه void: 17,285 pixel. اللي رسم الـ mask ما كان متأكد هالـ pixels لمين، فكتب «ما بعرف».</p>
+<p>شو بنعمل فيهم؟ بنتركهم برّا. لو حسبنا الـ 255 من الدرّاج، الـ box تبعه بيكبر. ولو حسبناهم background، بنكون عاقبنا الموديل على pixels ما حدا قدر يقرر فيها. الكود تبع الداتا بيتجاهل الـ 255 لما يعمل الـ masks والـ boxes، ولما يقرر كل object شو الـ class تبعه.</p></div></aside>
 </section>
 
-<section class="slide" data-part="2">
-  <h2>Two models per task, one of them YOLO</h2>
-  <table class="t">
-    <tr><th>task</th><th>models, and how they are scored</th></tr>
-    <tr><td>classification</td><td><b>yolo26n-cls</b> and a fine-tuned <b>ResNet18</b> &mdash; accuracy and a confusion matrix</td></tr>
-    <tr><td>detection</td><td><b>yolo26n</b> and <b>Faster R-CNN</b> &mdash; mAP@50 and the error in the count</td></tr>
-    <tr><td>segmentation</td><td><b>yolo26n-seg</b> and <b>DeepLabV3-MobileNetV3</b> &mdash; IoU and Dice</td></tr>
-  </table>
-  <p style="margin-top:14px">Training is kept to a couple of minutes a model, so the scores are modest and labelled as such.</p>
+<section class="slide check" data-part="1">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check yourself: one dataset</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>How do you get a box from a mask, with no extra labelling?</h3><p data-click="1">Take the smallest and largest x and y of its pixels.</p></div></li>
+    <li><span class="n">?</span><div><h3>Our photo has 6 masks. Why only 3 people?</h3><p data-click="2">The other 3 masks are bicycles: class 2, not class 15.</p></div></li>
+    <li><span class="n">?</span><div><h3>Why do we skip the pixels with 255?</h3><p data-click="3">Nobody was sure about them: not person, not background.</p></div></li>
+  </ol>
+<aside class="notes" data-h="9f5619ef1fcd"><div class="notes-en"><p>Three questions about the labels. Everything later stands on them.</p>
+<p><b>How do you get a box from a mask?</b> Take the smallest and largest x and the smallest and largest y of the pixels in the mask. In code, torchvision's <code>masks_to_boxes</code> does it. A box is computed, not drawn.</p>
+<p><b>Our photo has 6 masks. Why only 3 people?</b> Each mask also has a class. We look at the class of most of its pixels: 3 masks are class 15, person, and 3 are class 2, bicycle.</p>
+<p><b>Why skip 255?</b> It is the border that nobody was sure about. It is not person and it is not background, so it must not change a box or a class.</p>
+<p>Task 1 does exactly this on real VOC masks.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>ثلاث أسئلة عن الـ labels. كل اللي جاي مبني عليهم.</p>
+<p><b>كيف بنطلّع box من mask؟</b> بناخذ أصغر وأكبر x، وأصغر وأكبر y، من الـ pixels اللي جوا الـ mask. بالكود، <code>masks_to_boxes</code> تبعت torchvision بتعملها. الـ box بينحسب، ما بينرسم.</p>
+<p><b>صورتنا فيها 6 masks. ليش بس 3 ناس؟</b> كل mask إله class كمان. بنشوف معظم الـ pixels تبعته من أي class: ثلاث masks هم class 15، person، وثلاث هم class 2، بسكليت.</p>
+<p><b>ليش بنتجاهل 255؟</b> لأنه الحد اللي ما حدا كان متأكد منه. لا هو person ولا background، فما لازم يغيّر لا box ولا class.</p>
+<p>الـ task 1 بيعمل هاد بالزبط على masks حقيقية من VOC.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="2">
-  <img src="images/baseline.png" alt="baseline">
-  <p class="say">Always answering &ldquo;no person&rdquo; scores 81% accuracy and finds nobody. A model only counts if it beats doing nothing.</p>
+<section class="slide haspic divider" data-part="2">
+  <figure class="ph side"><img data-photo="1" src="photos/corridor.jpg" alt="an empty hospital corridor behind an automatic door" style="object-position:50% 62%"></figure><small class="cr">W.carter, CC0</small>
+  <p class="n">PART 2</p>
+  <h2>Is there a person?</h2>
+  <p class="lead" data-click="1">One yes or no for the whole photo. Is our model better than a baseline that learned nothing?</p>
+  <div class="chips" data-click="2"><span>A new head</span><span>Precision, recall</span><span>False negatives</span></div>
+<aside class="notes" data-h="5305696a8e79"><div class="notes-en"><p>The first question is the cheapest one: is there a person in the photo, yes or no? The automatic door in the photograph asks the same thing: it opens when somebody comes. It never says who, where, or how many. And this corridor is empty, like most of our photos.</p>
+<p>Building this classifier is not new. In chapter 5 we changed the last layer of a trained network, and we do that again here.</p>
+<p>The new part is to judge it honestly. In our validation photos, 69% have no person in them. So a program that always says “no person” has 69% accuracy, and it learned nothing. This is the <b>majority-class baseline</b>. A model must beat that number first. Then we ask what kind of mistakes it makes, and who it misses.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>أول سؤال هو الأرخص: في شخص بالصورة، آه أو لأ؟ الباب الأوتوماتيكي اللي بالصورة بيسأل نفس الإشي: بيفتح لما ييجي حدا. بس عمره ما بيحكي مين، ولا وين، ولا كم واحد. وهاد الممر فاضي، زي معظم صورنا.</p>
+<p>بناء هاد الـ classifier مش إشي جديد. بالفصل 5 غيّرنا آخر layer بشبكة متدرّبة، وهون بنعمل نفس الإشي.</p>
+<p>الجديد إنه نحكم عليه بصراحة. بصور الـ validation تبعتنا، 69% ما فيها ولا شخص. يعني برنامج دايماً بيحكي «ما في شخص» الـ accuracy تبعته 69%، وهو ما تعلّم إشي. هاد اسمه <b>majority-class baseline</b>. الموديل لازم أول إشي يتغلب على هاد الرقم. بعدها بنسأل شو نوع أغلاطه، ومين اللي بيضيّعهم.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="3">
-  <img src="images/iou.gif" alt="iou">
-  <p class="say">IoU is the overlap divided by the area both boxes cover. At <b>0.5 or more</b> a predicted box counts as a match.</p>
+<section class="slide sequence film" data-part="2">
+  <h2>ResNet18 keeps its ImageNet layers frozen; only a new 2-way head is trained</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv6_head.mp4" poster="images/anim_cv6_head.jpg" muted playsinline preload="auto" aria-label="ResNet18 keeps its ImageNet layers frozen; only a new 2-way head is trained"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="The photo is resized to a 224 × 224 square, the size this network was trained with."><b>01</b>Photo in</li><li data-frame="1" data-t="3.100" title="ResNet18 learned from ImageNet. Its 11,176,512 weights are frozen: they never change here."><b>02</b>The old layers stay</li><li data-frame="2" data-t="4.800" title="The frozen part sums up the whole photo in 512 numbers."><b>03</b>512 numbers</li><li data-frame="3" data-t="6.500" title="One new layer turns 512 numbers into 2 scores. Only its 1,026 weights are trained."><b>04</b>A new small head</li><li data-frame="4" data-t="8.200" title="Person: 0.98. One answer for the whole photo."><b>05</b>The answer</li></ol><p class="filmcap" aria-live="polite">The photo is resized to a 224 × 224 square, the size this network was trained with.</p>
+<aside class="notes" data-h="689ddc57a148"><div class="notes-en"><p>How much do we have to train to turn a network that knows ImageNet into one that finds people? Very little.</p>
+<p>The photo is pressed into a 224 × 224 square, so it looks a little distorted. It passes through the old layers of ResNet18. Their 11,176,512 weights learned on ImageNet, and we <b>freeze</b> them: they do not change here. They turn the photo into <b>512 numbers</b> that describe it. Then comes our <b>new head</b>: one layer that turns 512 numbers into 2 scores. It has 512 × 2 weights and 2 biases, 1,026 in all, and only these are trained. For our photo it says person, 0.98.</p>
+<p>This is the first step of transfer learning from chapter 5: keep the base, train a new head. We have only 1,464 training photos, too few to teach 11 million weights from zero.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>قديش لازم ندرّب عشان نحوّل شبكة بتعرف ImageNet لشبكة بتلاقي ناس؟ كثير قليل.</p>
+<p>الصورة بتنضغط لمربع 224 × 224، عشان هيك بتبيّن معصورة شوي. بتمرق من الـ layers القديمة تبعت ResNet18. فيها 11,176,512 weight تعلّموا على ImageNet، وإحنا <b>بنجمّدهم</b>: ما بيتغيّروا هون. هم بيحوّلوا الصورة لـ <b>512 رقم</b> بيوصفوها. بعدها بييجي الـ <b>head الجديد</b> تبعنا: layer وحدة بتحوّل الـ 512 رقم لـ scores اثنين. فيها 512 × 2 weights و 2 biases، يعني 1,026، وهدول بس اللي بيتدرّبوا. على صورتنا بيحكي person بـ 0.98.</p>
+<p>هاي أول خطوة من الـ transfer learning تبع الفصل 5: خلّي الأساس، ودرّب head جديد. عنا بس 1,464 صورة training، وهاد قليل عشان نعلّم 11 مليون weight من الصفر.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="3">
-  <img src="images/nms.gif" alt="nms">
-  <p class="say">A detector fires several boxes at every person. <b>Non-max suppression</b> keeps the most confident and deletes the boxes that overlap it.</p>
+<section class="slide fig" data-part="2">
+  <h2>Both classifiers beat the majority-class baseline by 19 to 20 points</h2>
+  <div class="figbox" data-click="1"><img src="images/cls_results.png" alt="Both classifiers beat the majority-class baseline by 19 to 20 points"></div>
+  <p class="say" data-click="2">The baseline always answers “no person”, the largest class: already 69% accuracy.</p>
+<aside class="notes" data-h="462dec996658"><div class="notes-en"><p>Our model has 88.2% accuracy. Is that good? One number alone cannot tell us. We need something to compare it with.</p>
+<p>The grey bar is the majority-class baseline: it always answers “no person”, the largest class. Its accuracy is 69.2% on the 1,449 validation photos, because 1,003 of them really have nobody. It never finds anyone. So the dashed line is our real zero.</p>
+<p>Now read how far each coloured bar goes past the line. ResNet18 with a new head reaches 88.2%, 19 points above it. <b>YOLO26n-cls</b>, a small classifier that was also trained on ImageNet and that we trained for 3 more epochs, reaches 89.4%, 20 points above it. The two are close, and a longer training could change their order.</p>
+<p>Keep this habit in every project: compute the score of the baseline before you are happy with your own.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الموديل تبعنا صح بـ 88.2% من الصور. هاد منيح؟ رقم واحد لحاله ما بيحكيلنا. لازم إشي نقارنه فيه.</p>
+<p>العمود الرمادي هو الـ majority-class baseline: دايماً بيجاوب «ما في شخص»، أكبر class. الـ accuracy تبعته 69.2% على الـ 1,449 صورة validation، لأنه 1,003 منهم فعلاً ما فيها حدا. وعمره ما بيلاقي ولا شخص. يعني الخط المقطّع هو الصفر الحقيقي تبعنا.</p>
+<p>هلأ شوفوا كل عمود ملوّن قديش بيعدّي الخط. ResNet18 مع head جديد وصل 88.2%، يعني فوق الخط بـ 19 نقطة. و <b>YOLO26n-cls</b>، classifier صغير كمان متدرّب على ImageNet وإحنا درّبناه 3 epochs زيادة، وصل 89.4%، يعني فوقه بـ 20 نقطة. الاثنين قراب من بعض، وتدريب أطول ممكن يغيّر الترتيب.</p>
+<p>خلّوا هاي العادة بكل مشروع: احسبوا علامة الـ baseline قبل ما تنبسطوا بعلامتكم.</p></div></aside>
 </section>
 
-<section class="slide" data-part="3">
-  <h2>How detection is scored</h2>
-  <table class="t">
-    <tr><th>metric</th><th>what it tells you</th></tr>
-    <tr><td>mAP@50</td><td>how good the boxes are, with a match meaning IoU of at least 0.5</td></tr>
-    <tr><td>count MAE</td><td>on average, how many people off the count is</td></tr>
-    <tr><td>always predict 0</td><td>the do-nothing baseline the count must beat</td></tr>
-  </table>
+<section class="slide fig" data-part="2">
+  <h2>Precision: how many positive predictions are right? Recall: how many person photos are found?</h2>
+  <div class="figbox" data-click="1"><img src="images/confusion.png" alt="Precision: how many positive predictions are right? Recall: how many person photos are found?"></div>
+  <p class="say" data-click="2">ResNet18's confusion matrix. Its 88% accuracy hid the 134 false negatives.</p>
+<aside class="notes" data-h="76deb465f017"><div class="notes-en"><p>88% accuracy sounds safe. This table, the <b>confusion matrix</b>, shows what it hides. The rows are the truth, and the columns are what ResNet18 said. It found 312 photos with a person: <b>true positives</b>. It missed 134: <b>false negatives</b>. It gave 37 false alarms: <b>false positives</b>. And 966 empty photos are <b>true negatives</b>.</p>
+<p>Two questions, two numbers. <b>Precision</b> looks only at the photos where the model said “person”. There are 349, and 312 were right: 89%. <b>Recall</b> looks only at the photos that really have a person. There are 446, and it found 312: 70%. So almost one person photo in three is missed.</p>
+<p>Which one matters more? It depends on the job. For a car that must stop for people, a false negative is dangerous, so recall comes first. For an alarm that calls the police, a false positive is expensive, so precision comes first. We meet both words again in NLP.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>88% accuracy بيبيّن رقم بيطمّن. هاد الجدول، الـ <b>confusion matrix</b>، بيورجي شو مخبّي. الصفوف هي الحقيقة، والأعمدة هي اللي ResNet18 حكاه. لقى 312 صورة فيها شخص: <b>true positives</b>. ضيّع 134: <b>false negatives</b>. أعطى 37 إنذار كاذب: <b>false positives</b>. و 966 صورة فاضية هم <b>true negatives</b>.</p>
+<p>سؤالين، رقمين. الـ <b>precision</b> بيطلّع بس على الصور اللي الموديل حكى عنها «شخص». هم 349، و 312 منهم صح: 89%. والـ <b>recall</b> بيطلّع بس على الصور اللي فعلاً فيها شخص. هم 446، ولقى منهم 312: 70%. يعني تقريباً صورة من كل ثلاث صور فيها ناس بتضيع.</p>
+<p>مين الأهم؟ حسب الشغل. لسيارة لازم توقف للناس، الـ false negative خطير، فالـ recall أول. لجهاز إنذار بيتصل بالشرطة، الـ false positive بيكلّف، فالـ precision أول. ورح نرجع نشوف الكلمتين بالـ NLP.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="4">
-  <img src="images/semantic_instance.gif" alt="semantic instance">
-  <p class="say">YOLO-seg gives one mask per person, so it can count. DeepLabV3 gives one &ldquo;person&rdquo; mask for the image &mdash; touching people become one blob.</p>
+<section class="slide fig" data-part="2">
+  <h2>The same two questions as one picture: the circle is what the model picked</h2>
+  <div class="figbox" data-click="1"><img src="images/pr_circles.png" alt="The same two questions as one picture: the circle is what the model picked"></div>
+  <p class="say" data-click="2">Picture: Walber, CC BY-SA 4.0. Labels larger, ResNet18's numbers added.</p>
+<aside class="notes" data-h="82f53ec47b6e"><div class="notes-en"><p>This is the picture from Wikipedia's page on precision and recall. It shows the same two questions without a table.</p>
+<p>Every dot is one photo. The left half, in green, holds the photos that really have a person; these are the <b>relevant</b> ones. The circle holds the photos where the model said “person”; these are the <b>retrieved</b> ones. Inside the circle, green is a true positive and red is a false positive. Outside the circle, on the green side, are the false negatives: the people we missed.</p>
+<p><b>Precision</b> stays inside the circle: how much of it is green? 312 of 349, 89%. <b>Recall</b> stays on the green side: how much of it did the circle catch? 312 of 446, 70%. The number of dots is only a drawing; the numbers are ours, from ResNet18.</p>
+<p>A bigger circle catches more people, so recall goes up, but it also takes in more red, so precision usually goes down.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي الصورة من صفحة الـ precision والـ recall على Wikipedia. بتورجي نفس السؤالين بدون جدول.</p>
+<p>كل نقطة هي صورة. النص اليسار، الأخضر، فيه الصور اللي فعلاً فيها شخص؛ هدول الـ <b>relevant</b>. والدائرة فيها الصور اللي الموديل حكى عنها «شخص»؛ هدول الـ <b>retrieved</b>. جوا الدائرة، الأخضر true positive والأحمر false positive. وبرّا الدائرة، بالجهة الخضرا، الـ false negatives: الناس اللي ضيّعناهم.</p>
+<p>الـ <b>precision</b> بتضل جوا الدائرة: قديش منها أخضر؟ 312 من 349، يعني 89%. الـ <b>recall</b> بتضل بالجهة الخضرا: قديش منها مسكت الدائرة؟ 312 من 446، يعني 70%. عدد النقط بس رسمة؛ الأرقام هي أرقامنا، من ResNet18.</p>
+<p>إذا كبّرنا الدائرة بنمسك ناس أكثر، فالـ recall بتطلع، بس بيدخل معها أحمر أكثر، فالـ precision عادةً بتنزل.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="4">
-  <img src="images/dice.gif" alt="dice">
-  <p class="say">IoU and Dice both score how well two masks overlap. Dice is always the kinder of the two.</p>
+<section class="slide fig" data-part="2">
+  <h2>The smaller the person, the lower the classifier's recall</h2>
+  <div class="figbox" data-click="1"><img src="images/cls_miss.png" alt="The smaller the person, the lower the classifier&#x27;s recall"></div>
+  <p class="say" data-click="2">ResNet18 on the 446 validation photos with a person. Photos: PASCAL VOC 2012.</p>
+<aside class="notes" data-h="ea2b52e519a5"><div class="notes-en"><p>Who is in the 134 photos that ResNet18 missed? We measured it with the masks: for every person photo, how much of the picture is person.</p>
+<p>The two photos are typical. In the first one a person covers 17% of the picture, and the model found it. In the second one the people cover only 2%, and it was missed. The bars show all 446 person photos. When people cover less than 2% of the picture, the model finds only 24% of the photos. When they cover more than 15%, it finds 90%.</p>
+<p>Why? The network squeezes the whole picture into 512 numbers. A small person hardly changes them, so the head does not see him. This is the reason for the next part. A detector does not give one answer for the whole photo. It gives an answer for many places in it.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>مين اللي بالـ 134 صورة اللي ResNet18 ضيّعهم؟ قسناها بالـ masks: لكل صورة فيها ناس، قديش من الصورة هو شخص.</p>
+<p>الصورتين اللي هون مثال عادي. بالأولى الشخص مغطّي 17% من الصورة، والموديل لقاها. بالثانية الناس مغطّيين بس 2%، وضاعت. والأعمدة بتورجي كل الـ 446 صورة اللي فيها ناس. لما الناس يغطّوا أقل من 2% من الصورة، الموديل بيلاقي بس 24% من الصور. ولما يغطّوا أكثر من 15%، بيلاقي 90%.</p>
+<p>ليش؟ الشبكة بتعصر الصورة كلها بـ 512 رقم. الشخص الصغير بالكاد بيغيّر فيهم، فالـ head ما بيشوفه. وهاد سبب الجزء الجاي. الـ detector ما بيعطي جواب واحد للصورة كلها. بيعطي جواب لأماكن كثير فيها.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="5">
-  <img src="images/api.gif" alt="api">
-  <p class="say">The notebook runs one FastAPI app. You post a picture to an endpoint; it answers with JSON.</p>
+<section class="slide check" data-part="2">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check yourself: is there a person?</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>A model has 72% accuracy on these photos. Is that good?</h3><p data-click="1">Barely. The majority-class baseline, always “no person”, has 69%.</p></div></li>
+    <li><span class="n">?</span><div><h3>ResNet18's recall is 70%. What does that mean?</h3><p data-click="2">Of the 446 photos with a person, it found 312.</p></div></li>
+    <li><span class="n">?</span><div><h3>How many weights did we train in ResNet18?</h3><p data-click="3">1,026: the new head only. The rest stayed frozen.</p></div></li>
+  </ol>
+<aside class="notes" data-h="afb276dabe63"><div class="notes-en"><p>Three questions about the classifier.</p>
+<p><b>A model has 72% accuracy on these photos. Is that good?</b> Barely. The majority-class baseline, always “no person”, has 69%, so this model learned about 3 points. The score of the baseline is always the first thing to compute.</p>
+<p><b>Recall is 70%. What does it mean?</b> Take only the photos that really have a person, 446 of them. The model found 312. The false positives are not part of recall; they are part of precision.</p>
+<p><b>How many weights did we train in ResNet18?</b> 1,026. The new head has 512 × 2 weights and 2 biases. The other 11 million stayed as ImageNet left them.</p>
+<p>Notebook 01 prints these numbers, and in task 3 you compute them yourself.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>ثلاث أسئلة عن الـ classifier.</p>
+<p><b>موديل الـ accuracy تبعته 72% على هالصور. منيح؟</b> بالكاد. الـ majority-class baseline، اللي دايماً بيحكي «ما في شخص»، بيجيب 69%، يعني هاد الموديل تعلّم حوالي 3 نقاط بس. علامة الـ baseline هي دايماً أول إشي بنحسبه.</p>
+<p><b>الـ recall هو 70%. شو يعني؟</b> خذوا بس الصور اللي فعلاً فيها شخص، 446 صورة. الموديل لقى 312 منهم. الـ false positives مش من الـ recall؛ هي من الـ precision.</p>
+<p><b>كم weight درّبنا بـ ResNet18؟</b> 1,026. الـ head الجديد فيه 512 × 2 weights و 2 biases. والـ 11 مليون الباقيين ضلّوا زي ما ImageNet تركتهم.</p>
+<p>الـ notebook 01 بيطبع هالأرقام، وبالـ task 3 بتحسبوهم بإيدكم.</p></div></aside>
 </section>
 
-<section class="slide" data-part="5">
-  <h2>The endpoints</h2>
-  <table class="t">
-    <tr><th>endpoint</th><th>returns</th></tr>
-    <tr><td>POST /classify</td><td><code>{person, confidence}</code></td></tr>
-    <tr><td>POST /detect</td><td><code>{count, boxes, scores}</code></td></tr>
-    <tr><td>POST /segment</td><td><code>{coverage, instances, mask_png}</code> &mdash; the mask as base64 PNG, since JSON cannot carry binary</td></tr>
-    <tr><td>GET /health</td><td>which models loaded, and on which device</td></tr>
-    <tr><td>?model=yolo | torch</td><td>every task endpoint lets you pick the model</td></tr>
-  </table>
-  <p style="margin-top:14px"><code>instances</code> is <code>null</code> for the semantic model: it cannot count, and saying so is better than inventing a number.</p>
+<section class="slide haspic divider" data-part="3">
+  <figure class="ph side"><img data-photo="1" src="photos/sheep.jpg" alt="a flock of sheep on a hill in Jordan" style="object-position:35% 60%"></figure><small class="cr">Sheep in Jordan: Adeeb Atwan, CC BY 3.0</small>
+  <p class="n">PART 3</p>
+  <h2>Where, and how many?</h2>
+  <p class="lead" data-click="1">Now one box for each object, so the model can point and count.</p>
+  <div class="chips" data-click="2"><span>Boxes and IoU</span><span>One-stage, two-stage</span><span>Threshold</span><span>AP</span></div>
+<aside class="notes" data-h="4e07e36792a7"><div class="notes-en"><p>Look at the photograph from Jordan. “Is there a sheep?” is a useless question here. The shepherd wants to know where each one is, and how many there are. That is detection.</p>
+<p>A detector answers with a list. For each object it gives a class and a box, so it can point at things and count them. The boxes we computed from the masks are the answers it learns from.</p>
+<p>We go in four steps. First, what a box is for a network, and how we decide that a box is good enough: that is IoU. Then two famous designs: <b>YOLO</b>, a one-stage detector, and <b>Faster R-CNN</b>, a two-stage detector. Then how one score, AP, judges a whole detector. And last, how the threshold we choose changes the count.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>طلّعوا على هالصورة من الأردن. سؤال «في خاروف؟» ما إله فايدة هون. الراعي بده يعرف وين كل واحد، وكم واحد في. هاي هي الـ detection.</p>
+<p>الـ detector بيجاوب بقائمة. لكل object بيعطي class و box، فبيقدر يأشّر على الأشياء ويعدّها. والـ boxes اللي حسبناها من الـ masks هي الأجوبة اللي بيتعلم منها.</p>
+<p>بنمشي أربع خطوات. أول إشي، شو يعني box للشبكة، وكيف بنقرر إنه الـ box منيح بما يكفي: هاي الـ IoU. بعدها تصميمين مشهورين: <b>YOLO</b>، وهو one-stage detector، و <b>Faster R-CNN</b>، وهو two-stage detector. بعدها كيف علامة وحدة، الـ AP، بتحكم على detector كامل. وآخر إشي، كيف الـ threshold اللي بنختاره بيغيّر العدد.</p></div></aside>
 </section>
 
-<section class="slide" data-part="5">
-  <h2>A note on the GPU</h2>
-  <p><code>pick_device()</code> does not trust <code>torch.cuda.is_available()</code> on its own.</p>
-  <p>On a very new card that returns True for a GPU the installed PyTorch was never built for, and the failure only appears later as <i>&ldquo;no kernel image is available for execution&rdquo;</i>.</p>
-  <p>So it runs one real calculation on the GPU first, and falls back to the CPU with a plain message if that fails.</p>
+<section class="slide fig" data-part="3">
+  <h2>A detector gives every object a name, a box and a score</h2>
+  <div class="figbox" data-click="1"><img src="images/yolo_desk.png" alt="A detector gives every object a name, a box and a score"></div>
+  <p class="say" data-click="2">YOLOv3, trained on 80 classes. Photo: MTheiler, CC BY-SA 4.0, names rewritten larger.</p>
+<aside class="notes" data-h="e70fe26cda46"><div class="notes-en"><p>Before we build one, look at what a detector gives. This is a real answer of YOLOv3, a network trained on the 80 classes of the COCO dataset. The photo is an ordinary desk.</p>
+<p>For every object it finds, it says three things. <b>A name</b>, like chair or cup. <b>A box</b>, four numbers that say where the object is. And <b>a score</b> between 0 and 1 that says how sure it is, the confidence; the score is not drawn in this picture. Here it found 11 objects in one photo, big ones like the table and small ones like the mouse.</p>
+<p>Look at the bag on the chair. The two boxes overlap, and that is fine, because they are two objects. But what if two boxes overlap on the <b>same</b> object? We will need a way to measure the overlap, and a way to delete the duplicate. Those are the next tools of this part.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>قبل ما نبني واحد، خلّونا نشوف شو الـ detector بيعطينا. هاد جواب حقيقي من YOLOv3، شبكة متدرّبة على الـ 80 class تبعون الـ dataset اللي اسمها COCO. والصورة طاولة عادية.</p>
+<p>لكل إشي بيلاقيه، بيحكي ثلاث شغلات. <b>اسم</b>، زي chair أو cup. <b>Box</b>، أربع أرقام بتحكي وين الإشي. و <b>score</b> بين 0 و 1 بيحكي قديش هو متأكد، يعني الـ confidence؛ الـ score مش مرسوم بهاي الصورة. هون لقى 11 إشي بصورة وحدة، كبار زي الطاولة وصغار زي الـ mouse.</p>
+<p>طلّعوا على الشنطة اللي على الكرسي. الـ boxes تبعونهم متداخلين، وهاد عادي، لأنهم شيئين مختلفين. بس شو إذا اثنين boxes تداخلوا على <b>نفس</b> الإشي؟ رح نحتاج طريقة نقيس فيها التداخل، وطريقة نمسح فيها الـ duplicate. هاي هي الأدوات الجاية بهاد الجزء.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="3">
+  <h2>A box is four numbers, and a network can learn them</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv6_box.mp4" poster="images/anim_cv6_box.jpg" muted playsinline preload="auto" aria-label="A box is four numbers, and a network can learn them"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="Four numbers: left, top, right, bottom. They came from the rider&#x27;s mask."><b>01</b>The true box</li><li data-frame="1" data-t="3.100" title="Faster R-CNN gives a score, 0.92, and its own four numbers."><b>02</b>The model's box</li><li data-frame="2" data-t="4.800" title="Prediction minus truth. The bottom edge is 114 pixels too high. The loss makes these gaps smaller."><b>03</b>Four gaps</li></ol><p class="filmcap" aria-live="polite">Four numbers: left, top, right, bottom. They came from the rider's mask.</p>
+<aside class="notes" data-h="ce494af6697e"><div class="notes-en"><p>A network can only give numbers. That is fine, because a box is only four numbers: left, top, right, bottom.</p>
+<p><b>The truth</b>, in green, came from the mask of the middle rider: 72, 0, 269, 459. <b>The model's box</b>, in orange, is a real answer from Faster R-CNN: 54, 8, 321, 345, with a score of 0.92. <b>The gaps</b> are the model minus the truth. The left edge is 18 pixels too far left. The right edge is 52 too far right. The bottom is 114 too high, so the box stops before his feet.</p>
+<p>Now it is the same learning as before. The loss is big when the gaps are big, and gradient descent makes them smaller, a small step each time. So a detector learns two things together: what the object is, and the four numbers of its box.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الشبكة بتقدر تعطي بس أرقام. وهاد منيح، لأنه الـ box هو أربع أرقام بس: يسار، فوق، يمين، تحت.</p>
+<p><b>الحقيقة</b>، بالأخضر، إجت من الـ mask تبع الدرّاج اللي بالنص: 72، 0، 269، 459. <b>الـ box تبع الموديل</b> جواب حقيقي من Faster R-CNN: 54، 8، 321، 345، مع score قيمته 0.92. <b>الفروقات</b> هي الموديل ناقص الحقيقة. الطرف اليسار رايح لليسار زيادة بـ 18 pixel. الطرف اليمين زيادة لليمين بـ 52. والطرف اللي تحت أعلى من اللازم بـ 114، يعني الـ box بيوقف قبل رجليه.</p>
+<p>وهلأ هو نفس التعلّم اللي بنعرفه. الـ loss بيكون كبير لما الفروقات تكون كبيرة، والـ gradient descent بيصغّرها، خطوة صغيرة كل مرة. يعني الـ detector بيتعلم إشيين مع بعض: شو هاد الـ object، والأربع أرقام تبعون الـ box.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="3">
+  <h2>IoU, intersection over union: the shared area over the covered area</h2>
+  <div class="figbox" data-click="1"><img src="images/iou_formula.png" alt="IoU, intersection over union: the shared area over the covered area"></div>
+  <p class="say" data-click="2">Photo: Adrian Rosebrock. Fraction: Dive into Deep Learning. Both CC BY-SA 4.0.</p>
+<aside class="notes" data-h="16a479ff2f5d"><div class="notes-en"><p>The model drew the red box around the stop sign. The green box is the truth, drawn by a person. They are close, but not the same. How close? We need one number.</p>
+<p>The fraction on the right is that number. On the top is the <b>intersection</b>: the area that both boxes share. On the bottom is the <b>union</b>: all the area that at least one of them covers. Divide the first by the second, and you get <b>IoU</b>, intersection over union.</p>
+<p>If the boxes are the same, top and bottom are equal and the IoU is 1. If they do not touch, the top is 0 and the IoU is 0. Why do we divide? Because a very big box would share the whole sign too. But its union would be huge, so its IoU would be small. The number punishes a box that is too big, too small, or in the wrong place.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الموديل رسم الـ box الأحمر حوالين إشارة الـ STOP. والـ box الأخضر هو الحقيقة، رسمه شخص. هم قراب، بس مش نفس الإشي. قديش قراب؟ بدنا رقم واحد.</p>
+<p>الكسر اللي على اليمين هو هاد الرقم. فوق في الـ <b>intersection</b>: المساحة اللي الـ boxes الاثنين مشتركين فيها. تحت في الـ <b>union</b>: كل المساحة اللي بيغطّيها على الأقل واحد منهم. بنقسم الأول على الثاني، وبيطلع الـ <b>IoU</b>، يعني intersection over union.</p>
+<p>إذا الـ boxes نفس الإشي، اللي فوق واللي تحت متساويين والـ IoU هي 1. إذا مش لامسين بعض، اللي فوق 0 والـ IoU هي 0. ليش بنقسم؟ لأنه box كثير كبير كمان بيكون فيه كل الإشارة. بس الـ union تبعته ضخمة، فالـ IoU بتطلع صغيرة. يعني الرقم بيعاقب box كبير زيادة، أو صغير زيادة، أو بمكان غلط.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="3">
+  <h2>A predicted box is a true positive when its IoU with the truth is at least 0.5</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv6_iou.mp4" poster="images/anim_cv6_iou.jpg" muted playsinline preload="auto" aria-label="A predicted box is a true positive when its IoU with the truth is at least 0.5"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="The two boxes do not overlap, so the IoU is 0."><b>01</b>Apart: 0</li><li data-frame="1" data-t="3.100" title="They overlap. Intersection area divided by union area: 0.44, below the line of 0.5."><b>02</b>Not enough: 0.44</li><li data-frame="2" data-t="4.800" title="Closer. From 0.5 up, the box is a true positive."><b>03</b>Enough: 0.64</li><li data-frame="3" data-t="6.500" title="A perfect box overlaps completely, so the IoU is 1."><b>04</b>The same box: 1</li><li data-frame="4" data-t="8.200" title="Faster R-CNN&#x27;s real box for rider 2. It is loose, but it is a true positive."><b>05</b>Our rider: 0.58</li></ol><p class="filmcap" aria-live="polite">The two boxes do not overlap, so the IoU is 0.</p>
+<aside class="notes" data-h="cc352b532d59"><div class="notes-en"><p>A predicted box is never perfect to the pixel. So how close is close enough? We measure it with <b>IoU</b>, intersection over union: the area the two boxes share, divided by all the area they cover together.</p>
+<p>If the boxes are apart, they share nothing: 0. If they share a part, we get 0.44, which is still too little. Closer, and it is 0.64. The same box gives 1. The common rule is that an IoU of <b>at least 0.5</b> counts as found.</p>
+<p>The last step is our rider. His box was off by up to 114 pixels, and still its IoU is 0.58, so it counts as found. This shows that 0.5 is not a strict rule.</p>
+<p>VOC uses this 0.5. Another famous dataset, COCO, also averages over stricter lines, up to 0.95. In task 2 you write IoU yourself.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ box المتوقع عمره ما بيكون مزبوط على الـ pixel. طيب قديش قريب بيكفي؟ بنقيسها بالـ <b>IoU</b>، يعني intersection over union: المساحة المشتركة بين الـ boxes الاثنين، على كل المساحة اللي مغطّيينها مع بعض.</p>
+<p>إذا الـ boxes بعاد عن بعض، ما في إشي مشترك: 0. إذا بيتشاركوا بجزء، بيطلع 0.44، ولسا قليل. أقرب، وبيصير 0.64. ونفس الـ box بيعطي 1. القاعدة المعروفة إنه IoU قيمتها <b>0.5 أو أكثر</b> بتنحسب «لقيناه».</p>
+<p>آخر خطوة هي الدرّاج تبعنا. الـ box تبعه كان غلطان لحد 114 pixel، ومع هيك الـ IoU هي 0.58، فبينحسب إنه انلقى. وهاد بيورجي إنه الـ 0.5 مش قاعدة مشدّدة.</p>
+<p>الـ VOC بيستخدم هاي الـ 0.5. وفي dataset ثانية مشهورة، COCO، كمان بتاخذ معدل على خطوط أصعب، لحد 0.95. بالـ task 2 بتكتبوا الـ IoU بإيدكم.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="3">
+  <h2>Two families of detectors: one-stage and two-stage</h2>
+  <div class="figbox" data-click="1"><img src="images/two_families.png" alt="Two families of detectors: one-stage and two-stage"></div>
+  <p class="say" data-click="2">Every CNN detector in this chapter is one of these two. Photo: PASCAL VOC 2012.</p>
+<aside class="notes" data-h="a1cb53a9b64c"><div class="notes-en"><p>All the detectors in this chapter belong to one of two families, and the flow shows the difference.</p>
+<p>Both start with a CNN that reads the photo. The top row is a <b>one-stage detector</b>: every cell of a grid answers at once with a box and a score. This is YOLO. There is no step in between, so it is fast, and people use it on video.</p>
+<p>The bottom row is a <b>two-stage detector</b>: the network first asks <b>where</b> an object could be. On our photo it proposes 1,000 regions. Then it goes back to each region and asks <b>what</b> it is. This is Faster R-CNN. It does more work, so it is usually slower.</p>
+<p>Both rows end in the same way: many boxes fall on one object, so we drop the duplicates. We now open each row, on our own photo.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>كل الـ detectors بهاد الفصل من عيلتين، والرسمة بتورجي الفرق.</p>
+<p>الاثنين بيبلّشوا بـ CNN بتقرأ الصورة. الصف اللي فوق هو <b>one-stage detector</b>: كل خلية بالـ grid بتجاوب بنفس اللحظة بـ box و score. هاي YOLO. ما في خطوة بالنص، فهي سريعة، والناس بتستخدمها على الفيديو.</p>
+<p>الصف اللي تحت هو <b>two-stage detector</b>: الشبكة أول إشي بتسأل <b>وين</b> ممكن يكون في إشي. على صورتنا بتقترح 1,000 منطقة. وبعدين بترجع على كل منطقة وبتسأل <b>شو</b> هاد. هاي Faster R-CNN. شغلها أكثر، فعادةً أبطأ.</p>
+<p>والصفين بيخلصوا نفس الإشي: كثير boxes بتيجي على نفس الإشي، فبنشيل الـ duplicates. هلأ بنفتح كل صف لحاله، على صورتنا.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="3">
+  <h2>YOLO is a one-stage detector: every grid cell predicts a box and a score</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv6_yolo.mp4" poster="images/anim_cv6_yolo.jpg" muted playsinline preload="auto" aria-label="YOLO is a one-stage detector: every grid cell predicts a box and a score"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="YOLO runs the photo through the network once. This is its coarsest grid, 14 × 20 cells."><b>01</b>One pass, one grid</li><li data-frame="1" data-t="3.100" title="In training, the cells at the middle of a person learn to answer for that person."><b>02</b>The responsible cells</li><li data-frame="2" data-t="4.800" title="Each cell gives a box and a score, all at the same time. The weakest and the near-duplicates are gone: 9 are left."><b>03</b>Every cell predicts</li><li data-frame="3" data-t="6.500" title="The best prediction has a score of only 0.08. Is that enough? We test it at the end of this part."><b>04</b>Look at the scores</li></ol><p class="filmcap" aria-live="polite">YOLO runs the photo through the network once. This is its coarsest grid, 14 × 20 cells.</p>
+<aside class="notes" data-h="bead9fb129a8"><div class="notes-en"><p>YOLO means You Only Look Once. The photo goes through the network one time, and all the boxes come out together.</p>
+<p><b>The grid.</b> The last maps of the network are grids. This is the coarsest one, 14 × 20 cells on our photo; YOLO also has two finer grids for smaller objects. <b>The responsible cells.</b> In training, the cells near the middle of a person learn to answer for that person. <b>The predictions.</b> Every cell gives a box and a score at the same time. The library drops the weakest ones and the near-duplicates, and 9 predictions are left on our photo.</p>
+<p><b>The scores.</b> The best one is only 0.08. Usually we keep a box when its score is above 0.5, so this is bad news, and we come back to it at the end of this part.</p>
+<p>One stage is why YOLO is fast, and why people use it for video.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ YOLO يعني You Only Look Once، بتطلّع مرة وحدة بس. الصورة بتمرق من الشبكة مرة وحدة، وكل الـ boxes بيطلعوا مع بعض.</p>
+<p><b>الـ grid.</b> آخر maps بالشبكة هي grids. هاي أخشن وحدة، 14 × 20 خانة على صورتنا؛ وكمان في عند YOLO ثنتين grids أنعم للأشياء الأصغر. <b>الخانات المسؤولة.</b> بالتدريب، الخانات اللي قريبة من نص الشخص بتتعلم تجاوب عنه. <b>الـ predictions.</b> كل خانة بتعطي box و score بنفس الوقت. المكتبة بتشيل الأضعف واللي تقريباً مكرر (duplicates)، وعلى صورتنا بيضل 9 predictions.</p>
+<p><b>الـ scores.</b> أحسن واحد بس 0.08. بالعادة بنخلي الـ box لما الـ score تبعه فوق 0.5، فهاد خبر مش منيح، ورح نرجعله بآخر هاد الجزء.</p>
+<p>إنها بتطلّع مرة وحدة هو سبب سرعة YOLO، وعشان هيك الناس بيستخدموها للفيديو.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="3">
+  <h2>Faster R-CNN is a two-stage detector: propose regions, then classify each one</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv6_two.mp4" poster="images/anim_cv6_two.jpg" muted playsinline preload="auto" aria-label="Faster R-CNN is a two-stage detector: propose regions, then classify each one"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="The first stage marks places that might hold an object. It passes on 1,000; we draw 60."><b>01</b>Stage 1: where?</li><li data-frame="1" data-t="3.100" title="The second stage gives each place a person score and a better box. The best 100 are drawn: darker means a higher score."><b>02</b>Stage 2: what?</li><li data-frame="2" data-t="4.800" title="Throw away the duplicates and the scores below 0.5: 3 boxes stay, one per rider."><b>03</b>Keep the best</li></ol><p class="filmcap" aria-live="polite">The first stage marks places that might hold an object. It passes on 1,000; we draw 60.</p>
+<aside class="notes" data-h="8331c30fc793"><div class="notes-en"><p>Faster R-CNN is a <b>two-stage detector</b>. It is like a guard at a door: first he notices that somebody is there, and then he looks carefully at who it is.</p>
+<p><b>The first stage asks where.</b> A small network marks places that might hold an object, any object. It passes 1,000 places to the next stage, and the picture shows 60 of them. <b>The second stage asks what.</b> For each place it gives a person score and corrects the box. The 100 best are drawn here, and darker means a higher score. <b>Then comes non-max suppression.</b> We drop the duplicates and the scores below 0.5. Three boxes stay, one for each rider.</p>
+<p>Two stages cost more time than one, but each place gets its own careful decision. How non-max suppression works is the next idea.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ Faster R-CNN هي <b>two-stage detector</b>، يعني بتشتغل على مرحلتين. زي حارس على باب: أول إشي بينتبه إنه في حدا، وبعدين بيطلّع منيح مين هو.</p>
+<p><b>المرحلة الأولى بتسأل وين.</b> شبكة صغيرة بتعلّم على أماكن ممكن يكون فيها إشي، أي إشي. بتمرّر 1,000 مكان للمرحلة الثانية، والصورة بتورجي 60 منهم. <b>المرحلة الثانية بتسأل شو.</b> لكل مكان بتعطي score للشخص وبتصلّح الـ box. هون مرسومين أحسن 100، والأغمق الـ score تبعه أعلى. <b>بعدها non-max suppression.</b> بنشيل الـ duplicates والـ scores اللي تحت 0.5. بيضل ثلاث boxes، واحد لكل درّاج.</p>
+<p>مرحلتين بياخذوا وقت أكثر من وحدة، بس كل مكان بياخذ قرار لحاله وبتركيز. وكيف بتشتغل الـ non-max suppression هي الفكرة الجاية.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="3">
+  <h2>Non-max suppression keeps the best box and deletes its duplicates</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv6_nms.mp4" poster="images/anim_cv6_nms.jpg" muted playsinline preload="auto" aria-label="Non-max suppression keeps the best box and deletes its duplicates"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="Faster R-CNN with non-max suppression switched off: 30 boxes score 0.5 or more."><b>01</b>30 boxes, 3 riders</li><li data-frame="1" data-t="3.100" title="Take the best box. Drop every box that overlaps it with an IoU above 0.5."><b>02</b>Keep 0.92, drop 19</li><li data-frame="2" data-t="4.800" title="Take the best box that is left, and do the same again."><b>03</b>Keep 0.73, drop 7</li><li data-frame="3" data-t="6.500" title="And again. Nothing is left to check."><b>04</b>Keep 0.51, drop 1</li><li data-frame="4" data-t="8.200" title="Before and after: 30 boxes become 3, one for each rider. torchvision&#x27;s own NMS gives the same three."><b>05</b>One box each</li></ol><p class="filmcap" aria-live="polite">Faster R-CNN with non-max suppression switched off: 30 boxes score 0.5 or more.</p>
+<aside class="notes" data-h="3c20a2b1ff9c"><div class="notes-en"><p>A detector often finds the same person many times. We switched off this step of Faster R-CNN to see it: 30 boxes with a score of 0.5 or more, for only 3 riders.</p>
+<p><b>Non-max suppression</b>, or NMS, is a simple loop. Take the best box and keep it. Delete every box that overlaps it with an IoU above 0.5, because it is probably a duplicate. Repeat with the best box that is left. The first box, 0.92, deletes 19. The second, 0.73, deletes 7. The third, 0.51, deletes 1. Nothing is left. The last picture shows it at once: 30 boxes before, 3 after, one for each rider. torchvision's own NMS gives the same three.</p>
+<p>It can also fail. If two people stand very close, their real boxes overlap, and one of them can be deleted. YOLO runs NMS in the same way, inside <code>predict</code>, with a line of 0.7. YOLO26 also has a newer way that can skip this step, but our notebooks do not use it.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ detector كثير مرات بيلاقي نفس الشخص أكثر من مرة. طفّينا هالخطوة تبع Faster R-CNN عشان نشوفها: 30 box الـ score تبعهم 0.5 أو أكثر، لـ 3 درّاجين بس.</p>
+<p>الـ <b>non-max suppression</b>، أو NMS، هي loop بسيطة. خذ أحسن box وخلّيه. امسح كل box بيتداخل معه بـ IoU فوق 0.5، لأنه غالباً duplicate، يعني مكرر. وعيدها مع أحسن box ضايل. الأول، 0.92، بيمسح 19. الثاني، 0.73، بيمسح 7. الثالث، 0.51، بيمسح 1. ما ضل إشي. آخر صورة بتورجيها بنظرة: 30 box قبل، و 3 بعد، واحد لكل درّاج. والـ NMS تبعت torchvision بتعطي نفس الثلاث.</p>
+<p>وممكن كمان تغلط. إذا شخصين واقفين كثير قراب، الـ boxes الحقيقية تبعتهم بتتداخل، وممكن واحد منهم ينمسح. والـ YOLO بتنظّف بنفس الطريقة، جوا <code>predict</code>، بس الخط عندها 0.7. وفي عند YOLO26 طريقة أجدد بتقدر تستغني عن هاي الخطوة، بس الـ notebooks تبعتنا ما بتستخدمها.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="3">
+  <h2>Faster R-CNN on one page: two stages, one CNN</h2>
+  <div class="figbox" data-click="1"><img src="images/faster_rcnn_map.png" alt="Faster R-CNN on one page: two stages, one CNN"></div>
+  <p class="say" data-click="2">Drawing: Dive into Deep Learning, CC BY-SA 4.0; the two stages marked.</p>
+<aside class="notes" data-h="33071177483c"><div class="notes-en"><p>Now you know all the pieces, so you can read the drawing that textbooks use for Faster R-CNN. Start at the bottom, with the photo, and follow the arrows.</p>
+<p>The <b>CNN</b> reads the photo once and gives a feature map. The dashed frame is stage 1, the <b>region proposal network</b>. At each place it starts from a few ready shapes, the anchor boxes, and asks two things: is there something here, and how should the box move? NMS drops the duplicates, and the regions go back to the main road.</p>
+<p><b>RoI pooling</b> cuts each region out of the same feature map and makes them all one size. RoI means region of interest. Then stage 2: a fully connected layer (FC) gives each region a class and a better box.</p>
+<p>The clever part is that both stages use one CNN. The photo is read only once, and that is what the word <b>Faster</b> is about.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هلأ صرتوا بتعرفوا كل القطع، فبتقدروا تقرأوا الرسمة اللي الكتب بتستخدمها لـ Faster R-CNN. بلّشوا من تحت، من الصورة، وامشوا مع الأسهم.</p>
+<p>الـ <b>CNN</b> بتقرأ الصورة مرة وحدة وبتعطي feature map. البرواز المقطّع هو المرحلة الأولى، الـ <b>region proposal network</b>. بكل مكان بتبلّش من كم شكل جاهز، الـ anchor boxes، وبتسأل شغلتين: في إشي هون؟ وكيف لازم الـ box يتحرك؟ الـ NMS بتشيل الـ duplicates، والمناطق بترجع على الطريق الرئيسي.</p>
+<p>الـ <b>RoI pooling</b> بتقص كل منطقة من نفس الـ feature map وبتخليهم كلهم نفس الحجم. RoI يعني region of interest. بعدين المرحلة الثانية: fully connected layer (الـ FC) بتعطي كل منطقة class و box أحسن.</p>
+<p>الشطارة إنه المرحلتين بيستخدموا نفس الـ CNN. الصورة بتنقرأ مرة وحدة بس، ومن هون إجت كلمة <b>Faster</b>.</p></div></aside>
+</section>
+
+<section class="slide check" data-part="3">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check yourself: one box per object</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>A box has an IoU of 0.45 with the truth. True or false positive?</h3><p data-click="1">False positive: it needs at least 0.5.</p></div></li>
+    <li><span class="n">?</span><div><h3>Why does Faster R-CNN need non-max suppression?</h3><p data-click="2">It gives many boxes for one person. We keep the best one.</p></div></li>
+    <li><span class="n">?</span><div><h3>Two predicted boxes overlap with an IoU of 0.7. What happens?</h3><p data-click="3">The one with the lower score is deleted as a duplicate.</p></div></li>
+  </ol>
+<aside class="notes" data-h="0802c222b6ee"><div class="notes-en"><p>Three questions about boxes, before we give a whole detector one score.</p>
+<p><b>A box has an IoU of 0.45 with the truth. True or false positive?</b> A false positive. The line is 0.5. The box may look nice to us, but it is below the line.</p>
+<p><b>Why does Faster R-CNN need non-max suppression?</b> It gives several boxes for the same person. On our photo it gave 30 for 3 riders. NMS keeps the best and deletes the ones that overlap it.</p>
+<p><b>Two predicted boxes overlap with an IoU of 0.7.</b> That is above 0.5, so NMS treats them as duplicates. The one with the higher score stays.</p>
+<p>Be careful: IoU has two jobs here. Between a prediction and the truth it means found. Between two predictions it means duplicate. In task 2 you write both.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>ثلاث أسئلة عن الـ boxes، قبل ما نعطي detector كامل علامة وحدة.</p>
+<p><b>الـ IoU بين box والحقيقة 0.45. true positive ولا false positive؟</b> False positive. الخط هو 0.5. ممكن الـ box يبيّن حلو بعيننا، بس هو تحت الخط.</p>
+<p><b>ليش Faster R-CNN بتحتاج non-max suppression؟</b> لأنها بتعطي كذا box لنفس الشخص. على صورتنا أعطت 30 لـ 3 درّاجين. الـ NMS بتخلي الأحسن وبتمسح اللي بيتداخلوا معه.</p>
+<p><b>في boxes اثنين متوقعين والـ IoU بينهم 0.7.</b> هاي فوق 0.5، فالـ NMS بتعتبرهم duplicates. اللي الـ score تبعه أعلى بيضل.</p>
+<p>انتبهوا: الـ IoU هون إلها شغلتين. بين التوقع والحقيقة معناها «لقيناه». وبين توقعين معناها duplicate. بالـ task 2 بتكتبوا الثنتين.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="3">
+  <h2>AP is the area under precision-recall: rank the boxes, then mark each true positive</h2>
+  <div class="figbox" data-click="1"><img src="images/ap.png" alt="AP is the area under precision-recall: rank the boxes, then mark each true positive"></div>
+  <p class="say" data-click="2">TP: true positive. FP: false positive. YOLO26n on our photo; over all 1,449 photos its AP@50 is 0.439.</p>
+<aside class="notes" data-h="a485ba13ba6a"><div class="notes-en"><p>A detector gives boxes with scores. How do we turn that into one number? With <b>AP</b>, average precision.</p>
+<p>The table puts YOLO's 9 predictions for our photo in order, best score first. <b>TP</b>, true positive, finds a new rider. <b>FP</b>, false positive, has an IoU below 0.5. A <b>duplicate</b> finds a rider we already have, and it is an FP too. After every row we compute precision and recall again: one black dot. Rank 1 is a true positive: precision 1, recall one of three. At rank 4 we have 2 true positives in 4 boxes: precision 0.5, recall two of three. The third rider is never found. The shaded area is the AP: 0.50.</p>
+<p>AP is high when the good boxes come first; the size of the scores does not matter. Over all 1,449 validation photos YOLO26n scores 0.439. We call it <b>AP@50</b>, because a box is a true positive from an IoU of 0.5. The <b>m</b> in mAP means the mean over classes; we have one.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ detector بيعطي boxes مع scores. كيف بنحوّل هاد لرقم واحد؟ بالـ <b>AP</b>، يعني average precision.</p>
+<p>الجدول بيرتّب الـ 9 predictions تبعون YOLO على صورتنا، أحسن score أول. الـ <b>TP</b>، true positive، يعني لقى درّاج جديد. الـ <b>FP</b>، false positive، يعني الـ IoU تحت 0.5. والـ <b>duplicate</b> يعني درّاج لقيناه قبل، وهو كمان FP. بعد كل سطر بنحسب الـ precision والـ recall من جديد، وهاد بيعطينا نقطة سودا وحدة. الأول true positive: الـ precision هي 1 والـ recall واحد من ثلاث. عند الرابع معنا 2 true positives من 4 boxes: الـ precision صارت 0.5، والـ recall اثنين من ثلاث. الدرّاج الثالث ما بينلقى أبداً. المساحة المظلّلة تحت الدرجات هي الـ AP: 0.50.</p>
+<p>الـ AP بتكون عالية لما الـ boxes المنيحة ييجوا بالأول. ما بيهمها قديش الـ scores كبار، بيهمها ترتيبهم بس. على كل الـ 1,449 صورة validation، الـ YOLO26n جابت 0.439. اسمها <b>AP@50</b>، لأنه الـ box بيكون true positive من IoU قيمتها 0.5. والـ <b>m</b> بكلمة mAP يعني المعدل على كل الـ classes، وإحنا عنا وحدة.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="3">
+  <h2>At a threshold of 0.5, YOLO26n counts better, but Faster R-CNN has the higher AP</h2>
+  <div class="figbox" data-click="1"><img src="images/det_results.png" alt="At a threshold of 0.5, YOLO26n counts better, but Faster R-CNN has the higher AP"></div>
+  <p class="say" data-click="2">The first 120 validation photos. Dashed: the baseline that always answers 0.</p>
+<aside class="notes" data-h="76833d20abae"><div class="notes-en"><p>Two models, the same 120 validation photos, and three small charts. The dashed line is always answering 0.</p>
+<p><b>The first two are about the count.</b> We count the boxes that score above 0.5 and compare with the true number of people. YOLO26n is off by 0.57 people in each photo, Faster R-CNN by 0.73, and always 0 by 0.85. This average error is called MAE. YOLO26n is exactly right on 67% of the photos, Faster R-CNN on 48%: that is worse than always 0, with 62%.</p>
+<p><b>The third is AP@50.</b> It uses all the boxes, so only their order matters. Faster R-CNN gets 0.72 and YOLO26n 0.50. (Its 0.439 before was on all 1,449 photos.)</p>
+<p>How can the model with better boxes count worse? Its boxes are in a good order, but too many wrong ones still score above 0.5. The problem may be the 0.5, and not the model. We can test that.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>موديلين، نفس الـ 120 صورة validation، وثلاث رسمات صغار. الخط المقطّع هو اللي دايماً بيجاوب 0.</p>
+<p><b>أول رسمتين عن العدد.</b> بنعد الـ boxes اللي الـ score تبعهم فوق 0.5 وبنقارن مع عدد الناس الحقيقي. YOLO26n غلطانة بـ 0.57 شخص بكل صورة، و Faster R-CNN بـ 0.73، واللي دايماً بيحكي 0 بـ 0.85. معدل الغلط هاد اسمه MAE. و YOLO26n صح بالزبط بـ 67% من الصور، و Faster R-CNN بـ 48%: يعني أسوأ من اللي دايماً بيحكي 0، اللي عنده 62%.</p>
+<p><b>الثالثة هي الـ AP@50.</b> بتستخدم كل الـ boxes، فالمهم ترتيبهم بس. الـ Faster R-CNN جابت 0.72 و YOLO26n جابت 0.50. (الـ 0.439 اللي قبل كانت على كل الـ 1,449 صورة.)</p>
+<p>كيف الموديل اللي الـ boxes تبعته أحسن بيعد أسوأ؟ الـ boxes تبعته مرتّبة منيح، بس في كثير غلط منهم لسا الـ score تبعهم فوق 0.5. ممكن المشكلة بالـ 0.5 مش بالموديل. وهاد إشي بنقدر نفحصه.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="3">
+  <h2>With a threshold chosen on other photos, Faster R-CNN counts best</h2>
+  <div class="figbox" data-click="1"><img src="images/sweep.png" alt="With a threshold chosen on other photos, Faster R-CNN counts best"></div>
+  <p class="say" data-click="2">Dots: thresholds chosen on 120 other photos, tested on the same 120 as before.</p>
+<aside class="notes" data-h="48df16a22edd"><div class="notes-en"><p>A detector does not decide how many boxes to show. We decide, with the <b>threshold</b>. So we tried every threshold and measured the count error each time. Low on this chart is good.</p>
+<p>Follow the orange line, Faster R-CNN. With a low threshold it shows far too many boxes, and the line leaves the top of the chart. As we raise the threshold its error falls. YOLO26n, in teal, changes much less.</p>
+<p>Which threshold should we choose? If we picked the best one on these same photos, we would be cheating. So we chose it on 120 <b>other</b> validation photos: 0.75 for Faster R-CNN and 0.35 for YOLO26n. Then we tested here. Faster R-CNN is now off by only 0.39 people, and exactly right on 72.5% of the photos. YOLO26n is off by 0.60, about the same as its 0.57 at 0.5: a threshold chosen on other photos is fair, but it is not always the best one here.</p>
+<p>Only one number, which we chose, changed the winner.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ detector مش هو اللي بيقرر كم box يورجي. إحنا بنقرر، بالـ <b>threshold</b>. فجرّبنا كل الـ thresholds وقسنا غلط العدد كل مرة. بهاي الرسمة، تحت يعني أحسن.</p>
+<p>امشوا مع الخط البرتقالي، Faster R-CNN. مع threshold واطي بتورجي boxes أكثر بكثير من اللازم، والخط بيطلع برّا الرسمة من فوق. كل ما رفعنا الـ threshold الغلط بينزل. أما YOLO26n، بالأخضر المزرق، فبتتغير أقل بكثير.</p>
+<p>أي threshold بنختار؟ لو اخترنا الأحسن على نفس هالصور، بنكون بنغش. عشان هيك اخترناه على 120 صورة validation <b>ثانية</b>: 0.75 لـ Faster R-CNN و 0.35 لـ YOLO26n. بعدها فحصنا هون. صارت Faster R-CNN غلطانة بس بـ 0.39 شخص، وصح بالزبط بـ 72.5% من الصور. و YOLO26n غلطانة بـ 0.60، تقريباً زي الـ 0.57 تبعتها عند 0.5: الـ threshold اللي بنختاره على صور ثانية عادل، بس مش دايماً الأحسن هون.</p>
+<p>الموديل ما تغيّر أبداً. رقم واحد إحنا اخترناه غيّر مين الفايز.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="3">
+  <h2>On our photo YOLO26n counts nobody while Faster R-CNN counts all three</h2>
+  <div class="figbox" data-click="1"><img src="images/det_fail.png" alt="On our photo YOLO26n counts nobody while Faster R-CNN counts all three"></div>
+  <p class="say" data-click="2">Both keep boxes that score 0.5 or more. Right: the 134 photos ResNet18 missed. Photo: VOC 2012.</p>
+<aside class="notes" data-h="a31fddb08047"><div class="notes-en"><p>Averages hide single photos, so let us go back to ours. The dashed green boxes are the truth. At a threshold of 0.5, Faster R-CNN keeps three boxes. They are loose, but there is one for each rider, and the count is right. YOLO26n keeps nothing. Its best prediction scored 0.08, so it says that there are 0 people.</p>
+<p>We think there are two reasons. The riders are very close and cut by the edge of the photo, and YOLO26n trained for only 5 epochs.</p>
+<p>On the right are the 134 photos that the classifier missed, with 241 people in them. Faster R-CNN puts a good box on 145 of them, and YOLO26n on 34. So looking at many places does find people that one answer for the whole photo missed.</p>
+<p>One warning. At 0.75, the best threshold for the average, Faster R-CNN would keep only one box here. No threshold is right for every photo.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>المعدلات بتخبّي الصور لحالها، فخلّونا نرجع لصورتنا. الـ boxes الخضرا المقطّعة هي الحقيقة. عند threshold 0.5، الـ Faster R-CNN بتخلي ثلاث boxes. مش مزبوطين تماماً، بس في واحد لكل درّاج، والعدد صح. الـ YOLO26n ما بتخلي إشي. أحسن prediction عندها كان 0.08، فبتحكي إنه في 0 أشخاص.</p>
+<p>بنتوقع في سببين. الدرّاجين كثير قراب ومقصوصين من طرف الصورة، و YOLO26n تدرّبت بس 5 epochs.</p>
+<p>على اليمين الـ 134 صورة اللي الـ classifier ضيّعهم، وفيهم 241 شخص. الـ Faster R-CNN حطّت box منيح على 145 منهم، و YOLO26n على 34. يعني لما نطلّع على أماكن كثير، فعلاً بنلاقي ناس ضاعوا من جواب واحد على الصورة كلها.</p>
+<p>تنبيه واحد. عند 0.75، أحسن threshold للمعدل، الـ Faster R-CNN بتخلي بس box واحد هون. ما في threshold صح لكل صورة.</p></div></aside>
+</section>
+
+<section class="slide check" data-part="3">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check yourself: where, and how many?</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>YOLO26n has a fair AP, yet it counts 0 on our photo. How?</h3><p data-click="1">AP looks at the order of the boxes. The count needs scores above 0.5.</p></div></li>
+    <li><span class="n">?</span><div><h3>At 0.5, Faster R-CNN counts badly. Is it a bad model?</h3><p data-click="2">No. At 0.75 it counts best: its threshold was wrong.</p></div></li>
+    <li><span class="n">?</span><div><h3>Why choose the threshold on other photos?</h3><p data-click="3">So the test stays fair: we did not pick what fits it.</p></div></li>
+  </ol>
+<aside class="notes" data-h="6ccb768c3b3b"><div class="notes-en"><p>Three questions about scoring a detector.</p>
+<p><b>YOLO26n has a fair AP, yet it counts 0 on our photo. How?</b> AP only looks at the order of the boxes. The count looks at the scores, and keeps those above 0.5. YOLO's best score was 0.08, so nothing stayed.</p>
+<p><b>At 0.5, Faster R-CNN counts badly. Is it a bad model?</b> No. Its AP is the higher one. With a threshold of 0.75 it counts best: off by 0.39 people on average. Each model needs its own threshold.</p>
+<p><b>Why choose the threshold on other photos?</b> If we choose it on the test photos, we pick the number that happens to fit them, and the result looks better than it really is. It is the same rule as keeping validation data away from training.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>ثلاث أسئلة عن تقييم الـ detector.</p>
+<p><b>الـ AP تبعت YOLO26n مقبولة، ومع هيك بتعد 0 على صورتنا. كيف؟</b> الـ AP بتطلّع بس على ترتيب الـ boxes. العدد بيطلّع على الـ scores، وبيخلي اللي فوق 0.5. أحسن score عند YOLO كان 0.08، فما ضل إشي.</p>
+<p><b>عند 0.5، الـ Faster R-CNN بتعد مش منيح. هو موديل عاطل؟</b> لأ. الـ AP تبعته هي الأعلى. ومع threshold 0.75 بيصير أحسن واحد بالعد: غلطان بـ 0.39 شخص بالمعدل. كل موديل بده threshold خاص فيه.</p>
+<p><b>ليش بنختار الـ threshold على صور ثانية؟</b> لو اخترناه على صور الفحص، بنكون اخترنا الرقم اللي صدف وزبط معها، والنتيجة بتبيّن أحسن من الحقيقة. هاي نفس قاعدة إنه نبعد الـ validation عن التدريب.</p></div></aside>
+</section>
+
+<section class="slide haspic divider" data-part="4">
+  <figure class="ph side"><img data-photo="1" src="photos/mosaic.jpg" alt="a running animal made of small stones, a detail of the Madaba map" style="object-position:58% 45%"></figure><small class="cr">Madaba map, detail: Ktiv, CC BY-SA 4.0</small>
+  <p class="n">PART 4</p>
+  <h2>Which pixels?</h2>
+  <p class="lead" data-click="1">A box also holds road and wheel. Now every pixel gets its own answer.</p>
+  <div class="chips" data-click="2"><span>Downsample, then upsample</span><span>Semantic or instance</span><span>IoU and Dice</span></div>
+<aside class="notes" data-h="610f3d4b13ee"><div class="notes-en"><p>This animal runs across the Madaba map, in Jordan. The map is made of a huge number of small stones, and every stone has one colour. Some stones belong to the animal, and the others to the ground. A segmentation mask is the same idea: every pixel gets one label, and together the labels draw the object.</p>
+<p>Why do we need this if we have boxes? A box around a rider also holds road and wheel. To cut a person out of a photo, or to measure how much of a road is broken, we need the exact shape.</p>
+<p>This part has four ideas. How a network can give a whole picture as its answer. The difference between a <b>semantic</b> mask, one for the class, and <b>instance</b> masks, one for each object. How we score a mask with IoU or Dice. And a score that looks great and says almost nothing.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاد الحيوان بيركض على خارطة مادبا، بالأردن. الخارطة معمولة من عدد كبير من الحجار الصغيرة، وكل حجر إله لون واحد. في حجار من الحيوان، والباقي من الأرض. الـ segmentation mask نفس الفكرة: كل pixel بياخذ label واحد، والـ labels مع بعض بيرسموا الإشي.</p>
+<p>ليش بنحتاجها إذا عنا boxes؟ الـ box اللي حوالين الدرّاج فيه كمان شارع وعجل. إذا بدنا نقص شخص من صورة، أو نقيس قديش من الشارع مكسّر، بنحتاج الشكل بالزبط.</p>
+<p>بهاد الجزء في أربع أفكار. كيف الشبكة بتعطي صورة كاملة كجواب. الفرق بين <b>semantic</b> mask، واحد للـ class كلها، و <b>instance</b> masks، واحد لكل object. كيف بنعطي علامة للـ mask بالـ IoU أو الـ Dice. وعلامة بتبيّن ممتازة وهي تقريباً ما بتحكي إشي.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>Downsample, score every place, upsample: the fully convolutional network</h2>
+  <div class="figbox" data-click="1"><img src="images/fcn_flow.png" alt="Downsample, score every place, upsample: the fully convolutional network"></div>
+  <p class="say" data-click="2">Drawing: Dive into Deep Learning, CC BY-SA 4.0. DeepLabV3 upsamples with a plain resize.</p>
+<aside class="notes" data-h="a4d5d9981c07"><div class="notes-en"><p>A classifier ends with one answer. How do we get an answer for every pixel? This drawing shows the classic plan, the fully convolutional network. Read it from left to right.</p>
+<p><b>First, a CNN</b> downsamples the photo. In our DeepLabV3 it goes from 320 × 320 to maps of 20 × 20. Each small cell now knows about a big part of the photo. <b>Then a 1 × 1 convolution</b> gives every cell a score for each class. We have a mask already, but it is tiny. <b>Last, we upsample it</b> to 320 × 320, and each pixel takes the class with the highest score.</p>
+<p>The drawing upsamples with a transposed convolution, a layer that learns how to enlarge. DeepLabV3 uses a plain resize instead. The idea is the same: understand small, then answer big.</p>
+<p>The first half is often called the encoder, and the second half the decoder.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ classifier بيخلص بجواب واحد. كيف بنجيب جواب لكل pixel؟ هاي الرسمة بتورجي الخطة الكلاسيكية، الـ fully convolutional network. اقرأوها من اليسار لليمين.</p>
+<p><b>أول إشي CNN</b> بتعمل downsample للصورة، يعني بتصغّرها. عند DeepLabV3 تبعتنا من 320 × 320 لـ maps حجمها 20 × 20. كل خلية صغيرة هلأ بتعرف عن جزء كبير من الصورة. <b>بعدين 1 × 1 convolution</b> بتعطي كل خلية score لكل class. هيك صار عنا mask، بس صغير كثير. <b>آخر إشي بنعمله upsample</b> لـ 320 × 320، وكل pixel بياخذ الـ class اللي الـ score تبعه أعلى.</p>
+<p>الرسمة بتكبّر بـ transposed convolution، يعني layer بتتعلم كيف تكبّر. الـ DeepLabV3 بتستخدم resize عادي بدالها. والفكرة نفسها: افهم وإنت صغير، وجاوب وإنت كبير.</p>
+<p>النص الأول كثير بيسمّوه encoder، والنص الثاني decoder.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="4">
+  <h2>DeepLabV3 downsamples the photo like a CNN, then upsamples its scores to a mask</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv6_encdec.mp4" poster="images/anim_cv6_encdec.jpg" muted playsinline preload="auto" aria-label="DeepLabV3 downsamples the photo like a CNN, then upsamples its scores to a mask"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="A CNN makes the maps smaller: 160, 80, 40, then 20 cells wide. They now say what is there."><b>01</b>Downsample</li><li data-frame="1" data-t="3.100" title="Each of the 20 × 20 cells gets a person score. Darker means a higher score."><b>02</b>Score each cell</li><li data-frame="2" data-t="4.800" title="The small score map is upsampled to 320 × 320. Every pixel now has an answer."><b>03</b>Upsample</li><li data-frame="3" data-t="6.500" title="Green is the true mask. We leave out the void border. The IoU on this photo is 0.34: a weak mask."><b>04</b>Compare with truth</li></ol><p class="filmcap" aria-live="polite">A CNN makes the maps smaller: 160, 80, 40, then 20 cells wide. They now say what is there.</p>
+<aside class="notes" data-h="0440bf630bc6"><div class="notes-en"><p>A classifier brings a photo down to one answer. Now we need an answer for every pixel. DeepLabV3 does it in two moves: downsample (make the maps smaller), then upsample (make them large again).</p>
+<p><b>Downsample.</b> The photo is 320 pixels wide. A CNN makes maps that are 160, then 80, 40 and 20 cells wide. These are real maps from our photo. At first you still see edges, and at the end you see only patches, but those patches know more about what is there. <b>Score.</b> Each of the 20 × 20 cells gets a person score. <b>Upsample.</b> The small score map is enlarged to 320 × 320, like zooming a small picture, and each pixel takes the class with the bigger score.</p>
+<p><b>Compare.</b> With the true mask, the IoU is 0.34 (the border marked 255 is not scored). The mask is soft and it misses a lot. One cell covers 16 × 16 pixels, so thin parts such as legs are easily lost, and this model trained only briefly.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ classifier بيصغّر الصورة لحد ما يصير جواب واحد. هلأ بدنا جواب لكل pixel. الـ DeepLabV3 بتعملها بحركتين: downsample، يعني بتصغّر، وبعدين upsample، يعني بتكبّر.</p>
+<p><b>الـ downsample.</b> الصورة عرضها 320 pixel. الـ CNN بتعمل maps عرضها 160، بعدين 80 و 40 و 20 خانة. هاي maps حقيقية من صورتنا. بالأول لسا بتشوفوا الحواف، وبالآخر بتشوفوا بس بقع، بس هالبقع بتعرف أكثر شو في هون. <b>الـ scores.</b> كل خانة من الـ 20 × 20 بتاخذ score إنها شخص. <b>الـ upsample.</b> بنكبّر هالـ map الصغيرة لـ 320 × 320، زي لما تكبّروا صورة صغيرة، وكل pixel بياخذ الـ class اللي الـ score تبعها أكبر.</p>
+<p><b>المقارنة.</b> مع الـ mask الحقيقي، الـ IoU هي 0.34 (الحد اللي قيمته 255 ما بينحسب). الـ mask مش حاد وبيضيّع كثير. كل خانة بتغطي 16 × 16 pixel، فالأجزاء الرفيعة زي الرجلين بتضيع بسهولة، وهاد الموديل تدرّب وقت كثير قصير.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>Counting blobs in a semantic mask gives 6 for 3 riders</h2>
+  <div class="figbox" data-click="1"><img src="images/sem_inst.png" alt="Counting blobs in a semantic mask gives 6 for 3 riders"></div>
+  <p class="say" data-click="2">The bicycles cut riders into pieces, and riders 2 and 3 touch: both are in piece 2. Photo: VOC 2012.</p>
+<aside class="notes" data-h="1ff968913e65"><div class="notes-en"><p>Can a mask count people? It depends on which kind of mask.</p>
+<p>On the left are <b>instance masks</b>: one mask for each rider. We count the masks, and we get 3. On the right is a <b>semantic mask</b>: every person pixel has the same label, “person”. It does not know where one rider ends and the next one begins. If we count the separate pieces, each with its own outline here, we get 6. Two things go wrong at once. The bicycles in front cut riders into parts. And riders 2 and 3 touch, so both of them are in piece 2.</p>
+<p>This is not a mistake of a model. These are VOC's own masks, drawn by hand. Even a perfect semantic mask cannot count.</p>
+<p>So before you choose a model, ask what you need. How much of the picture is person? A semantic mask is enough. How many people? You need instances. DeepLabV3 is semantic.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ mask بيقدر يعد الناس؟ حسب أي نوع mask.</p>
+<p>على اليسار <b>instance masks</b>: mask لكل درّاج. بنعد الـ masks، وبيطلع معنا 3. على اليمين <b>semantic mask</b>: كل pixel شخص إله نفس الـ label، «person». ما بيعرف وين درّاج بيخلص والثاني بيبلّش. إذا عدّينا القطع المنفصلة، وكل قطعة هون إلها حد لحالها، بيطلع معنا 6. وفي غلطين مع بعض. البسكليتات اللي قدّام بتقطّع الدرّاجين لأجزاء. والدرّاج 2 والدرّاج 3 لازقين، فالاثنين موجودين بالقطعة 2.</p>
+<p>هاد مش غلط موديل. هاي الـ masks تبعت VOC نفسها، مرسومة بالإيد. حتى semantic mask كامل ما بيقدر يعد.</p>
+<p>فقبل ما تختاروا موديل، اسألوا شو بدكم. قديش من الصورة هو ناس؟ semantic mask بيكفي. كم شخص؟ بدكم instances. و DeepLabV3 هي semantic.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="4">
+  <h2>An instance segmenter is a detector that also predicts a mask inside each box</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv6_inst.mp4" poster="images/anim_cv6_inst.jpg" muted playsinline preload="auto" aria-label="An instance segmenter is a detector that also predicts a mask inside each box"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="YOLO26n-seg is a detector first. It keeps boxes that score 0.25 or more: here, 2."><b>01</b>Find the boxes</li><li data-frame="1" data-t="3.100" title="Inside each box it paints the person&#x27;s pixels: one mask per box."><b>02</b>Paint in each box</li><li data-frame="2" data-t="4.800" title="Two masks, two people. The truth is also 2."><b>03</b>Count the masks</li></ol><p class="filmcap" aria-live="polite">YOLO26n-seg is a detector first. It keeps boxes that score 0.25 or more: here, 2.</p>
+<aside class="notes" data-h="96f9b22aa946"><div class="notes-en"><p>If only instance masks can count, how does a model make them? The idea is simple: be a detector first, and then paint inside each box.</p>
+<p>This is YOLO26n-seg on another validation photo, one where it works. <b>Boxes.</b> It finds 2 boxes, with scores of 0.39 and 0.37. This library keeps a box from 0.25, so both stay. <b>Masks.</b> Inside each box it decides which pixels are the person. <b>Count.</b> Two masks, two people, and the truth is also 2.</p>
+<p>How good are these masks? Compared with VOC's, the walking man (2) has an IoU of 0.88 and the motorcyclist (1) 0.60, because the model lost part of his leg. We chose a photo where the model does well, so do not judge the model by it. Over the whole validation set its mask mAP@50 (the library's own score, which does not know about 255) is 0.30, after 5 epochs. On our own riders it finds nothing, as we will see soon.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>إذا بس الـ instance masks بتقدر تعد، كيف الموديل بيعملهم؟ الفكرة بسيطة: كون detector بالأول، وبعدين لوّن جوا كل box.</p>
+<p>هاي YOLO26n-seg على صورة validation ثانية، صورة زابطة معها. <b>الـ boxes.</b> لقت 2 boxes، الـ scores تبعتهم 0.39 و 0.37. هاي المكتبة بتخلي الـ box من 0.25 وطالع، فالاثنين ضلّوا. <b>الـ masks.</b> جوا كل box بتقرر أي pixels هم الشخص. <b>العد.</b> اثنين masks، شخصين، والحقيقة كمان 2.</p>
+<p>قديش هالـ masks مناح؟ مقارنة مع VOC، الزلمة الماشي (2) الـ IoU تبعه 0.88، وسوّاق الموتور (1) 0.60، لأنه الموديل ضيّع جزء من رجله. إحنا اخترنا صورة الموديل شاطر فيها، فلا تحكموا عليه منها. على كل الـ validation، الـ mask mAP@50 تبعه (علامة المكتبة نفسها، وما بتعرف عن الـ 255) 0.30، بعد 5 epochs. وعلى الدرّاجين تبعونا ما بيلاقي إشي، زي ما رح نشوف بعد شوي.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>Dice is never lower than IoU: Dice = 2 IoU / (1 + IoU)</h2>
+  <div class="figbox" data-click="1"><img src="images/dice.png" alt="Dice is never lower than IoU: Dice = 2 IoU / (1 + IoU)"></div>
+  <p class="say" data-click="2">DeepLabV3 on 200 photos: IoU 0.54 is Dice 0.70. Compare models on one scale.</p>
+<aside class="notes" data-h="f353f21fbc11"><div class="notes-en"><p>You will see two scores for masks in papers and libraries, IoU and Dice. They measure the same thing on two scales.</p>
+<p>The green circle is the true mask, and the purple one is the model's. <b>IoU</b> is the shared area over everything that is covered. <b>Dice</b> counts the shared area twice, and divides by the two areas added together. Here the model's circle is moved by 40 pixels: the IoU is 0.41 and the Dice is 0.58. The same overlap, and Dice gives the bigger number.</p>
+<p>The chart moves the circle further and further away. Both scores start at 1 and end at 0, and Dice is above IoU all the way between. For our DeepLabV3 on 200 photos, an IoU of 0.54 is a Dice of 0.70.</p>
+<p>So neither one is better. But if one paper reports Dice and another reports IoU, do not compare the two numbers. Change one into the other with the formula in the title.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بالأبحاث والمكتبات رح تشوفوا علامتين للـ masks، الـ IoU والـ Dice. هم بيقيسوا نفس الإشي على مقياسين.</p>
+<p>الدائرة الخضرا هي الـ mask الحقيقي، والبنفسجية تبعت الموديل. الـ <b>IoU</b> هي المساحة المشتركة على كل اللي مغطّى. الـ <b>Dice</b> بتعد المشترك مرتين، وبتقسم على مجموع المساحتين. هون دائرة الموديل مزحوحة 40 pixel: الـ IoU هي 0.41 والـ Dice هي 0.58. نفس التداخل، والـ Dice بتعطي الرقم الأكبر.</p>
+<p>الرسمة بتبعّد الدائرة أكثر وأكثر. العلامتين بيبلّشوا من 1 وبيخلصوا عند 0، والـ Dice فوق الـ IoU طول الطريق بينهم. وعند DeepLabV3 تبعتنا على 200 صورة، IoU قيمتها 0.54 هي Dice قيمتها 0.70.</p>
+<p>يعني ما في وحدة أحسن من الثانية. بس إذا بحث بيعطي Dice وبحث ثاني بيعطي IoU، لا تقارنوا الرقمين. حوّلوا واحد للثاني بالمعادلة اللي بالعنوان.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>Pixel accuracy misleads: an all-background baseline scores 93.6%, but IoU 0</h2>
+  <div class="figbox" data-click="1"><img src="images/seg_results.png" alt="Pixel accuracy misleads: an all-background baseline scores 93.6%, but IoU 0"></div>
+  <p class="say" data-click="2">200 validation photos, the border marked 255 left out. Few pixels are person.</p>
+<aside class="notes" data-h="9dd371cf412e"><div class="notes-en"><p>This is the same trap as in the classifier part, now with pixels.</p>
+<p><b>Pixel accuracy</b> is the first pair of bars: how many pixels have the right label. On 200 validation photos DeepLabV3 gets 96.5%, which sounds excellent. But the baseline, which calls every pixel background, gets 93.6%. People cover a small part of most photos, so nearly all the pixels are background, and those are easy.</p>
+<p><b>IoU</b> is the second pair: it looks only at the pixels that are person in the truth or in the answer. Background that is right gives no points. Now the baseline scores 0, and DeepLabV3 scores 0.54. <b>Dice</b>, the third pair, says the same on its higher scale: 0 against 0.70. (Both scores leave out the pixels marked 255.)</p>
+<p>The rule for your projects: when the thing you look for is rare, accuracy misleads. Use a score that looks only at the rare thing, like IoU or Dice here, and recall for photos.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاد نفس الفخ اللي شفناه بجزء الـ classifier، بس هلأ مع pixels.</p>
+<p>أول عمودين هم الـ <b>pixel accuracy</b>: كم pixel الـ label تبعه صح. على 200 صورة validation الـ DeepLabV3 جابت 96.5%، وهاد بيبيّن ممتاز. بس الـ baseline، اللي بيحكي عن كل pixel إنه background، بيجيب 93.6%. الناس بيغطّوا جزء صغير من معظم الصور، فتقريباً كل الـ pixels هي background، وهاي سهلة.</p>
+<p>ثاني عمودين هم الـ <b>IoU</b>: بتطلّع بس على الـ pixels اللي هي شخص بالحقيقة أو بالجواب. الـ background الصح ما بيعطي نقاط. هلأ الـ baseline بيجيب 0، و DeepLabV3 بتجيب 0.54. والـ <b>Dice</b>، آخر عمودين، بتحكي نفس الإشي على مقياسها الأعلى: 0 مقابل 0.70. (العلامتين ما بيحسبوا الـ pixels اللي قيمتهم 255.)</p>
+<p>القاعدة لمشاريعكم: لما الإشي اللي بتدوّروا عليه نادر، الـ accuracy بتضلّل. استخدموا علامة بتطلّع بس على الإشي النادر، زي الـ IoU أو الـ Dice هون، والـ recall للصور.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>On our photo DeepLabV3 misses most of the riders' bodies</h2>
+  <div class="figbox" data-click="1"><img src="images/seg_fail.png" alt="On our photo DeepLabV3 misses most of the riders&#x27; bodies"></div>
+  <p class="say" data-click="2">Pixels at 320 × 320. The cream border, 255, is not scored. Photo: PASCAL VOC 2012.</p>
+<aside class="notes" data-h="ff72c3423d04"><div class="notes-en"><p>What does an IoU of 0.34 look like? Here is DeepLabV3's answer on our photo, compared with the true mask.</p>
+<p>Green is person that the model found, the true positives: 13,131 pixels. Wine is person that it missed, the false negatives: 24,369, almost twice as many. Navy is background that it painted by mistake, the false positives: 1,033. IoU is the green part over all three together: 13,131 / 38,533 = 0.34. Cream is the void border, 255, and we do not score it. The model finds shoulders and arms, and loses heads, legs and most of the bodies.</p>
+<p>YOLO26n-seg does worse: no mask at all. Its best score here is 0.14, and it needs 0.25.</p>
+<p>Over 200 photos DeepLabV3 has an IoU of 0.54, so this photo is harder than most. The riders are large, close and cut by the frame, and the model saw only two short passes of 60 batches. More training is the first thing to try, and notebook 03 shows where to change it.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>كيف بيكون شكل IoU قيمتها 0.34؟ هاد جواب DeepLabV3 على صورتنا، مقارنة مع الـ mask الحقيقي.</p>
+<p>الأخضر هو شخص والموديل لقاه: 13,131 pixel. الخمري شخص وضيّعه: 24,369، تقريباً الضعف. الكحلي background ولوّنه بالغلط: 1,033. الـ IoU هي الأخضر على الثلاثة مع بعض: 13,131 / 38,533 = 0.34. والكريمي هو الـ void border، 255، وما بنحسبه. الموديل بيلاقي كتاف وإيدين، وبيضيّع الروس والرجلين ومعظم الأجسام.</p>
+<p>الـ YOLO26n-seg أسوأ: ولا mask. أحسن score عندها هون 0.14، وهي بتحتاج 0.25.</p>
+<p>على 200 صورة، الـ IoU تبعت DeepLabV3 هي 0.54، يعني هاي الصورة أصعب من معظم الصور. الدرّاجين كبار وقراب ومقصوصين من طرف الصورة، والموديل شاف بس جولتين قصار، كل وحدة 60 batch. أول إشي بنجربه هو تدريب أكثر، والـ notebook 03 بيورجي وين تغيّروه.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>All three tasks beat their baseline by a clear margin</h2>
+  <div class="figbox" data-click="1"><img src="images/whatwon.png" alt="All three tasks beat their baseline by a clear margin"></div>
+  <p class="say" data-click="2">The best model for each question. Thresholds: Faster R-CNN 0.75, YOLO26n-seg 0.25.</p>
+<aside class="notes" data-h="00378b9651b7"><div class="notes-en"><p>Before we give these models to anybody, one last fair question: is each of them better than its baseline?</p>
+<p><b>Is there a person?</b> YOLO26n-cls has 89.4% accuracy on the 1,449 validation photos. The majority-class baseline has 69.2%. <b>How many?</b> Faster R-CNN, with the threshold of 0.75 that we chose on other photos, counts exactly right on 72.5% of 120 photos. Always answering 0 gets 61.7%. <b>Which pixels?</b> On 200 photos YOLO26n-seg has an IoU of 0.55 and DeepLabV3 0.54, nearly the same. The all-background baseline has 0.</p>
+<p>So all three beat their baseline, and the counting gap, about 11 points, is the smallest. With the first threshold, 0.5, Faster R-CNN was below the baseline on this same score.</p>
+<p>These are small trainings, from a few seconds to a few minutes for each model. They are good enough to learn from, and not good enough for a real shop.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>قبل ما نعطي هالموديلات لحدا، سؤال أخير وعادل: كل واحد فيهم أحسن من الـ baseline تبعته؟</p>
+<p><b>في شخص؟</b> الـ YOLO26n-cls الـ accuracy تبعته 89.4% على الـ 1,449 صورة validation. والـ majority-class baseline عنده 69.2%. <b>كم واحد؟</b> الـ Faster R-CNN، مع الـ threshold 0.75 اللي اخترناه على صور ثانية، بتعد صح بالزبط بـ 72.5% من 120 صورة. واللي دايماً بيجاوب 0 بيجيب 61.7%. <b>أي pixels؟</b> على 200 صورة، الـ IoU تبعت YOLO26n-seg هي 0.55 و DeepLabV3 0.54، تقريباً نفس الإشي. والـ baseline عنده 0.</p>
+<p>يعني الثلاثة أحسن من الـ baseline، وأصغر فرق هو بالعد، حوالي 11 نقطة. ومع أول threshold، 0.5، كانت Faster R-CNN تحت الـ baseline بنفس هالعلامة.</p>
+<p>هاي تدريبات صغيرة، من كم ثانية لكم دقيقة لكل موديل. مناح عشان نتعلم منهم، ومش مناح كفاية لمحل حقيقي.</p></div></aside>
+</section>
+
+<section class="slide check" data-part="4">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check yourself: which pixels?</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>Two masks have an IoU of 0.5. What is their Dice?</h3><p data-click="1">2 × 0.5 / (1 + 0.5) = 0.67.</p></div></li>
+    <li><span class="n">?</span><div><h3>Can a semantic mask count the 3 riders?</h3><p data-click="2">No. It gives 6 pieces, and riders 2 and 3 share one of them.</p></div></li>
+    <li><span class="n">?</span><div><h3>Why is DeepLabV3's 96.5% pixel accuracy not impressive?</h3><p data-click="3">The all-background baseline already scores 93.6%.</p></div></li>
+  </ol>
+<aside class="notes" data-h="eef7e6a4f6a7"><div class="notes-en"><p>Three questions about masks.</p>
+<p><b>Two masks have an IoU of 0.5. What is their Dice?</b> 2 × 0.5 / (1 + 0.5) = 1 / 1.5 = 0.67. You can do it without a computer, and Dice is the bigger one again.</p>
+<p><b>Can a semantic mask count the 3 riders?</b> No. It gives the same label to every person pixel. On our photo we count 6 pieces: the bicycles cut riders apart, and riders 2 and 3, who touch, share one piece.</p>
+<p><b>Why is DeepLabV3's 96.5% pixel accuracy not impressive?</b> The baseline that calls every pixel background gets 93.6%. Most pixels are background, so being right about them is easy. Look at the IoU: 0.54 against 0.</p>
+<p>Notebook 03 prints these numbers, and in task 3 you compute IoU and Dice yourself.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>ثلاث أسئلة عن الـ masks.</p>
+<p><b>في masks اثنين الـ IoU بينهم 0.5. كم الـ Dice؟</b> 2 × 0.5 / (1 + 0.5) = 1 / 1.5 = 0.67. بتنحسب بدون كمبيوتر، وكمان مرة الـ Dice هي الأكبر.</p>
+<p><b>الـ semantic mask بيقدر يعد الـ 3 درّاجين؟</b> لأ. بيعطي نفس الـ label لكل pixel شخص. على صورتنا بنعد 6 قطع: البسكليتات قطّعت الدرّاجين، والدرّاجين 2 و 3 لازقين فصاروا بقطعة وحدة.</p>
+<p><b>ليش الـ 96.5% pixel accuracy تبعت DeepLabV3 مش إشي بيبهر؟</b> لأنه برنامج ما بيلوّن إشي بيجيب 93.6%. معظم الـ pixels هي background، فسهل تكون صح فيهم. طلّعوا على الـ IoU: 0.54 مقابل 0.</p>
+<p>الـ notebook 03 بيطبع هالأرقام، وبالـ task 3 بتحسبوا الـ IoU والـ Dice بإيدكم.</p></div></aside>
+</section>
+
+<section class="slide haspic divider" data-part="5">
+  <figure class="ph side"><img data-photo="1" src="photos/vending.jpg" alt="a yellow vending machine at night: press a button, get a drink" style="object-position:50% 45%"></figure><small class="cr">Nori Norisa, CC BY 4.0</small>
+  <p class="n">PART 5</p>
+  <h2>A score in a notebook helps nobody</h2>
+  <p class="lead" data-click="1">One button for each question: send a photo, get an answer.</p>
+  <div class="chips" data-click="2"><span>One request</span><span>Four addresses</span><span>When it fails</span></div>
+<aside class="notes" data-h="9be9af25d13a"><div class="notes-en"><p>We have six trained models, and right now only one person can use them: whoever has this laptop open. A phone app cannot run our notebook. A shop's website does not have PyTorch.</p>
+<p>Think of a drinks machine. You put in a coin, press a button, and get what the button promises. You never open the machine, and you do not need to know how it works. A button that does not exist gives you nothing. An <b>API</b> is such a machine for programs. Each button is an address. A program sends a request there and gets an answer that every language can read.</p>
+<p>We build it with <b>FastAPI</b>, a Python library that turns a normal function into an address on the web. In this part we follow one request from start to end, then see the four addresses of our app, and what happens when somebody sends a broken file.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>عنا ست موديلات متدرّبة، وهلأ بس شخص واحد بيقدر يستخدمهم: اللي فاتح هاد اللابتوب. app على الموبايل ما بتقدر تشغّل الـ notebook تبعنا. وموقع محل ما عنده PyTorch.</p>
+<p>فكّروا بماكينة المشروبات. بتحط ليرة، بتكبس زر، وبتاخذ اللي الزر بيوعد فيه. عمرك ما بتفتح الماكينة، وما بتحتاج تعرف كيف بتشتغل. وزر مش موجود ما بيعطيك إشي. الـ <b>API</b> هي ماكينة زي هاي للبرامج. كل زر هو عنوان. البرنامج بيبعث طلب على العنوان وبياخذ جواب كل لغة بتقدر تقراه.</p>
+<p>بنبنيه بـ <b>FastAPI</b>، مكتبة Python بتحوّل function عادية لعنوان على الويب. بهاد الجزء بنمشي مع طلب واحد من أوله لآخره، بعدين بنشوف الأربع عناوين تبعون الـ app، وشو بيصير لما حدا يبعث ملف خربان.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="5">
+  <h2>An endpoint is an address: send a photo, get JSON back</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv6_api.mp4" poster="images/anim_cv6_api.jpg" muted playsinline preload="auto" aria-label="An endpoint is an address: send a photo, get JSON back"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="Your app sends the photo to an address on the server: /detect."><b>01</b>Send the photo</li><li data-frame="1" data-t="3.100" title="FastAPI turns the upload back into a picture. A broken file gets an error, not a crash."><b>02</b>Open and check it</li><li data-frame="2" data-t="4.800" title="The model finds three boxes with a score above 0.5."><b>03</b>Run the model</li><li data-frame="3" data-t="6.500" title="FastAPI writes the numbers as JSON, plain text that any language can read."><b>04</b>Answer in text</li><li data-frame="4" data-t="8.200" title="Your app reads the count. It never sees PyTorch."><b>05</b>Use the answer</li></ol><p class="filmcap" aria-live="polite">Your app sends the photo to an address on the server: /detect.</p>
+<aside class="notes" data-h="4e1289355527"><div class="notes-en"><p>An <b>endpoint</b> is an address on a server that does one job. Follow one request to <code>/detect</code>.</p>
+<p><b>Send.</b> Your app sends the photo with POST. POST means “here is some data”, and GET means “I am only asking”. <b>Open.</b> FastAPI turns the uploaded file back into a picture, and it refuses a file that is not a picture. <b>Run.</b> The model, here Faster R-CNN, gives three boxes. <b>Answer.</b> FastAPI writes the result as JSON: names and numbers in plain text. <b>Use.</b> Your app reads the count, 3.</p>
+<p>Notice what the app does not know. It does not know PyTorch, or which model ran, or where the weights are. That is the point of an API. Tomorrow we can put a better model behind the same address, and no app has to change.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ <b>endpoint</b> هو عنوان على سيرفر بيعمل شغلة وحدة. امشوا مع طلب واحد لـ <code>/detect</code>.</p>
+<p><b>ابعث.</b> الـ app تبعتك بتبعث الصورة بـ POST. الـ POST يعني «خذ هاي داتا»، والـ GET يعني «أنا بس بسأل». <b>افتح.</b> الـ FastAPI بترجّع الملف المرفوع لصورة، وبترفض الملف إذا مش صورة. <b>شغّل.</b> الموديل، هون Faster R-CNN، بيعطي ثلاث boxes. <b>جاوب.</b> الـ FastAPI بتكتب النتيجة JSON: أسماء وأرقام بنص عادي. <b>استخدم.</b> الـ app بتقرأ العدد، 3.</p>
+<p>لاحظوا شو الـ app ما بتعرف. ما بتعرف PyTorch، ولا أي موديل اشتغل، ولا وين الـ weights. وهاي هي فكرة الـ API. بكرا بنقدر نحط موديل أحسن ورا نفس العنوان، وما في ولا app لازم تتغير.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="5">
+  <h2>One request: the photo goes in, 3 boxes come back as JSON</h2>
+  <div class="figbox" data-click="1"><img src="images/request.png" alt="One request: the photo goes in, 3 boxes come back as JSON"></div>
+<aside class="notes" data-h="4a65fe2731ff"><div class="notes-en"><p>Here is the same conversation with every word in it, from notebook 04.</p>
+<p><b>The request.</b> <code>curl</code> is a small program that sends web requests. We give it the address and the file. 127.0.0.1 means this same computer. <code>model=torch</code> asks for the torchvision model, which is Faster R-CNN for this task. In Python, <code>requests.post</code> does the same.</p>
+<p><b>The answer.</b> The count is 3. Then come three boxes, each with left, top, right and bottom in pixels. Each one has its rider's colour and number on the photo. Then the three scores in the same order: 0.921, 0.733 and 0.507.</p>
+<p><b>When it fails.</b> If the file is not a photo, the server answers with the code 400 and a short message. If the model name does not exist, the code is 422. An error message is part of the design. A server that crashes on one bad file is no use to anybody.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي نفس المحادثة بكل كلمة فيها، من الـ notebook 04.</p>
+<p><b>الطلب.</b> الـ <code>curl</code> برنامج صغير بيبعث طلبات ويب. بنعطيه العنوان والملف. 127.0.0.1 يعني نفس هاد الكمبيوتر. و <code>model=torch</code> بتطلب موديل torchvision، وهو Faster R-CNN لهاي المهمة. وبـ Python، الـ <code>requests.post</code> بتعمل نفس الإشي.</p>
+<p><b>الجواب.</b> العدد 3. بعده ثلاث boxes، كل واحد فيه يسار وفوق ويمين وتحت بالـ pixels. وكل واحد إله لون ورقم الدرّاج تبعه على الصورة. بعدهم الثلاث scores بنفس الترتيب: 0.921 و 0.733 و 0.507.</p>
+<p><b>لما يفشل.</b> إذا الملف مش صورة، السيرفر بيجاوب بالكود 400 ورسالة قصيرة. وإذا اسم الموديل مش موجود، الكود 422. رسالة الغلط جزء من التصميم. سيرفر بيوقع من ملف واحد خربان ما بيفيد حدا.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="5">
+  <h2>Four endpoints, one per question</h2>
+  <div class="figbox" data-click="1"><img src="images/endpoints.png" alt="Four endpoints, one per question"></div>
+  <p class="say" data-click="2">These answers are from <code>?model=torch</code>. The caller can also ask for <code>?model=yolo</code>.</p>
+<aside class="notes" data-h="c6cc9c138eff"><div class="notes-en"><p>Each question of this chapter now has its own address, and the picture shows the real answers of <code>?model=torch</code> for our photo.</p>
+<p><b>/classify</b> gives yes or no, and a confidence score. <b>/detect</b> gives the count, the boxes and the scores. <b>/segment</b> gives how much of the photo is person, and the mask itself. The mask is a picture, and JSON holds only text, so the picture is written as letters, with a method called base64. <b>/health</b> only tells you if the server is up, so it is a GET. The other three are POST, because we send them a photo.</p>
+<p>The app that calls can also choose the model, with <code>?model=yolo</code> or <code>?model=torch</code>. YOLO, the default, finds 0 boxes and an empty mask here. One detail to notice: for DeepLabV3, <code>/segment</code> gives <code>instances</code>, the number of people, as null, which means “no answer”. It has a semantic mask, and a semantic mask cannot count.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>كل سؤال بهاد الفصل صار إله عنوان خاص فيه، والصورة بتورجي الأجوبة الحقيقية تبعت <code>?model=torch</code> لصورتنا.</p>
+<p>الـ <b>/classify</b> بيعطي آه أو لأ، و confidence score. الـ <b>/detect</b> بيعطي العدد والـ boxes والـ scores. الـ <b>/segment</b> بيعطي قديش من الصورة هو شخص، والـ mask نفسه. الـ mask صورة، والـ JSON بيحمل بس نص، فالصورة بتنكتب كحروف، بطريقة اسمها base64. والـ <b>/health</b> بس بيحكيلك إذا السيرفر شغّال، فهو GET. والثلاثة الباقيين POST، لأنه بنبعثلهم صورة.</p>
+<p>واللي بينادي بيقدر كمان يختار الموديل، بـ <code>?model=yolo</code> أو <code>?model=torch</code>. الـ YOLO، وهي الـ default، بتلاقي 0 boxes و mask فاضي هون. وفي تفصيلة انتبهوا إلها: مع DeepLabV3، الـ <code>/segment</code> بيعطي <code>instances</code>، عدد الناس، null، يعني «ما في جواب». لأنه معه semantic mask، والـ semantic mask ما بيقدر يعد.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="5">
+  <h2>FastAPI also draws a page where you can try every endpoint</h2>
+  <div class="figbox" data-click="1"><img src="images/fastapi_docs.png" alt="FastAPI also draws a page where you can try every endpoint"></div>
+  <p class="say" data-click="2">A real screenshot: notebook 04's app, at the address <code>/docs</code>.</p>
+<aside class="notes" data-h="c5c714c7417e"><div class="notes-en"><p>This is a real screenshot of our own app from notebook 04. Nobody designed this page. FastAPI made it from the code, because each function already says which address it answers and what it needs.</p>
+<p>You open it in the browser: the address of the server, and then <code>/docs</code>. The blue row is a GET, which only asks. The green rows are POSTs, which send something, here a photo. Click a row and it opens: you see the fields, like the file and the choice of model. Press <b>Try it out</b>, choose a photo, and press Execute. The JSON answer appears under it, and also the curl line that does the same.</p>
+<p>Why is this useful? A friend who writes the phone app can test your model without reading your Python. And the page is never old, because it is built again from the code each time the server starts.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي screenshot حقيقية من الـ app تبعنا بـ notebook 04. ما حدا صمّم هاي الصفحة. FastAPI عملتها من الكود، لأنه كل function أصلاً بتحكي على أي عنوان بتجاوب وشو بتحتاج.</p>
+<p>بتفتحوها بالـ browser: عنوان الـ server، وبعده <code>/docs</code>. السطر الأزرق هو GET، يعني بس بيسأل. الأسطر الخضرا هي POST، يعني بتبعث إشي، وهون صورة. اكبسوا على سطر وبيفتح: بتشوفوا الـ fields، زي الـ file واختيار الموديل. اكبسوا <b>Try it out</b>، اختاروا صورة، واكبسوا Execute. جواب الـ JSON بيطلع تحت، ومعه سطر الـ curl اللي بيعمل نفس الإشي.</p>
+<p>ليش هاد مفيد؟ صاحبك اللي بيكتب app الموبايل بيقدر يجرّب الموديل بدون ما يقرأ الـ Python تبعك. والصفحة عمرها ما بتكون قديمة، لأنها بتنبنى من الكود كل ما الـ server يشتغل.</p></div></aside>
+</section>
+
+<section class="slide check" data-part="5">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check yourself: serving</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>Why does /segment send the mask as letters (base64)?</h3><p data-click="1">JSON carries only text, and a picture is not text.</p></div></li>
+    <li><span class="n">?</span><div><h3>Somebody uploads a broken file. What comes back?</h3><p data-click="2">HTTP 400 and a short message. The server keeps running.</p></div></li>
+    <li><span class="n">?</span><div><h3>DeepLabV3's <code>instances</code> comes back as null. Why?</h3><p data-click="3">A semantic mask cannot count. Null is honest; a guess is not.</p></div></li>
+  </ol>
+<aside class="notes" data-h="6f50b20dd490"><div class="notes-en"><p>The last three questions, about serving.</p>
+<p><b>Why does /segment send the mask as letters?</b> JSON is text. A PNG file is raw bytes, and it cannot go inside text as it is. Base64 writes the bytes as normal letters, and the app turns them back into a picture.</p>
+<p><b>Somebody uploads a broken file. What comes back?</b> The code 400 and the message “could not decode that file as an image”. The next request still works. Notebook 04 sends such a file to prove it.</p>
+<p><b>Why is DeepLabV3's count null?</b> Because it has one mask for the whole class. In our photo that mask has 6 pieces for 3 riders. Any number we return would be a guess, so the honest answer is null.</p>
+<p>In task 4 you build a small service like this, and you test how it fails.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>آخر ثلاث أسئلة، عن تقديم الموديل.</p>
+<p><b>ليش /segment بيبعث الـ mask كحروف؟</b> الـ JSON نص. وملف PNG هو bytes خام، وما بيقدر يدخل جوا نص زي ما هو. الـ base64 بيكتب الـ bytes كحروف عادية، والـ app بترجّعهم لصورة.</p>
+<p><b>حدا رفع ملف خربان. شو بيرجعله؟</b> الكود 400 ورسالة «could not decode that file as an image». والطلب اللي بعده بيضل شغّال. والـ notebook 04 بيبعث ملف زي هاد عشان يثبتها.</p>
+<p><b>ليش العدد تبع DeepLabV3 هو null؟</b> لأنه معها mask واحد للـ class كلها. بصورتنا هاد الـ mask فيه 6 قطع لـ 3 درّاجين. أي رقم بنرجّعه رح يكون تخمين، فالجواب الصادق هو null.</p>
+<p>بالـ task 4 بتبنوا service صغيرة زي هاي، وبتفحصوا كيف بتفشل.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="5">
+  <h2>What we can do now, and what is next</h2>
+  <div class="figbox" data-click="1"><img src="images/closing.png" alt="What we can do now, and what is next"></div>
+  <p class="say" data-click="2">Practise: notebooks 01 to 04, then tasks 1 to 4. Photo: PASCAL VOC 2012.</p>
+<aside class="notes" data-h="d23dedeef536"><div class="notes-en"><p><b>What we can do now.</b> From one set of masks we built three kinds of answer: a yes or no, boxes with a count, and masks. We know how to score each one, how to compare it with a baseline, and how to put it behind an address.</p>
+<p><b>What still fails.</b> The Arabic sentence in the picture is a customer review: “the service is excellent”. Is the customer happy? None of our models can say. They all start from a grid of pixel numbers, and a review arrives as words.</p>
+<p><b>What comes next.</b> NLP chapter 1 starts from this problem: which numbers should stand for a word? After that, much of what you know comes back, such as the loss, gradient descent, precision and recall.</p>
+<p>To practise, run notebooks 01 to 04, and then do tasks 1 to 4 of chapter 6.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p><b>شو بنقدر نعمل هلأ.</b> من مجموعة masks وحدة بنينا ثلاث أنواع أجوبة: آه أو لأ، و boxes مع عدد، و masks. وبنعرف كيف نعطي علامة لكل واحد، وكيف نقارنه مع baseline، وكيف نحطه ورا عنوان.</p>
+<p><b>شو لسا ما بيزبط.</b> الجملة العربية اللي بالصورة هي رأي زبون: «الخدمة ممتازة». الزبون مبسوط؟ ولا موديل من تبعونا بيقدر يحكي. كلهم بيبلّشوا من أرقام pixels، ورأي الزبون بيوصل كلمات.</p>
+<p><b>شو اللي جاي.</b> الفصل 1 من NLP بيبلّش من هاي المشكلة: أي أرقام لازم تمثّل الكلمة؟ وبعدها كثير من اللي بتعرفوه بيرجع، زي الـ loss والـ gradient descent والـ precision والـ recall.</p>
+<p>عشان تتمرّنوا، شغّلوا الـ notebooks من 01 لـ 04، وبعدين اعملوا الـ tasks من 1 لـ 4 تبعون الفصل 6.</p></div></aside>
+</section>
+
+<section class="slide cheatsheet" data-part="5">
+<style>.cheatsheet .cs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px}.cheatsheet .cs figure{margin:0;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:#fff}body.dark .cheatsheet .cs figure{background:var(--panel)}.cheatsheet .cs img{display:block;background:#fff}.cheatsheet .cs figcaption{padding:5px 8px 7px;font-size:14px;line-height:1.28}.cheatsheet .cs b{display:block;font-size:15px;color:var(--ink)}.cheatsheet .cs span{display:block;color:var(--ink)}.cheatsheet .cs em{display:block;color:var(--accent-t);font-style:normal}</style>  <h2>Chapter 6 on one page, as pictures</h2>
+
+  <div class="cs">
+    <figure><img src="images/sheet_head.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>Classifier head</b><span>A trained network with a new last layer</span><em>Use: is there a ...?</em></figcaption></figure>
+    <figure><img src="images/sheet_iou.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>IoU</b><span>Intersection area / union area</span><em>Use: is this box, or mask, right?</em></figcaption></figure>
+    <figure><img src="images/sheet_grid.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>YOLO</b><span>One stage: every cell gives a box and a score</span><em>Use: fast detection, video</em></figcaption></figure>
+    <figure><img src="images/sheet_two.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>Faster R-CNN</b><span>Two stages: where, then what</span><em>Use: careful detection</em></figcaption></figure>
+    <figure><img src="images/sheet_nms.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>Non-max suppression</b><span>Keep the best box, drop its duplicates</span><em>Use: after many boxes</em></figcaption></figure>
+    <figure><img src="images/sheet_ap.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>AP</b><span>Area under precision-recall</span><em>Use: comparing detectors</em></figcaption></figure>
+    <figure><img src="images/sheet_mask.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>Segmentation</b><span>One answer for every pixel</span><em>Use: exact shapes, coverage</em></figcaption></figure>
+    <figure><img src="images/sheet_api.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>FastAPI endpoint</b><span>A photo in, JSON out</span><em>Use: letting any app ask</em></figcaption></figure>
+  </div>
+<aside class="notes" data-h="498a7eee1e55"><div class="notes-en"><p>The whole chapter in eight small pictures.</p>
+<p><b>Top row.</b> A classifier head answers “is there a person?” with a trained network and a new last layer. IoU says how well a box, or a mask, fits the truth. YOLO has one stage and is fast. Faster R-CNN has two stages: first where, then what.</p>
+<p><b>Bottom row.</b> Non-max suppression removes the duplicates when many boxes hit one person. AP is one score for a whole detector, and it is high when the good boxes come first. Segmentation gives an answer for every pixel. An endpoint takes a photo and gives back JSON, so any app can use the model.</p>
+<p>Cover the words and look at one picture. Say what it does and when you would use it. One more thing that no picture shows: always compute the score of the baseline first.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الفصل كله بثمن صور صغيرة.</p>
+<p><b>السطر اللي فوق.</b> الـ classifier head بيجاوب على «في شخص؟» بشبكة متدرّبة وآخر layer جديدة. الـ IoU بتحكي قديش الـ box، أو الـ mask، راكب على الحقيقة. الـ YOLO مرحلة وحدة وسريعة. والـ Faster R-CNN مرحلتين: أول إشي وين، وبعدين شو.</p>
+<p><b>السطر اللي تحت.</b> الـ non-max suppression بتشيل الـ duplicates لما كذا box ييجوا على نفس الشخص. الـ AP علامة وحدة لـ detector كامل، وبتكون عالية لما الـ boxes المنيحة ييجوا بالأول. الـ segmentation بتعطي جواب لكل pixel. والـ endpoint بياخذ صورة وبيرجّع JSON، فأي app بتقدر تستخدم الموديل.</p>
+<p>غطّوا الكلام وطلّعوا على صورة وحدة. احكوا شو بتعمل وإيمتى بتستخدموها. وفي إشي واحد ما في صورة بتورجيه: دايماً احسبوا بالأول علامة الـ baseline.</p></div></aside>
 </section>
 </div>
 
 <div id="bar"></div>
-<div id="hint">&rarr; next &middot; d draw &middot; b board &middot; g grid &middot; ? all keys</div>
+<div id="hint">&rarr; next &middot; a all &middot; d draw &middot; b board &middot; g grid &middot; ? all keys</div>
 <canvas id="wb"></canvas>
 <div id="wbar">
   <button data-c="#e5484d" style="--c:#e5484d" title="red (1)"></button>
@@ -236,7 +1245,10 @@ body.grid #bar{display:none}
   <button data-a="close" title="stop drawing (Esc)">done</button>
 </div>
 <div id="help"><table>
-<tr><td>&rarr; space</td><td>next slide</td></tr>
+<tr><td>&rarr; space</td><td>next step, then the next slide</td></tr>
+<tr><td>a</td><td>reveal the whole slide at once</td></tr>
+<tr><td>k</td><td>film: play / pause (or click it); the arrows move step by step, a step number jumps</td></tr>
+<tr><td>z</td><td>film: zoom it to the whole screen (or double-click it, or its zoom button); z or Esc comes back</td></tr>
 <tr><td>&larr;</td><td>previous</td></tr>
 <tr><td>1 &ndash; 5</td><td>jump to that part</td></tr>
 <tr><td>g</td><td>see every slide at once</td></tr>
@@ -269,12 +1281,74 @@ const firstOfPart = {};
 slides.forEach((sl, k) => { const p = sl.dataset.part; if (p && !(p in firstOfPart)) firstOfPart[p] = k; });
 
 let i = 0;
+/* how many reveals a slide has, and where each one is up to. A slide with none behaves
+   exactly as it did before: one arrow press moves on. */
+const REVEAL = document.body.classList.contains('dark');   // the NLP decks; the CV decks land whole
+const steps = slides.map(s => REVEAL ? Math.max(0, ...[...s.querySelectorAll('[data-click],[data-play],[data-frame]')]
+                                                    .map(e => +(e.dataset.click || e.dataset.play || e.dataset.frame) || 0)) : 0);
+const at = slides.map(() => 0);
+
+function reveal() {
+  const s = slides[i], k = at[i];
+  s.querySelectorAll('[data-click]').forEach(e => {
+    const n = +e.dataset.click || 0;
+    e.classList.toggle('shown', n <= k);
+    e.classList.toggle('now', n === k && k < steps[i]);   // mark the newest, until the slide is whole
+  });
+  const frames = [...s.querySelectorAll('[data-frame]')];
+  frames.forEach((frame, n) => {
+    const current = n === Math.min(k, frames.length - 1);
+    frame.classList.toggle('current', current);
+    // display:none also hides inactive frames from the accessibility tree.
+  });
+  // a film with steps: one step forward plays on to that step and holds; any other move jumps there
+  s.querySelectorAll('.film video').forEach(v => {
+    const chips = [...s.querySelectorAll('.filmsteps [data-frame]')];
+    if (!chips.length) return;
+    const j = Math.min(k, chips.length - 1), t = +chips[j].dataset.t;
+    const cap = s.querySelector('.filmcap'); if (cap) cap.textContent = chips[j].title;
+    if (v._step === j) return;
+    const forward = v._step !== undefined && j === v._step + 1;
+    if (forward && v._stop != null && !v.paused) v.currentTime = v._stop;   // pressed again mid-step: finish it at once
+    v._step = j; v._stop = t;
+    if (forward) { const p = v.play(); if (p) p.catch(() => {}); }
+    else { v._stop = null; v.pause(); try { v.currentTime = t; } catch (e) {} }
+  });
+  // a figure is already on screen; the arrow starts it, and going back rewinds it
+  s.querySelectorAll('video[data-play]').forEach(v => {
+    if ((+v.dataset.play || 1) <= k) { const p = v.play(); if (p) p.catch(() => {}); }
+    else { v.pause(); try { v.currentTime = 0; } catch (e) {} }
+  });
+}
+
+function step(d) {                              // right/left: through a slide's reveals, then on
+  if (d > 0 && at[i] < steps[i]) { at[i]++; reveal(); return; }
+  if (d < 0 && at[i] > 0) { at[i]--; reveal(); return; }
+  show(i + d);
+}
+
+// a film can be zoomed: its whole slide fills the screen; z, a double-click or the corner button; z or Esc comes back
+document.querySelectorAll('.film .frames').forEach(f => (f.querySelector('.slot3d') || f).insertAdjacentHTML('beforeend',
+  '<button class="filmzoom" type="button" title="zoom the film to the whole screen (z or double-click; z or Esc to come back)">&#x2922; zoom</button>'));
+function zoom() {
+  if (document.fullscreenElement) { document.exitFullscreen?.(); return; }
+  if (slides[i].classList.contains('film')) slides[i].requestFullscreen?.();
+}
+document.addEventListener('fullscreenchange', () => {   // the corner button says which way it goes
+  const zoomed = document.fullscreenElement && document.fullscreenElement.classList.contains('film');
+  document.querySelectorAll('.filmzoom').forEach(b => { b.innerHTML = zoomed ? '&#x2921; back' : '&#x2922; zoom'; });
+});
+
 function show(n, keepGrid) {
+  const fs = document.fullscreenElement;            // leaving a zoomed film: back to the deck first
+  if (fs && fs.classList.contains('slide') && fs !== slides[Math.max(0, Math.min(slides.length - 1, n))]) document.exitFullscreen?.();
   i = Math.max(0, Math.min(slides.length - 1, n));
   slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  at[i] = steps[i] && at[i] === 0 ? 0 : at[i];
   document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
   if (!keepGrid) document.body.classList.remove('grid');
   history.replaceState(null, '', i ? '#' + (i + 1) : location.pathname);
+  reveal();
   paint();
 }
 
@@ -377,8 +1451,11 @@ addEventListener('keydown', e => {
     return;
   }
   if (firstOfPart[k] !== undefined) { show(firstOfPart[k]); return; }
-  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { show(i + 1); e.preventDefault(); }
-  else if (k === 'ArrowLeft' || k === 'PageUp') show(i - 1);
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { step(1); e.preventDefault(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') step(-1);
+  else if (k === 'a') { at[i] = steps[i]; reveal(); }        // show the whole slide at once
+  else if (k === 'k') slides[i].querySelectorAll('.film video').forEach(pause);
+  else if (k === 'z') zoom();                                 // outside drawing; while drawing, z is undo
   else if (k === 'Home') show(0);
   else if (k === 'End') show(slides.length - 1);
   else if (k === 'f') document.documentElement.requestFullscreen?.();
@@ -388,8 +1465,29 @@ addEventListener('keydown', e => {
 /* ---- clicks: never turn the page. The keyboard is the only way to change slides,
    so drawing on a slide or pointing at it cannot skip it. Clicks still follow a
    link and pick a slide in the grid. ------------------------------------------ */
+// a film: a click on it, or k, pauses and resumes; it plays where it stopped, or from the start once ended
+function pause(v) { v._stop = null; if (v.paused) { const p = v.play(); if (p) p.catch(() => {}); } else v.pause(); }
+// while a film plays: hold at the step it is heading for, and light the chip of the step it is in
+(function watch() {
+  document.querySelectorAll('.slide.on.film video').forEach(v => {
+    if (v.paused) return;
+    if (v._stop != null && v.currentTime >= v._stop) { v.pause(); v.currentTime = v._stop; v._stop = null; return; }
+    if (v._stop != null) return;
+    const s = v.closest('.slide'), chips = [...s.querySelectorAll('.filmsteps [data-frame]')];
+    let j = 0; chips.forEach((c, n) => { if (v.currentTime >= +c.dataset.t) j = n; });
+    if (chips.length && j !== v._step) { v._step = j; at[i] = j; reveal(); }
+  });
+  requestAnimationFrame(watch);
+})();
+
 addEventListener('click', e => {
   if (drawing || e.target.closest('#wbar')) return;
+  const grid = document.body.classList.contains('grid');
+  const chip = !grid && e.target.closest('.filmsteps [data-frame]');
+  if (chip) { at[i] = +chip.dataset.frame; reveal(); return; }
+  if (!grid && e.target.closest('.filmzoom')) { zoom(); return; }
+  const film = !grid && e.target.closest('.film video');
+  if (film) { pause(film); return; }
   if (help.classList.contains('on')) { help.classList.remove('on'); return; }
   if (document.body.classList.contains('grid')) {
     const sl = e.target.closest('.slide');
@@ -398,14 +1496,183 @@ addEventListener('click', e => {
   }
   const link = e.target.closest('a');
   if (link) {
-    if (link.hash && link.hash.length > 1) { show(parseInt(link.hash.slice(1)) - 1); e.preventDefault(); }
+    const localSlide = /^#([1-9]\d*)$/.exec(link.getAttribute('href') || '');
+    if (localSlide) { show(Number(localSlide[1]) - 1); e.preventDefault(); }
     return;
   }
 });
 
+addEventListener('dblclick', e => {                  // the two clicks play and pause again, so only the zoom stays
+  if (!drawing && !document.body.classList.contains('grid') && e.target.closest('.film video')) zoom();
+});
+
 addEventListener('resize', size);
 size();
+/* the slide fills the window, whatever the window is, keeping 1120:630 */
+function fit() {
+  const pad = innerWidth < 700 ? 0 : 24;          // a little air, except on a phone
+  const s = Math.min((innerWidth - pad) / 1120, (innerHeight - pad) / 630);
+  document.documentElement.style.setProperty('--scale', s.toFixed(4));
+}
+addEventListener('resize', fit);
+fit();
+
 show(parseInt(location.hash.slice(1)) - 1 || 0);
+</script>
+<!-- deck_extras.html: added by deck.build() only to decks that use speaker notes or big type (the GenAI decks).
+     n: the notes drawer. s: the speaker window (this slide's notes, the next slide, a timer; arrows there turn the
+     deck's pages too). body.big: the larger type, so nothing reads under ~32 px on a 1920 screen. -->
+<style>
+.slide aside.notes{display:none}
+#notesbox{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:42vh;overflow:auto;display:none;
+  background:#16242e;color:#f4efe6;font:400 20px/1.5 Inter,'Noto Sans Arabic',system-ui,sans-serif;padding:16px 26px 20px}
+body.notes-on #notesbox{display:block}
+#notesbox strong{color:#f6b26b}
+/* bilingual notes: English left, Arabic right, so both fit the drawer without scrolling */
+body.notes-on #notesbox:has(.notes-ar){display:flex;gap:30px;align-items:flex-start}
+#notesbox .notes-en,#notesbox .notes-ar{flex:1 1 0;min-width:0}
+#notesbox .notes-ar{border-left:1px solid rgba(244,239,230,.22);padding-left:28px;line-height:1.7}
+
+/* a 3D still with HTML labels (deck.scene3d) */
+.slide.scene3d.on{display:flex;flex-direction:column}
+.scene3d .sc{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:24px}
+.scene3d .slot{position:relative;height:100%;max-height:410px;aspect-ratio:var(--ar);max-width:100%}
+.scene3d .sc.withside .slot{max-width:66%}
+.scene3d .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.slot3d .lbl,.scene3d .lbl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;z-index:2;
+  font:600 19px/1.2 Inter,'Noto Sans Arabic',system-ui,sans-serif;color:var(--ink,#16242e);
+  background:rgba(251,248,242,.9);padding:1px 6px;border-radius:4px}
+.slot3d .lbl.l,.scene3d .lbl.l{transform:translate(-100%,-50%)} .slot3d .lbl.r,.scene3d .lbl.r{transform:translate(0,-50%)}
+.slot3d .lbl.up,.scene3d .lbl.up{transform:translate(-50%,-100%)} .slot3d .lbl.dn,.scene3d .lbl.dn{transform:translate(-50%,0)}
+.slot3d .lbl.big,.scene3d .lbl.big{font-size:22px}
+.slot3d .lbl .hi,.scene3d .lbl .hi{background:#f6d58a;padding:0 4px;border-radius:3px}
+.slot3d .lbl .ar,.scene3d .lbl .ar,.scene3d .ar{font-family:'Noto Sans Arabic',Inter,sans-serif;direction:rtl;unicode-bidi:isolate}
+.scene3d .scside{flex:0 0 30%;display:flex;flex-direction:column;gap:12px;font-size:19px;line-height:1.45}
+.scene3d .scside b{color:var(--accent)}
+
+/* a 3D animation with HTML labels (courses/genai/stills.anim): the film runtime plays it step by step and holds;
+   a label shows once its part has arrived (data-t0) and until it is replaced (data-t1) */
+.film .frames:has(.slot3d){container-type:size;overflow:visible}   /* a label near the edge may spill, never be cut */
+.film .frames:has(.slot3d) .filmzoom{top:auto;bottom:3px;right:3px}   /* clips start their Arabic at the top right */
+.slot3d{position:absolute;inset:0;margin:auto;aspect-ratio:var(--ar);width:min(100cqw,calc(100cqh * var(--arn)));height:auto}
+.slot3d .lbl{opacity:0;transition:opacity .35s}
+.slot3d .lbl.on{opacity:1}
+body.grid .slot3d .lbl.fin{opacity:1}
+@media print{.slot3d .lbl.fin{opacity:1}}
+body.big .slide.film:has(.slot3d) p.filmcap{font-size:19px;line-height:1.4}
+body.big .slide.film:has(.slot3d) .filmsteps li{font-size:18px}
+
+/* big type: canvas px (the 1120-wide slide is shown about 1.7x on a 1920 screen). Narrow margins: the picture gets the
+   room, and every slide starts at the same left edge */
+body.big .slide{padding:56px 48px 34px}
+body.big .axis,body.big footer{left:48px;right:48px}
+body.big .axis{top:14px}
+body.big.dark h2{font-size:36px;line-height:1.15;margin-bottom:14px}
+body.big.dark h2:has(+ .sub){margin-bottom:9px}
+/* a clip draws its own white panel: the border goes on it, not on the box around it */
+body.big .film .frames:has(.slot3d){background:none;border:0}
+body.big .film .slot3d,body.big .film .slot3d video{border-radius:8px}
+body.big .film .slot3d{box-shadow:0 0 0 1px var(--rule)}
+body.big.dark .divider h2{font-size:50px;margin-bottom:16px}
+body.big.dark .divider .lead,body.big.dark .divider p.lead{font-size:24px;line-height:1.4}
+body.big.dark .glossary .gl b{font-size:20px} body.big.dark .glossary .gl p{font-size:17px}
+body.big.dark .slide.film .filmsteps li b{font-size:15px}
+body.big.dark .worked p,body.big.dark .col > p:not(.fx),body.big.dark .aside > div > p:not(.fx){font-size:19px;margin-bottom:6px}
+/* a card's picture is seen whole, and its credit stands under it instead of covering it */
+body.big .cards .card .cpic{height:auto;overflow:visible;background:none;margin-bottom:8px}
+body.big .cards .card .cpic img{height:228px;border-radius:6px;background:#fff}
+body.big .cards:has(.card:nth-child(4)) .cpic img{height:168px}
+body.big .cards .card .cpic figcaption{position:static;background:none;color:var(--quiet);padding:3px 0 0;white-space:normal}
+/* the questions are the slide: big enough to answer from the back row */
+body.big.dark .check .steps li{padding-bottom:20px}
+body.big.dark .check .steps li h3{font-size:26px;line-height:1.3}
+body.big.dark .check .steps li p{font-size:22px;color:var(--teal-t)}
+body.big.dark .check .steps li .n{font-size:22px}
+body.big.dark .slide > p.sub,body.big.dark p,body.big.dark .tag{font-size:20px}
+body.big.dark .define{font-size:20px}
+body.big.dark .slide:not(.pic) > .say{font-size:20px}
+body.big.dark table.t td,body.big.dark table.t th{font-size:19px}
+body.big.dark .cards .card h3,body.big.dark .compare .cmp h3,body.big.dark .steps li h3{font-size:22px}
+body.big.dark .cards .card p,body.big.dark .compare .cmp p,body.big.dark .steps li p{font-size:19px}
+body.big.dark .fx{font-size:26px}
+body.big.dark code,body.big.dark pre{font-size:16px}
+body.big .slide.film .filmsteps li,body.big .slide.film .filmsteps:has(li:nth-child(6)) li{font-size:17px;line-height:1.3}
+body.big .slide.film p.filmcap{font-size:17px}
+body.big .slide.film p.say{font-size:20px}
+@media print{#notesbox{display:none!important}}
+/* the black page (theme="dark", the owner's choice of 2026-12-22): film frames, clips and .panel stay white, so the words
+   inside them use the ink colours of the light theme; Inter, like the words in the pictures */
+body.dark.big:not(.paper){--serif:Inter,'Noto Sans Arabic',Carlito,"Segoe UI",system-ui,sans-serif}
+body.dark:not(.paper) .slot3d,body.dark:not(.paper) .scene3d,body.dark:not(.paper) .panel,.engine .t,.lv .p,.sym>div{
+  --field:#FBF8F2;--panel:#FFFFFF;--panel2:#F5F0E6;--cell:#EFEAE0;--rule:#E2DACB;--ink:#2B3550;--white:#1F2A44;--quiet:#5B6478;
+  --dim:#667085;--teal:#008E8C;--amber:#DD6227;--green:#3F8F4E;--red:#8E2148;--purple:#6F4BA8;--rose:#8E2148;--teal-t:#0B6E70;
+  --amber-t:#B4541F;--green-t:#2F7A3E;--purple-t:#6F4BA8;--rose-t:#8E2148;color:var(--ink)}
+body.dark.big:not(.paper) .slide img{border-radius:10px}
+body.dark:not(.paper) .filmsteps li.current{color:#101010;font-weight:600}   /* the bright chip: dark words, 6:1 or more */
+/* photographs behind or beside the words (photo.py) */
+.ph{position:absolute;z-index:0;overflow:hidden;margin:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;border-radius:0!important}
+.ph.full{inset:0}.ph.full:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,8,8,.93) 0%,rgba(8,8,8,.72) 48%,rgba(8,8,8,.12) 100%)}
+.ph.side{top:0;right:0;bottom:0;width:50%}.ph.side:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#121212 0%,rgba(18,18,18,0) 22%)}
+.cr{position:absolute;right:12px;bottom:10px;z-index:3;font:500 14px/1.2 Inter,sans-serif;color:#fff;background:rgba(0,0,0,.68);padding:4px 8px;border-radius:5px}
+.haspic>*:not(.ph):not(.cr):not(.notes):not(style):not(footer):not(.axis){position:relative;z-index:1}
+.haspic>footer,.haspic>.axis{z-index:1}
+.haspic>footer span{background:rgba(0,0,0,.6);color:#e8e8e8;padding:3px 9px;border-radius:5px}
+.divider.haspic>p,.divider.haspic>h2,.divider.haspic>.chips{max-width:470px}
+.ph.full~.cr{bottom:auto;top:12px}
+</style>
+<div id="notesbox" aria-live="polite"></div>
+<script>
+(() => {
+  const box = document.getElementById('notesbox');
+  const notesOf = s => { const a = s && s.querySelector('aside.notes'); return a ? a.innerHTML : ''; };
+  const titleOf = s => s ? ((s.querySelector('h1,h2') || {}).textContent || '').trim() : '';
+  window.__deck = {                          // what the speaker window reads (it is opened from here, so file:// works)
+    get i() { return i; }, n: slides.length, step: d => step(d),
+    notes: k => notesOf(slides[k]), title: k => titleOf(slides[k]),
+  };
+  (function labels3d() {                     // an animation's labels follow its video's time
+    document.querySelectorAll('.slide.on .slot3d').forEach(s => {
+      const t = s.querySelector('video').currentTime + 0.04;
+      s.querySelectorAll('.lbl').forEach(l => l.classList.toggle('on', t >= +l.dataset.t0 && t < +(l.dataset.t1 || 1e9)));
+    });
+    requestAnimationFrame(labels3d);
+  })();
+  let last = -1;
+  setInterval(() => { if (i !== last) { last = i; box.innerHTML = notesOf(slides[i]) || '<em>no notes for this slide</em>'; } }, 150);
+  const PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Speaker notes</title><style>
+    body{margin:0;background:#16242e;color:#f4efe6;font:400 24px/1.55 Inter,'Noto Sans Arabic',system-ui,sans-serif}
+    header{display:flex;gap:24px;align-items:baseline;padding:14px 26px;background:#0f1a22;font-size:18px;color:#c9c2b5}
+    header b{color:#f4efe6;font-size:22px} #t{margin-left:auto;font-variant-numeric:tabular-nums;font-size:26px;color:#f6b26b}
+    main{padding:18px 30px 90px} main strong{color:#f6b26b}
+    #m:has(.notes-ar){display:flex;gap:32px;align-items:flex-start} #m .notes-en,#m .notes-ar{flex:1 1 0;min-width:0}
+    #m .notes-ar{border-left:1px solid rgba(244,239,230,.22);padding-left:30px;line-height:1.7} #next{position:fixed;bottom:0;left:0;right:0;padding:12px 26px;
+    background:#0f1a22;font-size:18px;color:#c9c2b5} #next b{color:#f4efe6} button{font:inherit;font-size:16px;margin-left:8px}
+    </style></head><body><header><b id="c"></b><span id="h"></span><span id="t">0:00</span>
+    <button id="p">&larr;</button><button id="n">&rarr;</button><button id="r">reset timer</button></header>
+    <main id="m"></main><div id="next"></div><script>
+    const d = () => opener && opener.__deck; let t0 = Date.now(), seen = -1;
+    function tick() { const D = d(); if (!D) return;
+      if (D.i !== seen) { seen = D.i; document.getElementById('c').textContent = (D.i + 1) + ' / ' + D.n;
+        document.getElementById('h').textContent = D.title(D.i); document.getElementById('m').innerHTML = D.notes(D.i) || '<em>no notes</em>';
+        document.getElementById('next').innerHTML = 'Next: <b>' + (D.i + 1 < D.n ? D.title(D.i + 1) : '(the end)') + '</b>'; }
+      const s = Math.floor((Date.now() - t0) / 1000); document.getElementById('t').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+    setInterval(tick, 200);
+    document.getElementById('p').onclick = () => d() && d().step(-1); document.getElementById('n').onclick = () => d() && d().step(1);
+    document.getElementById('r').onclick = () => t0 = Date.now();
+    addEventListener('keydown', e => { if (!d()) return; if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { d().step(1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') d().step(-1); });
+    <\/script></body></html>`;
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'n') document.body.classList.toggle('notes-on');
+    else if (e.key === 's') { const w = open('', 'qafza-speaker', 'width=980,height=680');
+      if (w) { w.document.open(); w.document.write(PAGE); w.document.close(); } }
+  });
+  const help = document.querySelector('#help table');      // list the two keys in the ? help
+  if (help) help.insertAdjacentHTML('afterbegin', '<tr><td>n</td><td>speaker notes for this slide</td></tr>' +
+                                                  '<tr><td>s</td><td>speaker window: notes, next slide, timer</td></tr>');
+})();
 </script>
 </body>
 </html>

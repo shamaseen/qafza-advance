@@ -1,31 +1,40 @@
 # USAGE
-# python einstein_face.py --image images/EinsteinFace.jpeg
+# python3 einstein_face.py
+# python3 einstein_face.py --image images/EinsteinFace.jpeg
+#
+# Bonus - Haar face detection on one photo (a demo: run it, then do live_detection.py on your webcam).
+# Press any key in the picture window to go on.
 
 import argparse
-import cv2
 import os
-    
+
+import cv2
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 ap = argparse.ArgumentParser()
-ap.add_argument("-i", "--image", required=True,
-	help="path to input image")
+ap.add_argument("-i", "--image", default=os.path.join(HERE, "images", "EinsteinFace.jpeg"),
+                help="path to input image")
 args = vars(ap.parse_args())
 
-einstein = cv2.imread(args['image'])
-cv2.imshow('einstein', einstein)
+einstein = cv2.imread(args["image"])
+if einstein is None:
+    raise SystemExit("could not read " + args["image"])
+cv2.imshow("einstein", einstein)
 cv2.waitKey(0)
 
-cascPath = os.path.dirname(cv2.__file__) + "/data/haarcascade_frontalface_alt2.xml"
-faceCascade = cv2.CascadeClassifier(cascPath) # https://www.youtube.com/watch?v=uDkCr5Z7euQ
-# https://docs.opencv.org/3.4/d2/d99/tutorial_js_face_detection.html
+# the face model ships with OpenCV (a Haar cascade: classic detection from before CNNs)
+faceCascade = cv2.CascadeClassifier(os.path.join(cv2.data.haarcascades, "haarcascade_frontalface_alt2.xml"))
+# https://docs.opencv.org/4.x/db/d28/tutorial_cascade_classifier.html
 
 gray = cv2.cvtColor(einstein, cv2.COLOR_BGR2GRAY)
-faces = faceCascade.detectMultiScale(gray, # https://stackoverflow.com/questions/20801015/recommended-values-for-opencv-detectmultiscale-parameters#:~:text=Amongst%20these%20parameters%2C%20you%20need%20to%20pay%20more%20attention%20to%20four%20of%20them%3A
-                                     scaleFactor=1.1,
-                                     minNeighbors=5,
-                                     minSize=(60, 60))
+# scaleFactor: how much the search window grows each pass; minNeighbors: how many overlapping hits a face needs
+# (it merges duplicates, the job NMS does in chapter 6); minSize: ignore anything smaller
+faces = faceCascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(60, 60))
+print("faces found:", len(faces), [tuple(int(v) for v in f) for f in faces])
 
-for (x,y,w,h) in faces:
-        cv2.rectangle(einstein, (x, y), (x + w, y + h),(0,255,0), 2)
-        
-cv2.imshow('einstein', einstein)
+for (x, y, w, h) in faces:
+    cv2.rectangle(einstein, (x, y), (x + w, y + h), (0, 255, 0), 2)
+
+cv2.imshow("einstein", einstein)
 cv2.waitKey(0)
+cv2.destroyAllWindows()

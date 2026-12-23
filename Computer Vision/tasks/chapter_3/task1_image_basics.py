@@ -1,103 +1,113 @@
 # USAGE
-# python3 task1_image_basics.py
-# python3 task1_image_basics.py --image "../../Chapter 3/session 2/images/jp.png"
+# python3 task1_image_basics.py                        # the course's coins photo
+# python3 task1_image_basics.py --image my_photo.jpg   # any photo of your own
 #
-# Chapter 3, task 1 - Image basics (Chapter 2 + Chapter 3)
-# Fill in the TODOs. The worked answer is in solutions/task1_image_basics.py.
-# Remember: the origin is the top-left corner, arrays are indexed [y, x],
-# and every OpenCV drawing call takes its points as (x, y).
+# Chapter 3, task 1 - The OpenCV toolbox, one call at a time, on the coins photo
+# Practises: deck *The OpenCV Toolbox* (Computer Vision/Chapter 3/slides/chapter_3.html), slides
+# "argparse lets one script run on any photo", "add_argument names a value, demands it and converts it",
+# "(0, 0) is top-left: drawing takes (x, y), reading takes [y, x]", "A crop is a slice, rows first: image[y0:y1, x0:x1]",
+# "Every drawing call takes points as (x, y) and colours as B, G, R", "putText places the text's bottom-left corner, not its top-left",
+# "cv2.flip's number names the axis the picture turns over", "Translation is a matrix: tx across, ty down", "imutils.rotate keeps the frame and loses the corners; rotate_bound grows it",
+# "A fixed (width, height) distorts the photo; keeping the aspect ratio does not", "Pick the flag by the job: nearest, linear or area", and imwrite.
+# Course order: CV 1-4 -> deep learning -> CV 5-6 -> NLP -> GenAI -> Final Project. You are in CV chapter 3.
+# It mirrors the session 2 scripts: argparse at the top, one window per step (press any key to go on).
+# It needs a desktop window (cv2.imshow): run it on your laptop, not in Colab.
+# TODOs 3-4 use coordinates of the default coins photo; with --image they cut wherever those numbers fall.
+# Every TODO is followed by an assert that checks it.
+
+import sys as _sys  # a TODO left undone prints its name, not a traceback
+_sys.excepthook = lambda t, e, tb: (print("\n%s - fill it in and run again" % e) if t is NotImplementedError
+                                    else _sys.__excepthook__(t, e, tb))
 
 import argparse
-import os
-import time
-import urllib.request
+from pathlib import Path
 
 import cv2
-import imutils
+import numpy as np
 
-# ------------------- where the picture comes from -------------------
-# The course image is found by walking up from this file, so the script runs
-# from any folder. If the course folder is not there at all -- one file copied
-# to another laptop, or into Colab -- it downloads a stand-in from OpenCV's own
-# sample data into ./images/ next to this script instead.
-HERE = os.path.dirname(os.path.abspath(__file__))
-SAMPLES = "https://raw.githubusercontent.com/opencv/opencv/master/samples/data/"
+OUT = Path(__file__).resolve().parent / "output"      # pictures are saved next to this script
 
 
-def find_course_file(course_file):
-	folder = HERE
-	for _ in range(6):
-		candidate = os.path.join(folder, course_file)
-		if os.path.exists(candidate):
-			return candidate
-		folder = os.path.dirname(folder)
-	return None
+def course_file(name):
+    """Walk up from this script's folder until the course file is found."""
+    for folder in Path(__file__).resolve().parents:   # this folder, then every folder above it
+        if (folder / name).exists():
+            return str(folder / name)
+    raise SystemExit("cannot find %s: run the script inside the course folder or pass --image" % name)
 
 
-def image_path(course_file, fallback):
-	found = find_course_file(course_file)
-	if found:
-		return found
-	cache = os.path.join(HERE, "images", fallback)
-	if not os.path.exists(cache):
-		os.makedirs(os.path.dirname(cache), exist_ok=True)
-		print("course image not found -- downloading {} ...".format(fallback))
-		for attempt in range(3):
-			try:
-				urllib.request.urlretrieve(SAMPLES + fallback, cache)
-				break
-			except Exception as exc:
-				if attempt == 2:
-					raise SystemExit("could not download {}: {}\n"
-						"Point at any image yourself instead: --image path/to/photo.jpg".format(fallback, exc))
-				time.sleep(3)
-	return cache
+def show(title, picture):
+    """One window per step; any key closes it."""
+    cv2.imshow(title, picture)
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
 
 
-ap = argparse.ArgumentParser()
-ap.add_argument("-i", "--image", default=None, help="path to input image")
-args = vars(ap.parse_args())
-
-path = args["image"] or image_path("Chapter 3/session 2/images/jp.png", "fruits.jpg")
-image = cv2.imread(path)
+# ------------------- 1. Arguments ("add_argument names a value, demands it and converts it") -------------------
+# >>> TODO 1: an option -i / --image, not required (default None), with a help text; store the answers in `args`
+# hint: ap = argparse.ArgumentParser(), then ap.add_argument("-i", "--image", default=None, help="...")
+# hint: args = vars(ap.parse_args()) turns what was typed into a dictionary
+raise NotImplementedError("TODO 1 is not done yet")
+assert "image" in args, "the option must be called --image"
+path = args["image"] or course_file("Computer Vision/Chapter 4/coins.jpg")
+image = cv2.imread(path)                              # rows x columns x 3, in B, G, R order
 if image is None:
-	raise SystemExit("could not read {}".format(path))
+    raise SystemExit("could not read %s" % path)
 print("using", path)
 
-cv2.imshow("original", image)
-cv2.waitKey(0)
+# ------------------- 2. Dimensions and one pixel ("(0, 0) is top-left: drawing takes (x, y), reading takes [y, x]") -------------------
+# >>> TODO 2: unpack the shape into `h, w, c`; read the pixel at x=40, y=50 into `b, g, r`;
+#             paint the top-left 30 x 30 corner of a COPY, called `corner`, red
+# hint: reading is rows first: image[y, x]
+# hint: corner = image.copy(); corner[0:30, 0:30] = (0, 0, 255)   (B, G, R)
+raise NotImplementedError("TODO 2 is not done yet")
+print("height=%d, width=%d, channels=%d | pixel (x=40, y=50): B=%d G=%d R=%d" % (h, w, c, b, g, r))
+assert corner[10, 10].tolist() == [0, 0, 255], "the corner should be pure red: (0, 0, 255)"
+assert not np.array_equal(corner, image), "paint the copy, not the photo"
+show("2. a red corner", corner)
 
-# ------------------- 1. Dimensions and pixels -------------------
-# TODO: unpack image.shape and print height, width and channels
-# TODO: print the BGR value of the pixel at (0, 0)
-# TODO: on a copy, set the top-left 50x50 corner to red, then show it
+# ------------------- 3. Crop one coin ("A crop is a slice, rows first: image[y0:y1, x0:x1]") -------------------
+# >>> TODO 3: cut out the first coin into `coin`: rows 32 up to (not including) 76, columns 20 up to 70
+# hint: a crop is a slice, rows first: image[y1:y2, x1:x2]; the end of a slice is not included
+raise NotImplementedError("TODO 3 is not done yet")
+assert coin.shape[:2] == (44, 50), "44 rows tall, 50 columns wide"
+show("3. one coin", cv2.resize(coin, None, fx=4, fy=4, interpolation=cv2.INTER_NEAREST))
 
-# ------------------- 2. Crop the ROI -------------------
-# TODO: crop y=50:250, x=100:350 and show it
-#       (rows first, then columns)
+# ------------------- 4. Draw the answer on a copy ("Every drawing call takes points as (x, y) and colours as B, G, R") -------------------
+# >>> TODO 4: on a copy called `annotated`: a green 2-px rectangle from (20, 32) to (70, 76), and "coin 1" above it
+# hint: cv2.rectangle(picture, (x1, y1), (x2, y2), (0, 255, 0), 2) takes (x, y) points
+# hint: cv2.putText(picture, text, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 0.5, colour, 1); (x, y) is the bottom-left of the text
+raise NotImplementedError("TODO 4 is not done yet")
+assert annotated[32, 45].tolist() == [0, 255, 0], "the top edge (y=32) is green when read back as [y, x]"
+show("4. annotated", annotated)
 
-# ------------------- 3. Draw on a copy -------------------
-# TODO: draw a green rectangle around that same region on a copy
-# TODO: put the text "ROI" just above it with cv2.putText
-#       (org is the BOTTOM-left of the text, and the colour is BGR)
+# ------------------- 5. Resize without distorting ("A fixed (width, height) distorts the photo; keeping the aspect ratio does not") -------------------
+# >>> TODO 5: `resized`: the photo 200 px wide, keeping its height-to-width ratio
+# hint: new height = int(h * 200 / w) (int, not round); cv2.resize takes (width, height)
+raise NotImplementedError("TODO 5 is not done yet")
+assert resized.shape[1] == 200 and abs(resized.shape[0] - h * 200 / w) <= 1, "200 wide, height from the ratio"
+squashed = cv2.resize(image, (200, 200))              # both sides forced: the coins turn into ovals
+padded = np.vstack([resized, np.full((200 - resized.shape[0], 200, 3), 255, "uint8")])[:200]   # white strip below
+show("5. kept ratio | squashed", np.hstack([padded, squashed]))      # side by side, same height
 
-# ------------------- 4. Resize keeping the ratio -------------------
-# TODO: resize to width 400 by hand -- work out the ratio from the original
-#       width, then apply it to the height
-# TODO: do the same again in one line with imutils.resize
+# ------------------- 6. Flip, rotate, move ("cv2.flip's number names the axis the picture turns over", "imutils.rotate keeps the frame and loses the corners; rotate_bound grows it") -------------------
+# >>> TODO 6: `flipped` (mirror left-right), `rotated` (45 degrees about the centre), `moved` (50 px right, 30 down)
+# hint: cv2.flip(image, 1); R = cv2.getRotationMatrix2D((w // 2, h // 2), 45, 1.0); cv2.warpAffine(image, R, (w, h))
+#       (the last argument is the output size, width first)
+# hint: moving is a matrix too: M = np.float32([[1, 0, tx], [0, 1, ty]]) ("Translation is a matrix: tx across, ty down")
+raise NotImplementedError("TODO 6 is not done yet")
+assert np.array_equal(flipped, image[:, ::-1]), "a left-right flip reverses the columns"
+assert np.array_equal(moved[50 + 30, 40 + 50], image[50, 40]), "pixel (x=40, y=50) lands on (x=90, y=80)"
+show("6. flipped | rotated 45 | moved (50, 30)", np.hstack([flipped, rotated, moved]))
 
-# ------------------- 5. Flip, rotate, translate -------------------
-# TODO: flip horizontally
-# TODO: rotate 45 degrees around the centre (try imutils.rotate, then build
-#       the matrix yourself with cv2.getRotationMatrix2D + cv2.warpAffine)
-# TODO: translate 50 px right and 30 px down
+# ------------------- 7. Save (imwrite) -------------------
+# >>> TODO 7: save the annotated picture as output/task1_annotated.png
+# hint: OUT.mkdir(exist_ok=True), then cv2.imwrite(str(OUT / "task1_annotated.png"), annotated)
+raise NotImplementedError("TODO 7 is not done yet")
+assert np.array_equal(cv2.imread(str(OUT / "task1_annotated.png")), annotated), "PNG reads back identical"
+print("saved", OUT / "task1_annotated.png")
 
-# ------------------- 6. Save -------------------
-# TODO: make an "output" folder and save the annotated image as
-#       output/task1_annotated.png with cv2.imwrite
-
-cv2.destroyAllWindows()
-
-# Question: why does cv2.resize(image, (200, 200)) distort the image while
-# imutils.resize(image, width=200) does not?
-# Answer:
+# ------------------- 8. Explain -------------------
+# >>> TODO 8: in `answer`, two sentences: why do the coins turn into ovals when squashed but stay round in the other?
+raise NotImplementedError("TODO 8 is not done yet")
+print(answer)

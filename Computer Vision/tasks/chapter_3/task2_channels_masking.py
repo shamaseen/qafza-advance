@@ -1,96 +1,101 @@
 # USAGE
-# python3 task2_channels_masking.py
+# python3 task2_channels_masking.py                        # the course's coins photo and OpenCV logo
+# python3 task2_channels_masking.py --image my_photo.jpg   # any photo of your own
 #
-# Chapter 3, task 2 - Channels, arithmetic and masking (Chapter 3)
-# Fill in the TODOs. The worked answer is in solutions/task2_channels_masking.py.
+# Chapter 3, task 2 - Arithmetic, masks and a watermark, with chapter 3's tools only
+# Practises: deck *The OpenCV Toolbox* (Computer Vision/Chapter 3/slides/chapter_3.html), slides
+# "Brightening is adding: cv2.add stops at 255, NumPy starts again at 0", "The same sums typed: 255, 44 and 0",
+# "and, or, xor, not combine black-and-white pictures one pixel at a time", "One use each: keep a region, join two, drop the overlap, keep the rest",
+# "A mask is a stencil: white keeps, black hides",
+# "Enlarging adds new pixels: interpolation decides their values", "Pick the flag by the job: nearest, linear or area".
+# Course order: CV 1-4 -> deep learning -> CV 5-6 -> NLP -> GenAI -> Final Project. You are in CV chapter 3.
+# (Splitting channels is chapter 2, task 3; blurring and thresholds come in chapter 4, so this task uses neither.)
+# One window per step: press any key to go on. Every TODO is followed by an assert that checks it.
+# It needs a desktop window (cv2.imshow): run it on your laptop, not in Colab. TODO 2 uses the default photo's coordinates.
+
+import sys as _sys  # a TODO left undone prints its name, not a traceback
+_sys.excepthook = lambda t, e, tb: (print("\n%s - fill it in and run again" % e) if t is NotImplementedError
+                                    else _sys.__excepthook__(t, e, tb))
 
 import argparse
-import os
-import time
-import urllib.request
+from pathlib import Path
 
 import cv2
 import numpy as np
 
-# ------------------- where the picture comes from -------------------
-# The course image is found by walking up from this file, so the script runs
-# from any folder. If the course folder is not there at all -- one file copied
-# to another laptop, or into Colab -- it downloads a stand-in from OpenCV's own
-# sample data into ./images/ next to this script instead.
-HERE = os.path.dirname(os.path.abspath(__file__))
-SAMPLES = "https://raw.githubusercontent.com/opencv/opencv/master/samples/data/"
+
+def course_file(name):
+    """Walk up from this script's folder until the course file is found."""
+    for folder in Path(__file__).resolve().parents:
+        if (folder / name).exists():
+            return str(folder / name)
+    raise SystemExit("cannot find %s: run the script inside the course folder or pass --image/--logo" % name)
 
 
-def find_course_file(course_file):
-	folder = HERE
-	for _ in range(6):
-		candidate = os.path.join(folder, course_file)
-		if os.path.exists(candidate):
-			return candidate
-		folder = os.path.dirname(folder)
-	return None
-
-
-def image_path(course_file, fallback):
-	found = find_course_file(course_file)
-	if found:
-		return found
-	cache = os.path.join(HERE, "images", fallback)
-	if not os.path.exists(cache):
-		os.makedirs(os.path.dirname(cache), exist_ok=True)
-		print("course image not found -- downloading {} ...".format(fallback))
-		for attempt in range(3):
-			try:
-				urllib.request.urlretrieve(SAMPLES + fallback, cache)
-				break
-			except Exception as exc:
-				if attempt == 2:
-					raise SystemExit("could not download {}: {}\n"
-						"Point at any image yourself instead: --image path/to/photo.jpg".format(fallback, exc))
-				time.sleep(3)
-	return cache
+def show(title, picture):
+    """One window per step; any key closes it."""
+    cv2.imshow(title, picture)
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
 
 
 ap = argparse.ArgumentParser()
-ap.add_argument("-i", "--image", default=None, help="path to input image")
-ap.add_argument("-l", "--logo", default=None, help="logo used as a watermark")
+ap.add_argument("-i", "--image", default=None, help="a photo (default: the course's coins.jpg)")
+ap.add_argument("-l", "--logo", default=None, help="a logo on a white background (default: OpenCV_Logo.png)")
 args = vars(ap.parse_args())
-
-path = args["image"] or image_path("Chapter 3/session 3/images/elon.jpg", "fruits.jpg")
-logo_path = args["logo"] or image_path("Chapter 3/session 3/images/OpenCV_Logo.png", "opencv-logo.png")
-image = cv2.imread(path)
-logo = cv2.imread(logo_path)
+image = cv2.imread(args["image"] or course_file("Computer Vision/Chapter 4/coins.jpg"))
+logo = cv2.imread(args["logo"] or course_file("Computer Vision/Chapter 3/session 3/images/OpenCV_Logo.png"))
 if image is None or logo is None:
-	raise SystemExit("could not read {} or {}".format(path, logo_path))
+    raise SystemExit("could not read the photo or the logo")
 (h, w) = image.shape[:2]
-print("using", path, "and", logo_path)
 
-cv2.imshow("original", image)
-cv2.waitKey(0)
+# ------------------- 1. Brighter: two sums, two answers ("Brightening is adding: cv2.add stops at 255, NumPy starts again at 0") -------------------
+# >>> TODO 1: add 60 to every number: `cv_sum` with cv2.add, `np_sum` with NumPy's +
+# hint: cv2.add(image, np.full(image.shape, 60, dtype="uint8")) stops at 255
+# hint: image + np.uint8(60) wraps around past 255 (250 + 60 becomes 54)
+raise NotImplementedError("TODO 1 is not done yet")
+bright = image.astype(int) + 60 > 255                 # the pixels that overflow
+assert bright.any(), "some coin pixels are above 195"
+assert (cv_sum[bright] == 255).all(), "cv2.add stops at 255"
+assert (np_sum[bright] < image[bright]).all(), "NumPy wraps the brightest pixels around to dark ones"
+print("%d numbers overflow: cv2.add keeps them white, NumPy turns them dark" % bright.sum())
+show("1. original | cv2.add | numpy +", np.hstack([image, cv_sum, np_sum]))
 
-# ------------------- 1. Split and merge -------------------
-# TODO: split into B, G, R and show each one on its own
-# TODO: merge them back and check the result equals the original
-#       (np.array_equal is the quickest way to be sure)
+# ------------------- 2. A mask: spotlight one coin ("A mask is a stencil: white keeps, black hides") -------------------
+# >>> TODO 2: `mask`, black with a white filled circle on the big top-right coin (centre (335, 44),
+#             radius 33), then `spotlight`, the photo kept only inside it
+# hint: mask = np.zeros((h, w), dtype="uint8"); cv2.circle(mask, centre, radius, 255, -1)
+# hint: cv2.bitwise_and(image, image, mask=mask) keeps the pixels where the mask is white
+raise NotImplementedError("TODO 2 is not done yet")
+assert mask[44, 335] == 255 and mask[0, 0] == 0, "white in the circle, black outside"
+assert (spotlight[mask == 0] == 0).all() and np.array_equal(spotlight[mask > 0], image[mask > 0])
+show("2. mask | spotlight", np.hstack([cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR), spotlight]))
 
-# ------------------- 2. Arithmetic -------------------
-# TODO: brighten by 60 with cv2.add and a NumPy array of the same shape
-# TODO: darken by 60 with cv2.subtract
-# TODO: print what cv2.add(np.uint8([[200]]), np.uint8([[100]])) gives and what np.uint8(200) + 100 gives
+# ------------------- 3. Pixelate everything but the coin ("Pick the flag by the job: nearest, linear or area", "One use each: keep a region, join two, drop the overlap, keep the rest") -------------------
+# >>> TODO 3: `blocky`, a pixelated copy (shrink to a tenth, grow back with INTER_NEAREST); `inverse`, the
+#             mask flipped; `focus`, the sharp coin inside the mask on top of the blocky photo outside it
+# hint: small = cv2.resize(image, (w // 10, h // 10), interpolation=cv2.INTER_AREA)
+# hint: blocky = cv2.resize(small, (w, h), interpolation=cv2.INTER_NEAREST)
+# hint: inverse = cv2.bitwise_not(mask); add the two bitwise_and pieces with cv2.add
+raise NotImplementedError("TODO 3 is not done yet")
+assert np.array_equal(focus[mask > 0], image[mask > 0]), "the coin stays sharp"
+assert np.array_equal(focus[inverse > 0], blocky[inverse > 0]), "everything else is blocky"
+show("3. blocky | focus", np.hstack([blocky, focus]))
 
-# ------------------- 3. A circular mask -------------------
-# TODO: make a black single-channel canvas the same height and width
-# TODO: draw a filled white circle at the centre, radius = min(h, w) // 4
-#       (the centre is passed as (x, y), so (w // 2, h // 2))
+# ------------------- 4. A watermark ("and, or, xor, not combine black-and-white pictures one pixel at a time", "A mask is a stencil: white keeps, black hides") -------------------
+# >>> TODO 4: `small_logo` (a quarter of the photo's width, same ratio; its size in `lw`, `lh`), `logo_mask`
+#             (white where the logo is not white paper), and `marked`, a copy with only the logo pasted bottom-right
+# hint: lw = w // 4, lh = int(logo.shape[0] * lw / logo.shape[1]); cv2.resize(logo, (lw, lh))
+# hint: logo_mask = np.where(cv2.cvtColor(small_logo, cv2.COLOR_BGR2GRAY) < 240, 255, 0).astype("uint8")
+#       (a hand-made cut; chapter 4 calls it a threshold)
+# hint: in the corner: keep the photo where the mask is black, the logo where it is white, add the two
+raise NotImplementedError("TODO 4 is not done yet")
+paper = logo_mask == 0
+assert np.array_equal(marked[h - lh:h, w - lw:w][paper], image[h - lh:h, w - lw:w][paper]), "paper stays photo"
+assert np.array_equal(marked[:h - lh], image[:h - lh]), "nothing above the corner changes"
+show("4. watermarked", marked)
 
-# ------------------- 4. Keep, then blur the rest -------------------
-# TODO: keep only the masked region with cv2.bitwise_and(image, image, mask=mask)
-# TODO: invert the mask with cv2.bitwise_not and use it to blur everything
-#       except the circle, then add the two halves back together
-
-# ------------------- 5. Watermark -------------------
-# TODO: threshold the logo to get its mask
-# TODO: cut the logo shape out of the bottom-right corner with bitwise_and
-# TODO: add the logo pixels back in and show the result
-
-cv2.destroyAllWindows()
+# ------------------- 5. Explain -------------------
+# >>> TODO 5: in `answer`, two sentences: why does the NumPy picture show dark spots on the brightest coins?
+raise NotImplementedError("TODO 5 is not done yet")
+print(answer)

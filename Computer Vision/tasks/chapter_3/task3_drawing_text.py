@@ -1,40 +1,74 @@
 # USAGE
 # python3 task3_drawing_text.py
 #
-# Chapter 3, task 3 - Draw a labelled scene
-# Every drawing call takes points as (x, y), and putText anchors its text at
-# the BOTTOM-left. Get both right and the picture proves it.
-# The worked answer is in solutions/task3_drawing_text.py.
+# Chapter 3, task 3 - Draw a labelled scene: (x, y) for drawing, [y, x] for reading back
+# Practises: deck *The OpenCV Toolbox* (Computer Vision/Chapter 3/slides/chapter_3.html), slides
+# "(0, 0) is top-left: drawing takes (x, y), reading takes [y, x]",
+# "Every drawing call takes points as (x, y) and colours as B, G, R",
+# "putText places the text's bottom-left corner, not its top-left", "Eight built-in fonts, three settings, and no Arabic".
+# Course order: CV 1-4 -> deep learning -> CV 5-6 -> NLP -> GenAI -> Final Project. You are in CV chapter 3.
+# Needs no image. One window at the end; the picture is also saved to output/ch3_scene.png.
 
-import os
+from pathlib import Path
+
+import sys as _sys  # a TODO left undone prints its name, not a traceback
+_sys.excepthook = lambda t, e, tb: (print("\n%s - fill it in and run again" % e) if t is NotImplementedError
+                                    else _sys.__excepthook__(t, e, tb))
+
 import cv2
 import numpy as np
 
 H, W = 400, 600
+INK = (40, 40, 40)
+FONT = cv2.FONT_HERSHEY_SIMPLEX
+OUT = Path(__file__).resolve().parent / "output"
 
 # ------------------- 1. A white canvas -------------------
-# TODO: np.full((H, W, 3), 255, dtype="uint8")
+# >>> TODO 1: `canvas`, white, 400 rows x 600 columns x 3 channels of uint8
+# hint: np.full((H, W, 3), 255, dtype="uint8")
+raise NotImplementedError("TODO 1 is not done yet")
+assert canvas.shape == (H, W, 3) and canvas.min() == 255
 
-# ------------------- 2. Shapes -------------------
-# TODO: a green ground line from (40, 220) to (560, 220), thickness 3
-# TODO: a filled blue rectangle with corners (40, 40) and (240, 160)
-# TODO: a filled red circle, centre (450, 120), radius 70
-#       (thickness -1 fills a shape; remember colours are BGR)
+# ------------------- 2. Shapes ("Every drawing call takes points as (x, y) and colours as B, G, R") -------------------
+# >>> TODO 2: a green line from (40, 220) to (560, 220), 3 px; a filled blue rectangle from (40, 40) to (240, 160);
+#             a filled red circle at (450, 120), radius 70
+# hint: drawing calls take (x, y); thickness -1 fills; colours are (B, G, R)
+raise NotImplementedError("TODO 2 is not done yet")
+assert canvas[100, 140].tolist() == [255, 0, 0], "rectangle centre: read back as [y=100, x=140]"
+assert canvas[120, 450].tolist() == [0, 0, 255], "circle centre: read back as [y=120, x=450]"
 
-# ------------------- 3. Labels -------------------
-# TODO: write "rectangle" and "circle" just ABOVE each shape with cv2.putText
-#       (org is the bottom-left of the text, so its y must be above the shape's top)
+# ------------------- 3. Labels ("putText places the text's bottom-left corner, not its top-left") -------------------
+# >>> TODO 3: write "rectangle" above the rectangle and "circle" above the circle, scale 0.7, thickness 2
+# hint: putText's (x, y) is the BOTTOM-left corner of the text, so y must sit above the shape's top edge
+raise NotImplementedError("TODO 3 is not done yet")
+assert (canvas[15:31, 40:160] == INK).all(axis=2).any(), "the label sits just above the rectangle"
 
 # ------------------- 4. A centred title -------------------
-# TODO: cv2.getTextSize("Qafza", font, scale, thickness) -> (width, height), baseline
-# TODO: centre it horizontally near the bottom: org = ((W - width) // 2, H - 40)
+# >>> TODO 4: write "Qafza" (scale 1.6, thickness 3) centred left-right, its baseline 40 px above the bottom;
+#             keep the text size from getTextSize in `(tw, th), baseline`
+# hint: (tw, th), baseline = cv2.getTextSize(text, FONT, scale, thickness) measures the text before drawing
+#       (getTextSize is new: it is not on a slide); then x = (W - tw) // 2
+raise NotImplementedError("TODO 4 is not done yet")
+rows = canvas[H - 40 - th - 5:H - 40 + baseline]
+cols = np.where(np.all(rows == INK, axis=2).any(axis=0))[0]          # columns that hold title ink
+middle = (cols.min() + cols.max()) / 2
+print("title ink spans x=%d..%d, its middle is %.0f, the canvas middle is %d" % (cols.min(), cols.max(), middle, W // 2))
+assert abs(middle - W / 2) <= 6, "the title should be centred"
 
-# ------------------- 5. The y = 0 trap -------------------
-# TODO: on a copy, put some text at y = 0 and count how many pixels changed
+# ------------------- 5. The y = 0 trap ("putText places the text's bottom-left corner, not its top-left") -------------------
+# >>> TODO 5: on a copy called `trap`, write "hidden" at (250, 0); count the pixels that changed in `changed`
+# hint: np.any(trap != canvas, axis=2).sum() counts pixels where any of the 3 numbers differs
+raise NotImplementedError("TODO 5 is not done yet")
+print("text at y=0 changed only %d pixels: almost all of it is above the picture" % changed)
+assert changed < 300, "the text is drawn above row 0, so only its tail shows"
 
-# ------------------- 6. Check yourself -------------------
-# TODO: the pixel in the middle of the rectangle should be blue. Which index
-#       reads it -- canvas[100, 140] or canvas[140, 100]?
-# TODO: save the scene to output/ch3_scene.png
-
+OUT.mkdir(exist_ok=True)
+cv2.imwrite(str(OUT / "ch3_scene.png"), canvas)
+cv2.imshow("scene", canvas)
+cv2.waitKey(0)
 cv2.destroyAllWindows()
+
+# ------------------- 6. Explain -------------------
+# >>> TODO 6: in `answer`, two sentences: why does drawing take (x, y) while reading a pixel takes [y, x]?
+raise NotImplementedError("TODO 6 is not done yet")
+print(answer)
