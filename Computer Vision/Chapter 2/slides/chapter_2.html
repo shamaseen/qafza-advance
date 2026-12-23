@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 2, Computer Vision Fundamentals</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Arabic:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 :root{
   --field:#f7f8f9; --rule:#dfe5e8; --ink:#16242e; --quiet:#5a6b76;
@@ -27,13 +27,13 @@ body{margin:0;background:#0d1519;color:var(--ink);font-family:var(--serif);overf
 
 /* a slide that is one figure: the figure carries its own title */
 .slide.pic{justify-content:flex-start;padding-top:60px}
-.slide.pic img{width:960px;max-width:100%;height:auto;max-height:452px;object-fit:contain;
+.slide.pic img,.slide.pic video{width:960px;max-width:100%;height:auto;max-height:452px;object-fit:contain;
   margin:0 auto;display:block;border:0}
 .say{font-size:20px;line-height:1.5;color:var(--ink);margin:14px auto 0;max-width:62ch;text-align:center}
 .say b{font-weight:600}
 
 .axis{position:absolute;top:24px;left:72px;right:72px;height:20px;display:flex;
-  align-items:flex-start;font-family:var(--mono);font-size:12px;color:var(--quiet)}
+  align-items:flex-start;font-family:var(--mono);font-size:14px;color:var(--quiet)}
 .axis .bar{position:absolute;left:0;right:0;top:9px;height:1px;background:var(--rule)}
 .axis span{position:relative;width:2.2em;text-align:center;padding-top:14px}
 .axis span::before{content:"";position:absolute;top:5px;left:50%;width:1px;height:5px;background:var(--rule)}
@@ -55,12 +55,91 @@ code{font-family:var(--mono);font-size:.85em;background:rgba(22,36,46,.06);paddi
 .toc a i{font-family:var(--mono);font-size:15px;font-style:normal;color:var(--mark);width:1.4em}
 .toc a b{font-weight:600;color:var(--ink)}
 .toc a code{font-size:14px}
+.toc.long a{padding:7px 4px;font-size:19px}   /* eight parts and a closing line do not fit at the usual spacing */
 
 table.t{border-collapse:collapse;width:100%;font-size:18px}
 table.t th{text-align:left;font-weight:600;color:var(--ink);border-bottom:1px solid var(--ink);padding:0 16px 8px 0;font-size:16px}
 table.t td{padding:9px 16px 9px 0;border-bottom:1px solid var(--rule);color:var(--quiet);vertical-align:top;line-height:1.4}
 table.t td:first-child{font-family:var(--mono);font-size:15px;color:var(--mark);white-space:nowrap}
 table.t td b{color:var(--ink);font-weight:600}
+
+/* ---- the shapes a lecture needs beyond a table ------------------------------------
+   A part opener, a row of cards, numbered steps, columns set against each other, a
+   formula with its terms named, and a worked example read left to right. Every one is
+   sized to leave the part axis alone (it sits in the top 58px) and to stop short of the
+   bottom edge; slides_kit/overflow.py is the check, and deck.py caps how much each one
+   holds so a deck cannot quietly overflow.
+   .row/.col/.big/.tag/ul.plain came from deeplearning/Chapter 1/slides/chapter_1.html, which proved them. */
+
+.row{display:flex;gap:44px;align-items:center}
+.row.top{align-items:flex-start}
+.col{flex:1;min-width:0}
+.tag{font-size:18px;line-height:1.5;color:var(--quiet);max-width:34ch}
+:not(body).big{font-family:var(--serif);font-size:72px;line-height:1;color:var(--ink);font-weight:600;
+  font-variant-numeric:tabular-nums}
+ul.plain{margin:0;padding:0;list-style:none;font-size:21px;line-height:1.6;max-width:44ch}
+ul.plain li{padding-left:26px;position:relative;color:var(--quiet);margin-bottom:8px}
+ul.plain li::before{content:"";position:absolute;left:2px;top:13px;width:10px;height:2px;background:var(--mark)}
+
+/* a part opener: which part, what it is called, and what is in it */
+.divider .n{font-family:var(--mono);font-size:15px;color:var(--mark);margin:0 0 18px;letter-spacing:.08em}
+.divider h2{font-size:56px;margin-bottom:18px}
+.divider .lead{font-size:25px;line-height:1.45;color:var(--quiet);max-width:46ch;margin:0}
+.divider .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.divider .chips span{font-family:var(--mono);font-size:14px;color:var(--quiet);
+  border:1px solid var(--rule);border-radius:13px;padding:5px 13px;background:rgba(255,255,255,.6)}
+
+/* 2 to 4 panels: the pro/con series, the kinds-of-thing series */
+.cards{display:flex;gap:20px;align-items:stretch}
+.cards .card{flex:1;min-width:0;border:1px solid var(--rule);border-top:2px solid var(--mark);
+  border-radius:3px;padding:16px 18px 18px;background:rgba(255,255,255,.62)}
+.cards.warn .card{border-top-color:var(--flag)}
+.cards .card .eyebrow{display:block;font-family:var(--mono);font-size:14px;color:var(--mark);
+  letter-spacing:.06em;margin-bottom:9px;font-weight:400}
+.cards.warn .card .eyebrow{color:var(--flag)}
+.cards .card h3{font-size:20px;line-height:1.25;margin:0 0 9px;font-weight:600;color:var(--ink)}
+.cards .card p{font-size:16.5px;line-height:1.45;color:var(--quiet);margin:0 0 7px;max-width:none}
+.cards .card p:last-child{margin-bottom:0}
+
+/* numbered rows, with the thread running down through the numbers */
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:1px;
+  background:rgba(42,120,214,.28)}   /* the thread: --rule on --field is a 3% difference, invisible */
+.steps li{display:flex;gap:20px;align-items:flex-start;padding:0 0 15px}
+.steps li:last-child{padding-bottom:0}
+.steps li .n{flex:0 0 31px;height:31px;border-radius:50%;background:var(--field);
+  border:1px solid var(--mark);color:var(--mark);font-family:var(--mono);font-size:14px;
+  display:grid;place-items:center;position:relative;z-index:1}
+.steps.key li .n{border-color:var(--rule);color:var(--quiet)}
+.steps.key::before{background:rgba(90,107,118,.22)}
+.steps li h3{font-size:21px;line-height:1.2;margin:3px 0 4px;font-weight:600;color:var(--ink)}
+.steps li p{font-size:17.5px;line-height:1.45;color:var(--quiet);margin:0;max-width:76ch}
+
+/* two or three columns set against each other */
+.compare{display:flex;align-items:stretch}
+.compare .cmp{flex:1;min-width:0;padding:0 26px}
+.compare .cmp:first-child{padding-left:0}
+.compare .cmp:last-child{padding-right:0}
+.compare .cmp + .cmp{border-left:1px solid var(--rule)}
+.compare .cmp h3{font-size:22px;line-height:1.2;margin:0 0 5px;font-weight:600;color:var(--ink)}
+.compare .cmp .sub{font-family:var(--mono);font-size:14px;color:var(--mark);margin:0 0 14px}
+.compare .cmp:nth-child(2) .sub{color:var(--flag)}
+.compare .cmp p{font-size:17px;line-height:1.45;color:var(--quiet);margin:0 0 10px;max-width:none}
+
+/* one formula, its terms named, a worked case beside it */
+.fx{font-family:var(--mono);font-size:25px;line-height:1.5;color:var(--ink);margin:0 0 20px;max-width:none}
+.fx em{font-style:normal;color:var(--mark)}
+.worked{border-left:2px solid var(--rule);padding-left:26px}
+.worked .hd{font-family:var(--mono);font-size:14px;color:var(--quiet);letter-spacing:.06em;margin:0 0 12px}
+
+/* input, arrow, output - the worked example read left to right */
+.example{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}
+.example .ex{border:1px solid var(--rule);border-radius:3px;padding:12px 16px;
+  background:rgba(255,255,255,.62);min-width:0}
+.example .ex b{display:block;font-family:var(--mono);font-size:14px;color:var(--mark);
+  letter-spacing:.05em;margin-bottom:6px;font-weight:400}
+.example .ex span{display:block;font-size:19px;line-height:1.4;color:var(--ink)}
+.example .to{color:var(--quiet);font-size:22px;flex:0 0 auto}
 
 footer{position:absolute;left:72px;right:72px;bottom:26px;display:flex;justify-content:space-between;
   font-size:16px;color:var(--quiet)}
@@ -75,6 +154,221 @@ footer{position:absolute;left:72px;right:72px;bottom:26px;display:flex;justify-c
 #help td:first-child{color:#7fd0e0;text-align:right}
 #help tr.gap td{padding-top:14px}
 
+/* =====================================================================================
+   The dark theme, from the course author's own "Text Representation" deck. Every colour
+   below was read out of that .pptx, not picked: #0D1B3E is its canvas, #2D3A5E its panel
+   border, #0D9488 its teal, #8CA9C5 its subtitle grey. Calibri and Consolas are what it
+   sets, so Carlito and a mono stack stand in where those are not installed.
+
+   It is opt-in - deck.build(..., theme="dark") - because the Computer Vision decks are
+   built from a different deck of the author's, a light one, and must not move.
+   Each part carries its own accent, as the sections of that deck do.
+   ===================================================================================== */
+body.dark{
+  /* The canvas and the type are the course's live deck, sampled from it rather than picked:
+     #121212 behind everything, #dddddd on top, and headings at weight 400. The accents stay
+     the author's, from Text Representation.pptx. */
+  --field:#121212; --panel:#181818; --panel2:#1d1d1d; --cell:#0a0a0a;
+  --rule:#2c2c2c; --ink:#dddddd; --white:#f2f2f2; --quiet:#9a9a9a; --dim:#8a8a8a;
+  --teal:#0D9488; --amber:#F59E0B; --green:#22C55E; --red:#E53E3E;
+  --purple:#A855F7; --rose:#EC4899;
+  --teal-t:#2DD4BF; --amber-t:#F59E0B; --green-t:#22C55E; --purple-t:#C084FC; --rose-t:#F472B6;   /* the same, as text */
+  --accent-t:var(--teal-t);
+  --mark:var(--teal); --flag:var(--amber); --accent:var(--teal);
+  --serif:Carlito,Calibri,Inter,"Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  background:#080808;
+}
+body.dark a{color:#e7c58c;text-underline-offset:3px}
+body.dark a:visited{color:#d7b8e8}
+/* "dark paper": the same layouts and reveals as the dark theme, on a light page - cream
+   canvas, navy type, orange and teal accents and no blue, to match the icon infographics
+   the light NLP lessons are drawn with (slides_kit/infographic.py) */
+body.dark.paper{
+  --field:#FBF8F2; --panel:#FFFFFF; --panel2:#F5F0E6; --cell:#EFEAE0;
+  --rule:#E2DACB; --ink:#2B3550; --white:#1F2A44; --quiet:#5B6478; --dim:#667085;
+  /* teal, orange, purple and wine pass the colour-blind and contrast checks in every pair (dataviz validator,
+     2026-12-22); the -t ones are for text, 4.6:1 or better on the cream page */
+  --teal:#008E8C; --amber:#DD6227; --green:#3F8F4E; --red:#8E2148; --purple:#6F4BA8; --rose:#8E2148;
+  --teal-t:#0B6E70; --amber-t:#B4541F; --green-t:#2F7A3E; --purple-t:#6F4BA8; --rose-t:#8E2148;
+  --serif:Inter,Carlito,"Segoe UI",system-ui,sans-serif;
+  background:#E9E4DA;
+}
+body.dark.paper a{color:#B4541F}
+body.dark.paper a:visited{color:#7D5BA6}
+body.dark.paper .slide{box-shadow:0 8px 30px rgba(31,42,68,.18)}
+body.dark.paper .sequence .frames{border:1px solid var(--rule)}
+body.dark.paper .chip.cut{color:#9A3412}
+body.dark.paper .chip.new{color:#14532D}
+body.dark .slide{background:var(--field);box-shadow:0 10px 44px rgba(0,0,0,.6)}
+body.dark .slide[data-part]{border-left:9px solid var(--accent)}
+body.dark .slide[data-part="1"]{--accent:var(--teal);--accent-t:var(--teal-t)}
+body.dark .slide[data-part="2"]{--accent:var(--amber);--accent-t:var(--amber-t)}
+body.dark .slide[data-part="3"]{--accent:var(--purple);--accent-t:var(--purple-t)}
+body.dark .slide[data-part="4"]{--accent:var(--green);--accent-t:var(--green-t)}
+body.dark .slide[data-part="5"]{--accent:var(--rose);--accent-t:var(--rose-t)}
+
+body.dark h1,body.dark h2{color:var(--white);font-weight:700;letter-spacing:-.005em}
+body.dark h2{font-size:38px;line-height:1.15;margin-bottom:8px}
+body.dark .slide > p.sub{font-style:italic;font-size:19px;line-height:1.4;color:var(--quiet);
+  margin:0 0 15px;max-width:92ch}
+/* the formula slide is the tallest shape and .slide.on centres its content, so anything
+   over 630 spills out of both ends at once. It pays for its subtitle out of its own
+   spacing: a narrower gap so the two columns are wider and wrap less, and a size that
+   keeps the formula on one line. */
+body.dark .fx{margin-bottom:12px;padding:12px 18px;font-size:21px;line-height:1.4}
+body.dark .worked{padding:12px 18px}
+body.dark .row{gap:30px}
+body.dark .worked p,body.dark .col > p{margin-bottom:7px;line-height:1.45}
+body.dark .lead,body.dark .byline{color:var(--quiet)}
+body.dark p b{color:var(--white)}
+body.dark code{background:rgba(141,169,197,.14);color:var(--ink)}
+
+/* the part opener: a pill, the name, one line, and the chips */
+body.dark .divider .n{align-self:flex-start;font-family:var(--serif);font-weight:700;font-size:14px;
+  letter-spacing:.09em;color:var(--field);background:var(--accent-t);border-radius:14px;padding:5px 15px;
+  margin:0}   /* .slide.on is a column flexbox: without align-self the pill stretches */
+body.dark .divider h2{font-size:54px;margin-top:20px}
+body.dark .divider .chips span{background:var(--panel);border-color:var(--rule);color:var(--ink)}
+
+/* every panel is the same object: panel fill, hairline border, rounded */
+body.dark .cards .card,body.dark .example .ex{background:var(--panel);border:1px solid var(--rule);
+  border-top:3px solid var(--accent);border-radius:8px}
+body.dark .cards.warn .card{border-top-color:var(--red)}
+body.dark .cards .card h3,body.dark .compare .cmp h3{color:var(--white);font-weight:700}
+body.dark .cards .card .eyebrow,body.dark .example .ex b{display:table;font-family:var(--serif);
+  font-weight:700;font-size:14px;letter-spacing:.07em;color:#08131f;background:var(--accent);
+  border-radius:10px;padding:3px 10px;margin-bottom:10px}
+body.dark .cards.warn .card .eyebrow{background:var(--red);color:#fff}
+
+body.dark .compare .cmp{background:var(--panel);border:1px solid var(--rule);border-radius:8px;
+  padding:18px 20px;margin-right:16px}
+body.dark .compare .cmp:last-child{margin-right:0}
+body.dark .compare .cmp + .cmp{border-left:1px solid var(--rule)}
+body.dark .compare .cmp:first-child{border-top:3px solid var(--teal)}
+body.dark .compare .cmp:nth-child(2){border-top:3px solid var(--amber)}
+body.dark .compare .cmp:nth-child(3){border-top:3px solid var(--purple)}
+body.dark .compare .cmp .sub{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--teal-t)}
+body.dark .compare .cmp:nth-child(2) .sub{color:var(--amber-t)}
+body.dark .compare .cmp:nth-child(3) .sub{color:var(--purple-t)}
+
+/* numbered rows: the thread and the numbers take the part's accent */
+/* the head (badge, subtitle, define band) costs about a row, so the rows give one back */
+body.dark .steps li{padding-bottom:9px}
+body.dark .steps li p{line-height:1.38}
+body.dark .steps li h3{margin:2px 0 3px}
+body.dark .steps::before{background:var(--rule)}
+body.dark .steps li .n{background:var(--panel);border-color:var(--accent);color:var(--accent-t);font-weight:700}
+body.dark .steps.key li .n{border-color:var(--rule);color:var(--quiet)}
+body.dark .steps li h3{color:var(--white);font-weight:700}
+
+/* the formula, and the worked case beside it in its own panel */
+body.dark .fx{color:var(--white);background:var(--cell);border:1px solid var(--rule);border-radius:8px;
+  padding:18px 22px}
+body.dark .fx em{color:var(--teal-t)}
+body.dark .worked{background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--accent);
+  border-radius:8px;padding:16px 20px}
+body.dark .worked .hd{font-family:var(--serif);font-weight:700;letter-spacing:.07em;color:var(--accent-t)}
+body.dark .big{color:var(--white)}
+
+/* a table is a dark header row over tinted rows */
+body.dark table.t th{color:var(--white);border-bottom:2px solid var(--accent);padding-bottom:10px}
+body.dark table.t td{border-bottom:1px solid var(--rule);color:var(--ink)}
+body.dark table.t tr:nth-child(even) td{background:rgba(141,169,197,.05)}
+body.dark table.t td:first-child{color:var(--accent-t);font-weight:600}
+body.dark table.t td b{color:var(--white)}
+
+/* the line under a shape is the deck's conclusion bar */
+body.dark .slide:not(.pic) > .say{background:var(--panel);border-left:3px solid var(--accent);
+  border-radius:0 6px 6px 0;padding:11px 18px;max-width:none;text-align:left;color:var(--ink);
+  font-size:18px;margin:20px 0 0}   /* .say centres itself with margin:auto; this is a strip */
+
+body.dark .toc{border-top-color:var(--rule)}
+body.dark .toc a{border-bottom-color:var(--rule);color:var(--quiet)}
+body.dark .toc a b{color:var(--white)}
+body.dark .toc a i{color:var(--teal-t)}
+body.dark .toc a:hover,body.dark .toc a:focus-visible{color:var(--white);background:rgba(13,148,136,.12)}
+body.dark .axis{color:var(--dim)}
+body.dark .axis .bar,body.dark .axis span::before{background:var(--rule)}
+body.dark .axis span.at{color:var(--accent-t)}
+body.dark .axis span.at::before{background:var(--accent)}
+body.dark footer{color:var(--dim)}
+body.dark #bar{background:var(--teal)}
+body.dark ul.plain li::before{background:var(--accent)}
+body.dark ul.plain li{color:var(--ink)}
+body.dark .tag{color:var(--quiet)}
+
+/* A figure is the slide. The slide is 1120 x 630, which is exactly 16:9, so a manim frame
+   fills it edge to edge instead of being letterboxed into a 960 x 452 box and scaled to 42%
+   of what it was drawn at. That is where the author's own deck puts its diagrams. */
+body.dark .slide.pic{padding:0;justify-content:center}
+body.dark .slide.pic img,body.dark .slide.pic video{width:100%;height:100%;max-height:none;
+  object-fit:cover;border-radius:0}
+body.dark .slide.pic[data-part]{border-left:0}
+body.dark .slide.pic .axis{display:none}   /* the figure has its own title where the axis sits */
+body.dark .slide.pic > .say{position:absolute;left:0;right:0;bottom:0;margin:0;padding:12px 28px;
+  background:rgba(6,8,15,.82);border-left:9px solid var(--accent);text-align:left;max-width:none}
+
+/* ---- the shapes the author's deck is actually made of --------------------------------
+   A badge saying where in a topic's sequence this slide is, a band holding the sentence
+   that defines the thing, rows of token boxes, a data grid with a colour per column, and
+   a flow of boxes. Dark theme only: these are the NLP decks' vocabulary. */
+
+body.dark .badge{align-self:flex-start;font-family:var(--serif);font-weight:700;font-size:14px;
+  letter-spacing:.09em;color:#08131f;background:var(--accent);border-radius:12px;padding:4px 13px;
+  margin:0 0 8px;text-transform:uppercase}
+body.dark .define{background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--accent);
+  border-radius:0 7px 7px 0;padding:10px 18px;margin:0 0 15px;max-width:none;
+  font-size:19px;line-height:1.45;color:var(--ink);font-style:normal}
+
+/* token boxes: a word, and what a step did to it. Each row is a band with a plain-language
+   label on the left, and a small arrow joins one row to the next, so a slide reads top to
+   bottom as "this, then this". Colours carry the meaning: green kept or good, red removed
+   or bad, teal the word being talked about. */
+body.dark .toks{display:flex;flex-direction:column;gap:6px}
+body.dark .crow{display:flex;align-items:center;gap:18px;background:var(--panel);border:1px solid var(--rule);
+  border-radius:10px;padding:6px 14px;position:relative}
+body.dark .crow + .crow{margin-top:14px}
+body.dark .crow + .crow::before{content:"\2193";position:absolute;top:-19px;left:64px;color:var(--quiet);
+  font-size:18px;line-height:1}
+body.dark .crow .rl{flex:0 0 140px;font-family:var(--sans,inherit);font-size:16px;font-weight:600;
+  color:var(--white);text-align:left;line-height:1.25}
+body.dark .crow .cs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+body.dark .toks .c{font-family:var(--mono);font-size:18px;line-height:1.2;color:var(--ink);
+  background:var(--field);border:1px solid var(--rule);border-radius:7px;padding:5px 11px;
+  display:flex;flex-direction:column;align-items:center;gap:3px}
+body.dark .toks .c i{font-family:inherit;font-style:normal;font-size:14px;letter-spacing:.02em;
+  color:var(--quiet);text-transform:uppercase}
+body.dark .toks .c.hot{background:var(--accent-t);border-color:var(--accent-t);color:var(--field);font-weight:700}
+body.dark .toks .c.hot i{color:inherit}
+body.dark .toks .c.cut{text-decoration:line-through;text-decoration-thickness:2px;color:#fecaca;
+  background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.55)}
+body.dark .toks .c.cut i{text-decoration:none;color:#fca5a5}   /* strike the word, not the label under it */
+body.dark .toks .c.new{background:rgba(34,197,94,.18);border-color:var(--green);color:#bbf7d0;font-weight:600}
+body.dark .toks .c.dim{opacity:.34}
+body.dark .clegend{display:flex;gap:10px;margin-top:8px;align-items:center}
+body.dark .clegend::before{content:"key";font-size:14px;color:var(--quiet);margin-right:4px}
+body.dark .clegend .c{font-size:14px;padding:4px 10px}
+
+/* the data grid: one colour per column, an empty cell for a zero */
+body.dark table.g{border-collapse:separate;border-spacing:5px;margin:0 auto;font-family:var(--mono)}
+body.dark table.g th{font-size:15px;font-weight:700;color:#08131f;background:var(--c);
+  border-radius:5px;padding:6px 14px;text-align:center;line-height:1.15}
+body.dark table.g td{font-size:21px;text-align:center;padding:7px 13px;border-radius:5px;
+  background:var(--cell);color:var(--quiet);border:1px solid var(--rule);min-width:58px}
+body.dark table.g td.on{background:var(--c);color:#08131f;font-weight:700;border-color:var(--c)}
+body.dark table.g td.rh{background:none;border:0;color:var(--ink);font-size:15px;text-align:right;
+  padding-right:10px;min-width:0;white-space:nowrap}
+body.dark .gnote{font-size:16px;color:var(--quiet);margin:11px 0 0;text-align:center;max-width:none}
+
+/* boxes with arrows between them */
+body.dark .flow{display:flex;gap:10px;align-items:stretch;justify-content:center;flex-wrap:wrap}
+body.dark .flow .fb{flex:1 1 0;min-width:0;background:var(--panel);border:1px solid var(--rule);
+  border-top:3px solid var(--accent);border-radius:8px;padding:14px 16px;text-align:center}
+body.dark .flow .fb b{display:block;font-size:19px;font-weight:700;color:var(--white);margin-bottom:6px}
+body.dark .flow .fb span{display:block;font-size:15px;line-height:1.4;color:var(--quiet)}
+body.dark .flow .to{align-self:center;color:var(--accent-t);font-size:26px;flex:0 0 auto}
+
 /* whiteboard: draw on any slide with a mouse, pen or finger */
 #wb{position:fixed;inset:0;width:100vw;height:100vh;z-index:25;pointer-events:none;touch-action:none}
 body.drawing #wb{pointer-events:auto;cursor:crosshair}
@@ -87,6 +381,175 @@ body.drawing #wbar{display:flex}
 #wbar button[data-c]{width:28px;padding:0;background:var(--c)}
 #wbar button[aria-pressed=true]{outline:2px solid #e7edf0;outline-offset:1px}
 
+/* ---- the lighter hand ----------------------------------------------------------------
+   Taken from the course's own live deck: a regular-weight heading rather than a bold one,
+   smaller type with more air under it, and no filled panel where a rule will do. The
+   structure stays - badge, definition, chips, grid - it is only drawn with less ink. */
+body.dark h2{font-weight:400;font-size:31px;letter-spacing:0;margin-bottom:6px}
+body.dark .divider h2{font-weight:400;font-size:46px}
+body.dark h1{font-weight:400}
+body.dark .slide > p.sub{font-size:16px;line-height:1.5;margin-bottom:14px}
+body.dark p,body.dark .tag{font-size:16px;line-height:1.7}
+body.dark .define{background:none;border:0;border-left:2px solid var(--accent);
+  border-radius:0;padding:2px 0 2px 14px;margin:0 0 20px;font-size:17px;line-height:1.6}
+body.dark .badge{background:none;color:var(--accent-t);padding:0;font-size:14px;
+  letter-spacing:.1em;margin-bottom:8px}
+
+body.dark .cards .card{background:none;border:0;border-top:1px solid var(--rule);
+  border-radius:0;padding:13px 16px 0 0}
+body.dark .cards.warn .card{border-top-color:var(--rule)}
+body.dark .cards .card h3,body.dark .compare .cmp h3,body.dark .steps li h3{font-weight:600;font-size:18px}
+body.dark .cards .card .eyebrow,body.dark .example .ex b{background:none;color:var(--accent-t);
+  padding:0;font-size:14px;letter-spacing:.08em;margin-bottom:7px}
+body.dark .cards.warn .card .eyebrow{background:none;color:var(--red)}
+body.dark .cards .card p{font-size:15px;line-height:1.6}
+
+body.dark .compare .cmp{background:none;border:0;border-top:1px solid var(--rule);
+  border-radius:0;padding:13px 22px 0 0;margin-right:0}
+body.dark .compare .cmp + .cmp{border-left:0;padding-left:22px}
+body.dark .compare .cmp:first-child,body.dark .compare .cmp:nth-child(2),
+body.dark .compare .cmp:nth-child(3){border-top:1px solid var(--rule)}
+body.dark .compare .cmp p{font-size:15px;line-height:1.6}
+body.dark .compare .cmp .sub{font-size:14px;letter-spacing:.08em;font-style:normal;text-transform:uppercase}
+
+body.dark .steps li .n{background:none;border:0;color:var(--accent-t);font-weight:400;
+  justify-content:flex-start}
+body.dark .steps::before{display:none}
+body.dark .steps li p{font-size:15px;line-height:1.6}
+
+body.dark .worked{background:none;border:0;border-left:2px solid var(--rule);border-radius:0;
+  padding:2px 0 2px 18px}
+body.dark .fx{background:none;border:0;border-radius:0;padding:0;font-size:22px;color:var(--white)}
+body.dark .flow .fb{background:none;border:0;border-top:1px solid var(--rule);border-radius:0;
+  padding:12px 12px 0;text-align:left}
+body.dark .flow .fb b{font-weight:600;font-size:17px}
+body.dark .flow .fb span{font-size:14px}
+body.dark .example .ex{background:none;border:0;border-top:1px solid var(--rule);border-radius:0}
+body.dark .slide:not(.pic) > .say{background:none;border-left:2px solid var(--accent);
+  border-radius:0;padding:2px 0 2px 14px;font-size:16px;margin-top:18px}
+body.dark table.t td,body.dark table.t th{font-size:15.5px}
+body.dark .divider .chips span{background:none;border-color:var(--rule);color:var(--quiet)}
+
+/* the chapter on one page: three dense columns of term and value */
+body.dark .sheet{display:flex;gap:30px;align-items:flex-start}
+body.dark .sheet .shcol{flex:1;min-width:0;border-top:1px solid var(--rule);padding-top:12px}
+body.dark .sheet .shcol h3{font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent-t);margin:0 0 11px}
+body.dark .sheet .shcol p{display:flex;gap:10px;font-size:14px;line-height:1.45;margin:0 0 8px;
+  max-width:none;align-items:baseline}
+body.dark .sheet .shcol p b{flex:0 0 33%;color:var(--white);font-weight:600;font-family:var(--mono);
+  font-size:14px}
+body.dark .sheet .shcol p span{flex:1;color:var(--quiet)}
+
+/* a figure slide like every other slide: heading and line in type, then the picture in the
+   space that is left - all of it, at whatever size keeps its shape */
+body.dark .slide.fig{justify-content:flex-start}
+body.dark .slide.fig .figbox{flex:1 1 auto;min-height:0;display:flex;align-items:center;
+  justify-content:center;margin-top:6px}
+body.dark .slide.fig .figbox img{width:100%;height:100%;object-fit:contain;display:block;
+  border-radius:6px}  /* small reference diagrams scale up to the space, keeping their shape */
+body.dark .slide.fig > .say{margin-top:14px}
+
+/* a card with a photograph of the thing it is about: the picture first, the words under it,
+   and the credit on the picture where it belongs */
+body.dark .cards .card.has-pic{padding-top:0;overflow:hidden}
+body.dark .cards .card .cpic{position:relative;margin:0 0 12px;height:138px;border-radius:6px;overflow:hidden;
+  background:var(--cell)}
+body.dark .cards .card .cpic img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+body.dark .cards .card .cpic figcaption{position:absolute;right:0;bottom:0;max-width:100%;
+  font-family:var(--serif);font-size:14px;line-height:1.3;color:#fff;background:rgba(0,0,0,.72);
+  padding:2px 6px;border-top-left-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* a diagram with its few words beside it (deck.aside): the words on the left arrive one at
+   a time, the drawing on the right is there from the start, on white like a page */
+body.dark .aside{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:38% 1fr;
+  grid-template-rows:minmax(0,1fr);gap:30px;align-items:center;margin-top:10px}
+body.dark .aside .steps{margin:0}
+body.dark .aside .apic{position:relative;margin:0;height:100%;min-height:0;display:flex;
+  align-items:center;justify-content:center}
+body.dark .aside .apic img{max-width:100%;max-height:100%;object-fit:contain;display:block;
+  border-radius:6px;background:#fff}
+body.dark .aside .apic figcaption{position:absolute;right:0;bottom:-20px;font-family:var(--serif);
+  font-size:14px;color:var(--quiet)}
+
+/* the chapter's new words (deck.glossary): a picture, the word, one plain line */
+body.dark .glossary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px;margin-top:14px}
+body.dark .glossary .gl{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+body.dark .glossary .gl img,body.dark .glossary .gl-none{width:100%;height:64px;object-fit:contain;
+  background:#fff;border-radius:5px;display:block;margin-bottom:8px}
+body.dark .glossary .gl-none{background:var(--cell)}
+body.dark .glossary .gl b{display:block;color:var(--white);font-size:16px;margin-bottom:3px}
+body.dark .glossary .gl p{margin:0;font-size:14px;line-height:1.35;color:var(--quiet)}
+
+/* Learner-paced pictures: one frame at a time, no timer or autoplay. */
+.slide.sequence{justify-content:flex-start}
+.sequence .frames{flex:1;min-height:0;position:relative;background:#fff;border-radius:8px;overflow:hidden}
+.sequence .frames img{display:none;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.sequence .frames img.current{display:block}
+.film .frames video{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;cursor:pointer}
+.filmsteps{list-style:none;display:flex;gap:6px;margin:8px 0 0;padding:0}
+.filmsteps li{flex:1 1 0;min-width:0;font-size:14px;line-height:1.3;padding:5px 8px;border:1px solid var(--rule);
+  border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--quiet)}
+.filmsteps li b{margin-right:6px;color:var(--accent-t);font-weight:600}
+.filmsteps li.current{background:var(--accent-t,var(--mark));color:#fff;border-color:var(--accent-t,var(--mark))}
+.filmsteps li.current b{color:inherit}
+body .slide.film p.filmcap{font-size:14px;line-height:1.4;color:var(--quiet);margin:6px 0 0;max-width:none;
+  min-height:2.8em;text-align:center}
+body .slide.film p.say{margin-top:4px;font-size:18px}
+/* A film takes the slide: the picture on the left, from the heading down to the narration; the definition, every
+   step in full and the caption in a column beside it. z, a double-click or the corner button zooms the slide to the
+   whole screen. */
+body .slide.film.on{display:grid;grid-template-columns:minmax(0,1fr) 232px;column-gap:18px;align-content:stretch;
+  grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto}
+.slide.film > h2,.slide.film > .badge,.slide.film > .sub{grid-column:1 / -1}
+.slide.film > .frames{grid-column:1;grid-row:2 / 6;margin:0;background:var(--field)}
+body.dark .slide.film > .define{grid-column:2;grid-row:2;font-size:14px;line-height:1.4;margin:0 0 8px;padding:6px 10px}
+.slide.film > .filmsteps{grid-column:2;grid-row:3;flex-direction:column;margin:0;gap:4px}
+.slide.film .filmsteps li{flex:none;white-space:normal;font-size:14px;line-height:1.3;padding:4px 9px}
+.slide.film .filmsteps:has(li:nth-child(6)) li{padding:3px 8px;font-size:14px;line-height:1.25}   /* six steps or more */
+body .slide.film p.filmcap{grid-column:2;grid-row:4;text-align:left;margin:8px 0 0;font-size:14px;line-height:1.35;min-height:0}
+body .slide.film p.say{grid-column:1 / -1;grid-row:7;margin-top:10px;font-size:17px}
+/* the key: what each symbol in the film stands for, right under the film (Mayer: words next to the picture) */
+.slide.film > .filmkey{grid-column:1 / -1;grid-row:6;display:flex;flex-wrap:wrap;gap:1px 16px;margin:5px 0 0;
+  font-size:14px;line-height:1.3;color:var(--quiet)}
+.slide.film > .filmkey ~ p.say{margin-top:6px}
+.filmkey div{display:flex;gap:6px}
+.filmkey dt{font-weight:700;color:var(--ink);white-space:nowrap}
+.filmkey dd{margin:0}
+.slide.film:fullscreen .filmkey{font-size:15px}
+.film .frames .filmzoom{position:absolute;top:8px;right:8px;z-index:2;border:1px solid var(--rule);border-radius:6px;
+  background:rgba(255,255,255,.88);color:#16242e;font:600 13px/1 Inter,system-ui,sans-serif;padding:6px 9px;cursor:pointer}
+/* zoomed: the film slide alone, at the screen's own resolution (the browser drops the slide's scale) */
+.slide.film:fullscreen{padding:22px 34px 26px;grid-template-columns:minmax(0,1fr) 300px}
+.slide.film:fullscreen .axis{display:none}
+.slide.film:fullscreen .filmsteps li{font-size:15px}
+body .slide.film:fullscreen p.filmcap{font-size:16px}
+body.grid .film .frames .filmzoom{display:none}
+@media print{.film .frames .filmzoom{display:none}}
+body.grid .sequence .frames img{display:none}
+body.grid .sequence .frames img:last-child{display:block}
+@media print{
+  .sequence .frames img{display:none!important}
+  .sequence .frames img:last-child{display:block!important}
+}
+
+/* ---- progressive reveal -------------------------------------------------------------
+   One idea at a time: a slide's cards, rows and chips arrive on the right arrow rather
+   than all at once, so the room cannot read ahead of the person talking. An element opts
+   in with data-click="n"; deck.py puts those on the repeated children of every shape.
+   Everything is visible in the grid overview, in print, and for a reader who has asked
+   their system for reduced motion. */
+[data-click]{transition:opacity .22s ease}
+body.dark .slide.on [data-click]:not(.shown){opacity:0;pointer-events:none}
+/* the newest point is marked, and the earlier ones stay fully readable - dimming them
+   makes the finished slide, the printed deck and the contact sheet unreadable */
+body.dark .slide.on [data-click].now > h3,body.dark .slide.on [data-click].now > div > h3,
+body.dark .slide.on [data-click].now > b,body.dark .slide.on .crow.now .rl{color:var(--accent-t)}
+body.dark .slide.on .steps li.now .n{color:var(--accent-t);font-weight:700}
+body.grid [data-click],body.grid [data-click]:not(.shown){opacity:1!important}
+@media print{[data-click],[data-click]:not(.shown){opacity:1!important}}
+@media (prefers-reduced-motion:reduce){[data-click]{transition:none}}
+
 body.grid{overflow:auto}
 body.grid #stage{position:static;display:grid;grid-template-columns:repeat(auto-fill,325px);gap:14px;padding:20px;place-items:start}
 body.grid .slide{display:flex!important;transform:scale(.29)!important;transform-origin:top left;
@@ -94,8 +557,10 @@ body.grid .slide{display:flex!important;transform:scale(.29)!important;transform
 body.grid .slide.on{outline:2px solid var(--mark)}
 body.grid #bar{display:none}
 
-@media (max-width:1200px){ body:not(.grid) .slide{transform:scale(.78);transform-origin:center} }
-@media (max-width:940px){ body:not(.grid) .slide{transform:scale(.58)} }
+/* A slide is 1120 x 630 and the window is whatever it is, so it is scaled to fit - up as
+   well as down. It used to only ever scale down, which left a 1120-wide rectangle marooned
+   in the middle of a 1920 screen. fit() sets --scale; the grid overview sets its own. */
+body:not(.grid) .slide{transform:scale(var(--scale,1));transform-origin:center}
 @media print{
   body{overflow:visible;background:#fff;height:auto}
   #stage{position:static;display:block}
@@ -106,108 +571,329 @@ body.grid #bar{display:none}
 :focus-visible{outline:2px solid var(--mark);outline-offset:3px}
 </style>
 </head>
-<body>
+<body class="dark big">
 <div id="stage">
-<section class="slide on">
-  <p class="byline">Qafza advanced course, Computer Vision chapter 2</p>
+<section class="slide on haspic">
+  <figure class="ph full"><img data-photo="1" src="photos/umbrellas.jpg" alt=""></figure><small class="cr">umbrellas over Amman: AliAbuRas, CC BY-SA 4.0</small>
+  <p class="byline">Qafza course · Computer Vision chapter 2</p>
   <h1>Computer Vision Fundamentals</h1>
-  <p class="lead" style="margin-top:22px">What an image really is, what a pixel holds, how colour is stored, and the library that reads it.</p>
-  <footer><span>press &rarr; to start, <b>d</b> to draw, <b>b</b> for a whiteboard</span><span>? for every key</span></footer>
+  <p class="lead" data-click="1" style="margin-top:22px">What one pixel holds, how OpenCV stores a colour photo, and other numbers for the same colour.</p>
+  <footer><span>press &rarr; to start, <b>d</b> to draw, <b>b</b> for a whiteboard</span><span style="background:rgba(0,0,0,.72);color:#fff;padding:3px 8px;border-radius:4px">? for every key</span></footer>
+<style>
+/* CV 1-4 (2026-12): a GIF figure is a <video> inside the figure box, sized like an <img> there */
+body.dark .slide.fig .figbox video{width:100%;height:100%;object-fit:contain;display:block;border-radius:6px}
+body.dark .slide.fig .figbox{background:none}
+body.big.dark .slide.fig > p.say{font-size:19px}
+body.big.dark .slide.film .frames video{border-radius:6px}
+</style>
+<aside class="notes" data-h="e9c12d8bd032"><div class="notes-en"><p>Chapter 1 counted coins from numbers we never looked at. This chapter opens those numbers.</p> <p>It answers four questions. What does OpenCV hand us when it reads a file? What does one pixel hold? Why are there three numbers per pixel, and why in the order blue, green, red? And why would anyone write the same colour with other numbers?</p> <p>The coins are gray, so for most of the chapter we use a colour photo of two capybaras by a pond. The umbrellas over the stairs in Amman show why colour is worth the trouble: in gray, a purple one and a blue one look almost the same.</p> <p>At the end you can point at any pixel of any photo in Python and say which colour it is.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بالفصل 1 عدّينا القطع من أرقام ولا مرة تطلّعنا عليها. هاد الفصل بيفتح هالأرقام.</p> <p>بيجاوب على أربع أسئلة. شو بيعطينا OpenCV لما يقرأ ملف؟ شو في جوّا الـ pixel الواحد؟ ليش في ثلاث أرقام لكل pixel، وليش بترتيب أزرق، أخضر، أحمر؟ وليش حدا ممكن يكتب نفس اللون بأرقام ثانية؟</p> <p>القطع رمادية، عشان هيك بأغلب الفصل بنستخدم صورة ملوّنة لـ capybara ثنتين جنب بركة. والشماسي اللي فوق الدرج بعمّان بتورجينا ليش اللون بيستاهل: بالرمادي، البنفسجية والزرقا بيطلعوا تقريباً نفس الإشي.</p> <p>بآخر الفصل بتقدر تأشّر على أي pixel بأي صورة بالـ Python وتحكي شو لونه.</p></div></aside>
 </section>
 
-<section class="slide">
-  <h2>Four parts</h2>
-  <nav class="toc">
-    <a href="#3"><i>1</i><span><b>What an image is.</b> A table of numbers.</span></a>
-    <a href="#5"><i>2</i><span><b>What a pixel is.</b> Three numbers, 0 to 255.</span></a>
-    <a href="#8"><i>3</i><span><b>Colour channels and spaces.</b> BGR, gray, HSV and the rest.</span></a>
-    <a href="#12"><i>4</i><span><b>What OpenCV is.</b> The library, and why everyone uses it.</span></a>
-  </nav>
-  <p style="margin-top:18px">Press a number to jump to a part. <b>d</b> draws on any slide; <b>b</b> opens a blank whiteboard.</p>
+<section class="slide fig">
+  <h2>A photo is 349,056 numbers, and we cannot read one yet</h2>
+  <div class="figbox"><img src="images/bridge.png" alt="A photo is 349,056 numbers, and we cannot read one yet"></div>
+  <p class="say" data-click="1">We can turn a photo into numbers. Today: what one pixel means.</p>
+<aside class="notes" data-h="e2f02f9515af"><div class="notes-en"><p>Chapter 1 showed that a photo is numbers: the coins photo holds 349,056 of them. But we never read a single one.</p> <p>The picture takes one pixel from the edge of the largest coin, on the right. The small square around it is seven pixels wide, drawn large in the middle. The pixel in the orange frame is stored as [161, 161, 161], and we cannot explain it yet. Which of the three is red? Why are there three numbers at all? In which order do they come?</p> <p>This matters because everything after today works on these numbers. Chapter 3 draws on them, chapter 4 turns them into black and white, and the networks of chapter 5 learn from them. Today we learn to read them.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الفصل 1 ورجانا إنه الصورة أرقام: صورة القطع فيها 349,056 رقم. بس ولا مرة قرأنا واحد منهم.</p> <p>الصورة هون بتوخذ pixel واحد من حافة أكبر قطعة، اللي عاليمين. المربع الصغير حواليه عرضه سبع pixels، ومرسوم كبير بالنص. الـ pixel اللي جوّا الإطار البرتقالي متخزّن [161, 161, 161]، ولسّا ما بنعرف نفسّره. مين فيهم الأحمر؟ ليش أصلاً في ثلاث أرقام؟ وبأي ترتيب بييجوا؟</p> <p>هاد مهم لأنه كل إشي بعد اليوم بيشتغل على هالأرقام. الفصل 3 بيرسم عليها، الفصل 4 بيحوّلها أبيض وأسود، والشبكات بالفصل 5 بتتعلّم منها. اليوم بنتعلّم نقرأها.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="1">
-  <img src="images/zoom.gif" alt="zoom">
-  <p class="say">Zoom far enough into any photo and you reach a <b>grid of numbers</b>. That grid is all the computer has.</p>
+<section class="slide fig">
+  <h2>You are here: boxes 1 and 2 of the counter</h2>
+  <div class="figbox"><img src="images/spine_2.png" alt="You are here: boxes 1 and 2 of the counter"></div>
+  <p class="say" data-click="1">Today: the array you read, and how it turns gray.</p>
+<aside class="notes" data-h="1644beb2e442"><div class="notes-en"><p>This is the coin counter from chapter 1: seven boxes, from the file to the answer, 24. Today explains the first two, marked in orange.</p> <p>Box 1, read: cv2.imread turns the file into an array. We learn what that array is, how big it is, and how to reach one pixel in it. Box 2, gray: three numbers per pixel become one. We learn where the three come from and how the one is made.</p> <p>All the other boxes, blur, threshold, opening, contours and count, work on what these two produce. That is why they come first. Chapter 3 comes back to reading and drawing, and chapter 4 builds the rest of the counter.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاد عدّاد القطع من الفصل 1: سبع مربعات، من الملف للجواب، 24. اليوم بنشرح أول ثنين، اللي عليهم برتقالي.</p> <p>المربع 1، read: الـ cv2.imread بيحوّل الملف لـ array. بنتعلّم شو هو هالـ array، قديش كبير، وكيف نوصل لـ pixel واحد فيه. المربع 2، gray: الثلاث أرقام تبعون كل pixel بيصيروا رقم واحد. بنتعلّم من وين إجوا الثلاثة وكيف بينعمل الواحد.</p> <p>كل باقي المربعات، الـ blur والـ threshold والـ opening والـ contours والعدّ، بتشتغل على اللي بيطلع من هدول الثنين. عشان هيك هم الأول. الفصل 3 بيرجع للقراءة والرسم، والفصل 4 بيبني باقي العدّاد.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="1">
-  <img src="images/resolution.png" alt="resolution">
-  <p class="say"><b>Resolution</b> is how many pixels the grid has. More pixels, more detail &mdash; and more numbers to process.</p>
+<section class="slide fig">
+  <h2>The learning path: file, array, pixel, three channels, colour spaces</h2>
+  <div class="figbox"><img src="images/story.png" alt="The learning path: file, array, pixel, three channels, colour spaces"></div>
+  <p class="say" data-click="1">Each part answers the question the one before leaves.</p>
+<aside class="notes" data-h="6d1f038010e1"><div class="notes-en"><p>The whole chapter as five pictures, with the part that explains each one.</p> <p>Part 1: OpenCV reads a JPEG file into an array of numbers. Part 2: zoom into the array and you find pixels, each with three numbers. Part 3: take the three numbers apart and you get three gray pictures, called channels, kept in an order that surprises everyone once. Part 4: write the same colours with other numbers. The last picture is one of those, the hue: grass is one green, water one yellow, whatever the light does.</p> <p>Each part answers the question the one before leaves open. We have an array: what is in one cell? Three numbers: what are they? They change with the light: can other numbers do better?</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الفصل كلّه بخمس صور، وتحت كل صورة الجزء اللي بيشرحها.</p> <p>الجزء 1: OpenCV بيقرأ ملف JPEG وبيحوّله لـ array أرقام. الجزء 2: لما تعمل zoom على الـ array بتلاقي pixels، كل واحد فيه ثلاث أرقام. الجزء 3: بنفصل الثلاث أرقام عن بعض وبيطلعوا ثلاث صور رمادية اسمهم channels، متخزّنين بترتيب كل واحد بيتفاجأ فيه مرة. الجزء 4: بنكتب نفس الألوان بأرقام ثانية. وآخر صورة هي وحدة منهم، الـ hue: العشب أخضر واحد، والمي أصفر واحد، شو ما صار بالضو.</p> <p>كل جزء بيجاوب على سؤال تركه اللي قبله. معنا array: شو في بالخانة الوحدة؟ ثلاث أرقام: شو هم؟ بيتغيّروا مع الضو: في أرقام ثانية بتزبط أحسن؟</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="2">
-  <img src="images/pixel.png" alt="pixel">
-  <p class="say">A <b>pixel</b> is the smallest piece of a picture: how much blue, green and red, each from 0 to 255.</p>
+<section class="slide haspic divider" data-part="1">
+  <figure class="ph side"><img data-photo="1" src="photos/sensor.jpg" alt="a camera without its lens, its green sensor showing" style="object-position:48% center"></figure><small class="cr">camera sensor: Islander61, CC BY-SA 4.0</small>
+  <p class="n">PART 1</p>
+  <h2>The tool: OpenCV reads a file into numbers</h2>
+  <p class="lead" data-click="1">A photo is numbers. Who hands them to us, and in what shape?</p>
+  <div class="chips" data-click="2"><span>cv2.imread</span><span>Shape</span><span>uint8</span></div>
+<aside class="notes" data-h="e60484f36332"><div class="notes-en"><p>The photo shows a camera without its lens. The green rectangle is the sensor, the part that measures light. This one has about 26 million measuring points, and each becomes part of a pixel. The camera then writes everything to a file.</p> <p>Part 1 is about the way back: from the file to numbers our program can use. In Python, the tool for that is OpenCV, a free library that almost every computer vision project uses. It does not give us a special picture object. It gives us a NumPy array, the same grid of numbers used for any table of data.</p> <p>So everything we know about NumPy works on a photo from the first line.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بالصورة كاميرا بدون العدسة. المستطيل الأخضر هو الـ sensor، القطعة اللي بتقيس الضو. هاد فيه حوالي 26 مليون نقطة قياس، وكل وحدة بتصير جزء من pixel. وبعدها الكاميرا بتكتب كل إشي بملف.</p> <p>الجزء 1 عن طريق الرجعة: من الملف لأرقام البرنامج بيقدر يستخدمها. بالـ Python، الأداة هي OpenCV، مكتبة مجانية تقريباً كل مشروع computer vision بيستخدمها. ما بتعطينا object خاص للصورة. بتعطينا NumPy array، نفس شبكة الأرقام اللي بنستخدمها لأي جدول بيانات.</p> <p>يعني كل اللي بنعرفه عن NumPy بيشتغل على الصورة من أول سطر.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="2">
-  <img src="images/mix.gif" alt="mix">
-  <p class="say">Every colour on a screen is a mix of those three lights. All three off is black; all three full is white.</p>
+<section class="slide sequence film" data-part="1">
+  <h2>One line turns a file into a NumPy array</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv2_imread.mp4" poster="images/anim_cv2_imread.jpg" muted playsinline preload="auto" aria-label="One line turns a file into a NumPy array"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="nature.jpg on disk: 175 KB of compressed bytes. These are its first ones; none of them is a pixel."><b>01</b>The file</li><li data-frame="1" data-t="3.100" title="cv2.imread reads the file and works out every pixel."><b>02</b>One call: imread</li><li data-frame="2" data-t="4.800" title="What comes back is a NumPy array: a grid of numbers."><b>03</b>A NumPy array</li><li data-frame="3" data-t="6.500" title="480 rows, 640 columns, 3 numbers for each pixel. Height comes first."><b>04</b>Shape: rows first</li><li data-frame="4" data-t="8.200" title="Every number is a whole number from 0 to 255, so it fits in one byte."><b>05</b>Type: uint8</li><li data-frame="5" data-t="9.900" title="The mean of all 921,600 numbers is 134.4. Any NumPy maths works on a photo."><b>06</b>Plain NumPy maths</li></ol><p class="filmcap" aria-live="polite">nature.jpg on disk: 175 KB of compressed bytes. These are its first ones; none of them is a pixel.</p>
+<aside class="notes" data-h="40752eee7666"><div class="notes-en"><p>One line of code turns a file into numbers, in six steps.</p> <ol><li>nature.jpg on the disk is 175 KB. The codes on the card are its real first bytes. They are compressed, so none of them is a pixel.</li> <li>cv2.imread reads the file and works out every pixel.</li> <li>What comes back is a NumPy array.</li> <li>Its shape is (480, 640, 3): 480 rows, 640 columns, 3 numbers for each pixel. The height comes first.</li> <li>Its type is uint8: whole numbers from 0 to 255, one byte each.</li> <li>So normal NumPy maths works: the mean of the whole photo is 134.4.</li></ol> <p>The array needs 921,600 bytes, about five times the file. JPEG saves space by throwing away detail the eye hardly sees, and imread rebuilds the full grid.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سطر كود واحد بيحوّل الملف لأرقام، بست خطوات.</p> <ol><li>nature.jpg حجمه على الديسك 175 KB. الرموز اللي على الكرت هي أول bytes حقيقية فيه. هي مضغوطة، يعني ولا وحدة منهم pixel.</li> <li>الـ cv2.imread بيقرأ الملف وبيطلّع كل pixel.</li> <li>اللي بيرجع هو NumPy array.</li> <li>الـ shape تبعه (480, 640, 3): يعني 480 صف، 640 عمود، و 3 أرقام لكل pixel. الطول بيجي أول.</li> <li>نوعه uint8: أرقام صحيحة من 0 لـ 255، كل رقم byte واحد.</li> <li>عشان هيك حسابات NumPy العادية بتشتغل: معدّل الصورة كلها 134.4.</li></ol> <p>الـ array بدّه 921,600 byte، تقريباً خمس مرات قد الملف. الـ JPEG بيوفّر مساحة لأنه بيرمي تفاصيل العين بالكاد بتشوفها، والـ imread بيرجّع يبني الشبكة كاملة.</p></div></aside>
+</section>
+
+<section class="slide check" data-part="1">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: what does imread hand you?</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>A photo is 640 wide and 480 tall. What is image.shape?</h3><p data-click="1">(480, 640, 3): rows first.</p></div></li>
+    <li><span class="n">?</span><div><h3>How many numbers is that?</h3><p data-click="2">480 × 640 × 3 = <b>921,600</b>, each from 0 to 255.</p></div></li>
+  </ol>
+<aside class="notes" data-h="76014ffdc36a"><div class="notes-en"><p>Two questions about what imread gives back.</p> <p>A photo 640 wide and 480 tall has the shape (480, 640, 3). Multiply the three and you get 921,600 numbers, each from 0 to 255. With that you can work out the size of any image in this course.</p> <p>Rows come first, so height comes before width. This is worth repeating because the rest of the world says it the other way round: a screen is "640 by 480", width first. Many bugs in vision code are these two swapped. Think of a cinema ticket: the row first, then the seat in the row.</p> <p>Next we use the same order to read one single pixel.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سؤالين عن اللي بيرجّعه imread.</p> <p>صورة عرضها 640 وطولها 480، الـ shape تبعها (480, 640, 3). اضرب الثلاثة ببعض بيطلع 921,600 رقم، كل واحد من 0 لـ 255. بهاد الحساب بتعرف حجم أي صورة بالكورس.</p> <p>الصفوف بتيجي أول، يعني الطول قبل العرض. بنعيدها لأنه باقي العالم بيحكيها بالعكس: الشاشة "640 في 480"، العرض أول. وكثير من الـ bugs بكود الـ vision سببها إنه هدول الثنين متبدّلين. فكّر بتذكرة السينما: الصف أول، وبعدين رقم الكرسي بالصف.</p> <p>وبعد شوي بنستخدم نفس الترتيب عشان نقرأ pixel واحد.</p></div></aside>
+</section>
+
+<section class="slide haspic divider" data-part="2">
+  <figure class="ph side"><img data-photo="1" src="photos/madaba.jpg" alt="the river Jordan in the mosaic map of Madaba" style="object-position:60% center"></figure><small class="cr">Madaba mosaic map: G41rn8, CC BY-SA 3.0</small>
+  <p class="n">PART 2</p>
+  <h2>What a pixel holds</h2>
+  <p class="lead" data-click="1">We have the array. What is in one cell of it?</p>
+  <div class="chips" data-click="2"><span>Resolution</span><span>Three numbers</span><span>Three lights</span><span>image[y, x]</span></div>
+<aside class="notes" data-h="f190dd6ec940"><div class="notes-en"><p>This is part of the mosaic map in Madaba, made about 1,500 years ago. It shows the Jordan river, with fish in it and a gazelle above. From far away you see a map. From close up you see small stones, and each stone has one colour.</p> <p>A digital photo works the same way, and the stones are its pixels. Part 2 looks at one of them.</p> <p>First we count the pixels: that is the resolution. Then we zoom in until we can see single ones. We read the three numbers one pixel holds, and see how three amounts of light can make every colour. At the end we write the line of code that reads any pixel we want.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي قطعة من خارطة الفسيفساء بمادبا، عمرها حوالي 1,500 سنة. مبيّن فيها نهر الأردن، وفيه سمك، وفوقه غزال. من بعيد بتشوف خارطة. ومن قريب بتشوف حجار صغار، وكل حجر إله لون واحد.</p> <p>الصورة الرقمية نفس الفكرة، والحجار هم الـ pixels. الجزء 2 بيطلّع على واحد منهم.</p> <p>أول إشي بنعدّ الـ pixels: هاد هو الـ resolution. بعدين بنعمل zoom لحد ما نشوفهم واحد واحد. بنقرأ الثلاث أرقام اللي بالـ pixel، وبنشوف كيف ثلاث كميات ضو بيعملوا كل الألوان. وبالآخر بنكتب سطر الكود اللي بيقرأ أي pixel بدنا إياه.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="2">
+  <h2>Resolution is how many pixels: more pixels, more detail, more numbers</h2>
+  <div class="figbox"><img src="images/resolution.png" alt="Resolution is how many pixels: more pixels, more detail, more numbers"></div>
+  <p class="say" data-click="1">Written width × height. Each pixel holds 3 numbers.</p>
+<aside class="notes" data-h="d141ba2cb067"><div class="notes-en"><p>Resolution is the number of pixels, written width times height. The same photo is shown four times, always at the same size on the slide, with more and more pixels.</p> <p>At 16 by 12 there are only 192 pixels and the animals are stains. At 48 by 36 you can guess two shapes. At 160 by 120 you see two capybaras. At 640 by 480, the real photo, there are 307,200 pixels, and you can see fur and single leaves of grass.</p> <p>More pixels cost more numbers, because each pixel holds three. That also explains the number from chapter 1: the coins photo is 384 by 303, which is 116,352 pixels, and three numbers each make 349,056.</p> <p>A pixel is one square. A number is one of its three values.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ resolution هو عدد الـ pixels، وبنكتبه العرض ضرب الطول. نفس الصورة معروضة أربع مرات، بنفس الحجم على السلايد، وكل مرة بـ pixels أكثر.</p> <p>عند 16 في 12 في بس 192 pixel والحيوانات بقع. عند 48 في 36 بتقدر تخمّن شكلين. عند 160 في 120 بتشوف ثنتين capybara. وعند 640 في 480، الصورة الأصلية، في 307,200 pixel، وبتشوف الفرو وورق العشب.</p> <p>pixels أكثر يعني أرقام أكثر، لأنه كل pixel فيه ثلاثة. وهاد كمان بيفسّر رقم الفصل 1: صورة القطع 384 في 303، يعني 116,352 pixel، وثلاث أرقام لكل واحد بيعطوا 349,056.</p> <p>الـ pixel هو مربع واحد. والرقم هو وحدة من قيمه الثلاثة.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="2">
+  <h2>Zoom in far enough and a colour photo is a table of numbers</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv2_zoom.mp4" poster="images/anim_cv2_zoom.jpg" muted playsinline preload="auto" aria-label="Zoom in far enough and a colour photo is a table of numbers"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="nature.jpg from far away. The picture looks smooth."><b>01</b>Look at the eye</li><li data-frame="1" data-t="3.100" title="80 pixels fit across now, and the smooth picture has turned into squares."><b>02</b>Closer: squares</li><li data-frame="2" data-t="4.800" title="16 across. Each square is one pixel, and it has a single colour."><b>03</b>One square, one pixel</li><li data-frame="3" data-t="6.500" title="The same squares in gray. 0 is black and 255 is white; the darkest here is 20."><b>04</b>In gray: one number</li><li data-frame="4" data-t="8.200" title="Back in colour, closer still. Every pixel is three numbers: blue, green, red."><b>05</b>In colour: three</li></ol><p class="filmcap" aria-live="polite">nature.jpg from far away. The picture looks smooth.</p>
+<aside class="notes" data-h="897c3688bf04"><div class="notes-en"><p>We zoom into the eye of the capybara until the picture turns into numbers.</p> <ol><li>From far away the photo is smooth. The eye is inside the orange ring.</li> <li>With only 80 pixels across, you start to see squares.</li> <li>With 16 across, every square is clearly one pixel with one flat colour.</li> <li>In gray, each pixel is one number: 0 is black, 255 is white. The darkest one here, in the eye, is 20.</li> <li>In colour, each pixel is three numbers: how much blue, green and red. The first one is [126, 132, 139].</li></ol> <p>In chapter 1 we did the same with a coin. Its three numbers were always equal, because the coins photo is gray. Here they differ, and that difference is the colour. This grid is everything the computer has: it does not see an eye, only numbers.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بنعمل zoom على عين الـ capybara لحد ما الصورة تصير أرقام.</p> <ol><li>من بعيد الصورة ناعمة. والعين جوّا الدائرة البرتقالية.</li> <li>لما يصير بالعرض بس 80 pixel، بتبلّش تشوف مربعات.</li> <li>ولما يصيروا 16، كل مربع واضح إنه pixel واحد بلون واحد.</li> <li>بالرمادي، كل pixel رقم واحد: 0 أسود و 255 أبيض. وأغمق واحد هون، بالعين، قيمته 20.</li> <li>بالألوان، كل pixel ثلاث أرقام: قديش أزرق وأخضر وأحمر. وأول واحد هو [126, 132, 139].</li></ol> <p>بالفصل 1 عملنا نفس الإشي على قطعة نقود. أرقامها الثلاثة كانوا دايماً متساويين، لأنه صورة القطع رمادية. هون بيختلفوا، وهالفرق هو اللون. هالشبكة هي كل اللي عند الكمبيوتر: هو ما بيشوف عين، بيشوف أرقام.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="2">
+  <h2>One pixel is three numbers: how much blue, green and red</h2>
+  <div class="figbox"><img src="images/pixel.png" alt="One pixel is three numbers: how much blue, green and red"></div>
+  <p class="say" data-click="1">256 × 256 × 256 = 16,777,216 possible colours.</p>
+<aside class="notes" data-h="2f2827904e6a"><div class="notes-en"><p>Now one pixel from the grass, which we follow for the rest of the chapter: row 120, column 350.</p> <p>On the left it sits in the orange frame, among its neighbours. In the middle are its three numbers as bars: blue 32, green 117, red 85. On the right is the colour they make together, a dark green.</p> <p>So a pixel is like a paint recipe: a little blue, a lot of green, some red. Change one number and the colour changes.</p> <p>Each number goes from 0 to 255, so it has 256 possible values. Three of them give 256 times 256 times 256, about 16.8 million different colours. That is more than a person can tell apart, so three bytes per pixel are enough for a photo.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هلأ pixel واحد من العشب، وبنضل معه لآخر الفصل: الصف 120، العمود 350.</p> <p>عاليسار هو جوّا الإطار البرتقالي، بين جيرانه. بالنص أرقامه الثلاثة كأعمدة: أزرق 32، أخضر 117، أحمر 85. وعاليمين اللون اللي بيطلع منهم مع بعض، أخضر غامق.</p> <p>يعني الـ pixel زي وصفة دهان: شوية أزرق، كثير أخضر، وشوية أحمر. بتغيّر رقم واحد بيتغيّر اللون.</p> <p>كل رقم من 0 لـ 255، يعني إله 256 قيمة ممكنة. وثلاثة منهم بيعطوا 256 ضرب 256 ضرب 256، حوالي 16.8 مليون لون. هاد أكثر من اللي الواحد بيقدر يفرّق بينهم، فثلاث bytes لكل pixel بيكفّوا للصورة.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="2">
+  <h2>Every colour on a screen is a mix of three lights</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv2_mix.mp4" poster="images/anim_cv2_mix.jpg" muted playsinline preload="auto" aria-label="Every colour on a screen is a mix of three lights"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="A real white screen under a magnifier. There is no white in it: only red, green and blue."><b>01</b>A white screen, close up</li><li data-frame="1" data-t="3.100" title="Turn all three lights off, and the pixel is black."><b>02</b>All off: black</li><li data-frame="2" data-t="4.800" title="Red full, the other two off."><b>03</b>Red alone</li><li data-frame="3" data-t="6.500" title="Add green to red and the eye sees yellow."><b>04</b>Red and green: yellow</li><li data-frame="4" data-t="8.200" title="All three full is white. The other pairs give magenta and cyan."><b>05</b>All three: white</li></ol><p class="filmcap" aria-live="polite">A real white screen under a magnifier. There is no white in it: only red, green and blue.</p>
+  <p class="say">Screen photo: ALexL33, CC BY-SA 3.0</p>
+<aside class="notes" data-h="4f55b14f677d"><div class="notes-en"><p>Why three numbers, and why these three? The first picture is a real white computer screen, photographed very close, with a black letter e on it. There is no white anywhere: only small red, green and blue lights. From normal distance the eye adds them, and we see white.</p> <ol><li>All three off gives black.</li> <li>Only red gives red.</li> <li>Red and green together give yellow.</li> <li>All three full give white. Red with blue is magenta, green with blue is cyan.</li></ol> <p>Three are enough because the human eye has three kinds of colour cell. This is light, so adding makes it brighter. Paint works the other way: mixing it makes it darker.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>ليش ثلاث أرقام، وليش هدول بالذات؟ أول صورة هي شاشة كمبيوتر بيضا حقيقية، مصوّرة من كثير قريب، وعليها حرف e أسود. ما في أبيض ولا بأي مكان: بس لمبات صغار أحمر وأخضر وأزرق. من المسافة العادية العين بتجمعهم، وبنشوف أبيض.</p> <ol><li>الثلاثة طافيين: أسود.</li> <li>بس الأحمر: أحمر.</li> <li>أحمر وأخضر مع بعض: أصفر.</li> <li>الثلاثة عالآخر: أبيض. الأحمر مع الأزرق magenta، والأخضر مع الأزرق cyan.</li></ol> <p>ثلاثة بيكفّوا لأنه عين الإنسان فيها ثلاث أنواع خلايا للألوان. وهاد ضو، يعني لما تجمع بيصير أفتح. الدهان بالعكس: لما تخلطه بيصير أغمق.</p></div></aside>
 </section>
 
 <section class="slide" data-part="2">
-  <h2>One pixel, in code</h2>
-  <table class="t">
-    <tr><th>you write</th><th>what you get</th></tr>
-    <tr><td>image[y, x]</td><td>the three numbers of one pixel, in the order <b>[B, G, R]</b></td></tr>
-    <tr><td>image[y, x, 2]</td><td>just the red number</td></tr>
-    <tr><td>0 ... 255</td><td>each number fits in one byte: the type is <b>uint8</b></td></tr>
-    <tr><td>image.shape</td><td>(rows, columns, channels): <b>height first</b></td></tr>
-  </table>
-</section>
-
-<section class="slide pic" data-part="3">
-  <img src="images/channels.gif" alt="channels">
-  <p class="say">A <b>channel</b> is one grayscale picture. A colour image is three of them stacked, one per colour.</p>
-</section>
-
-<section class="slide pic" data-part="3">
-  <img src="images/bgr_trap.png" alt="bgr trap">
-  <p class="say">OpenCV reads colour as <b>B, G, R</b>. Hand that straight to a library that expects R, G, B and red turns blue.</p>
-</section>
-
-<section class="slide pic" data-part="3">
-  <img src="images/models_a.png" alt="models a">
-  <p class="say">A <b>colour space</b> is a choice of which three numbers describe a colour. <b>HSV</b> is the one for picking out a colour, because it keeps the colour apart from the brightness.</p>
-</section>
-
-<section class="slide pic" data-part="3">
-  <img src="images/models_b.png" alt="models b">
-  <p class="say">The same photo in three more spaces: video keeps brightness first, L*a*b* follows the eye, CMYK describes ink.</p>
-</section>
-
-<section class="slide" data-part="4">
-  <h2>The library</h2>
-  <p><b>OpenCV</b> is an open-source library for computer vision, machine learning and image processing, built to run in <b>real time</b>.</p>
-  <p>It is free, runs on every major platform, and businesses may use and change the code &mdash; which is why it became the default.</p>
-  <p>It reads images straight into <b>NumPy arrays</b>, so any maths you know works on a picture, and it can run TensorFlow, PyTorch and Caffe models directly.</p>
-</section>
-
-<section class="slide" data-part="4">
-  <h2>An image is a NumPy array</h2>
-  <table class="t">
-    <tr><th>you write</th><th>what nature.jpg gives</th></tr>
-    <tr><td>type(image)</td><td><b>numpy.ndarray</b> &mdash; the same array NumPy uses for any table of numbers</td></tr>
-    <tr><td>image.shape</td><td><b>(425, 640, 3)</b> &mdash; rows, columns, channels</td></tr>
-    <tr><td>image.dtype</td><td><b>uint8</b> &mdash; whole numbers from 0 to 255</td></tr>
-    <tr><td>image[29, 210]</td><td><b>[8, 24, 40]</b> &mdash; blue, green and red of one pixel</td></tr>
-    <tr><td>image.mean()</td><td><b>100.9</b> &mdash; any NumPy maths works on a picture</td></tr>
-  </table>
-</section>
-
-<section class="slide" data-part="4">
-  <h2>Runs almost anywhere</h2>
-  <div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:30px">
-    <div><b style="font-size:22px;display:block;margin-bottom:10px">Languages</b><p style="font-size:19px;line-height:1.75">Python<br>C++<br>C<br>Java<br>Android SDK<br>MATLAB / Octave</p></div>
-    <div><b style="font-size:22px;display:block;margin-bottom:10px">Operating systems</b><p style="font-size:19px;line-height:1.75">Windows<br>Linux<br>macOS<br>Android<br>FreeBSD, NetBSD, OpenBSD</p></div>
-    <div><b style="font-size:22px;display:block;margin-bottom:10px">Used for</b><p style="font-size:19px;line-height:1.75">face recognition<br>surveillance<br>counting people and vehicles<br>defect inspection<br>stitching images together<br>driverless-car navigation</p></div>
+  <h2>Three lights are enough because the eye has three kinds of cone</h2>
+  <div class="aside">
+    <ol class="steps">
+      <li data-click="1"><span class="n">1</span><div><h3>S cones</h3><p>answer to blue light.</p></div></li>
+      <li data-click="2"><span class="n">2</span><div><h3>M cones</h3><p>answer most to green.</p></div></li>
+      <li data-click="3"><span class="n">3</span><div><h3>L cones</h3><p>reach furthest into red.</p></div></li>
+    </ol>
+    <figure class="apic"><img src="photos/eye_cones.png" alt=""></figure>
   </div>
+  <p class="say" data-click="4">Cones: the cells that see colour. Chart: BenRG, public domain</p>
+<aside class="notes" data-h="37754ccaa742"><div class="notes-en"><p>The chart answers a question left open since the coins: why three numbers and not two or ten?</p> <p>At the back of the eye there are cells that see colour, called cones. There are three kinds. The bottom axis is the wavelength of the light, in nanometres: blue on the left, green in the middle, red on the right. Each white curve shows how strongly one kind answers, and its highest point is drawn as 1.</p> <p>S cones answer to blue, highest near 440. M cones are highest near 540, in the green. L cones are highest near 570, but they reach furthest into the red, so they are the ones that tell us about red.</p> <p>So the brain gets only three answers for any light. A screen needs three lights to steer them, and a pixel needs three numbers.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاد الـ chart بيجاوب على سؤال ضل مفتوح من أيام القطع: ليش ثلاث أرقام، مش رقمين ولا عشرة؟</p> <p>بآخر العين من جوّا في خلايا بتشوف اللون، اسمها cones. وفي منها ثلاث أنواع. المحور اللي تحت هو طول موجة الضو بالـ nanometre: الأزرق عاليسار، الأخضر بالنص، والأحمر عاليمين. كل خط أبيض بيورجي قديش نوع واحد بيستجيب، وأعلى نقطة فيه مرسومة على 1.</p> <p>الـ S بتستجيب للأزرق، وأعلى إشي عندها حوالي 440. الـ M أعلى إشي حوالي 540، بالأخضر. والـ L حوالي 570، بس هي اللي بتوصل أبعد إشي جوّا الأحمر، فهي اللي بتخبّرنا عن الأحمر.</p> <p>يعني الدماغ بيوصله ثلاث أجوبة بس عن أي ضو. عشان هيك الشاشة بيكفيها ثلاث أضواء، والـ pixel بيكفيه ثلاث أرقام.</p></div></aside>
+</section>
+
+<section class="slide" data-part="2">
+  <h2>Every colour is one point in the RGB cube</h2>
+  <div class="aside">
+    <ol class="steps">
+      <li data-click="1"><span class="n">1</span><div><h3>Three directions</h3><p>blue, green, red: 0 to 255.</p></div></li>
+      <li data-click="2"><span class="n">2</span><div><h3>White corner</h3><p>all three full.</p></div></li>
+      <li data-click="3"><span class="n">3</span><div><h3>Black corner</h3><p>all three 0, hidden at the back.</p></div></li>
+    </ol>
+    <figure class="apic"><img src="photos/rgb_cube.png" alt=""></figure>
+  </div>
+  <p class="say" data-click="4">Picture: SharkD, Wikimedia Commons, CC BY-SA 4.0</p>
+<aside class="notes" data-h="d5cd3a55c096"><div class="notes-en"><p>Three numbers can also be a place. Use blue, green and red as three directions, each from 0 to 255, and all possible colours fill a cube. This drawing is in many books about colour.</p> <p>The arrows show where each number grows. At the corner nearest to us all three are full, and it is white. The black corner, [0, 0, 0], is hidden at the back. On the other corners you find the colours of the three lights: yellow where green and red are full and blue is 0, and also cyan and magenta.</p> <p>The grays lie on the straight line from black to white, because there the three numbers are equal. That is where our coin, [161, 161, 161], sits. Two similar colours are two near points, so we can measure how different they are. A range of colours in code is a small box inside this cube.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الثلاث أرقام ممكن يكونوا كمان مكان. خلّي الأزرق والأخضر والأحمر ثلاث اتجاهات، كل واحد من 0 لـ 255، وكل الألوان الممكنة بتعبّي مكعّب. هالرسمة موجودة بكثير كتب عن الألوان.</p> <p>الأسهم بتورجي وين كل رقم بيكبر. الزاوية الأقرب إلنا فيها الثلاثة كاملين، وهي بيضا. والزاوية السودا، [0, 0, 0]، مخبّاية ورا. وعلى باقي الزوايا بتلاقي ألوان الأضواء: الأصفر وين الأخضر والأحمر كاملين والأزرق 0، وكمان الـ cyan والـ magenta.</p> <p>الرماديات كلهم على الخط المستقيم من الأسود للأبيض، لأنه هناك الثلاث أرقام متساويين. وهناك قاعدة القطعة تبعتنا، [161, 161, 161]. لونين قراب من بعض هم نقطتين قراب، فبنقدر نقيس قديش مختلفين. ومدى ألوان بالكود هو صندوق صغير جوّا هالمكعّب.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="2">
+  <h2>In an image, y starts at the top and grows downwards</h2>
+  <div class="figbox"><img src="images/coords.png" alt="In an image, y starts at the top and grows downwards"></div>
+  <p class="say" data-click="1">The photo shrunk to 8 × 6 pixels, so you can count them.</p>
+<aside class="notes" data-h="e7679e40db06"><div class="notes-en"><p>Before we ask for one pixel, we need to know how pixels are counted. This confuses almost everybody once.</p> <p>On the left is the graph from school. It starts at the bottom left corner, and y grows upwards. The point x = 5, y = 2 is near the bottom.</p> <p>On the right is our photo, shrunk to 8 by 6 pixels so that we can count them. It starts at the top left corner, and y grows downwards, like the lines of a page. The same numbers, x = 5 and y = 2, now give a pixel near the top.</p> <p>In code it is image[2, 5]: first the row, then the column, because an array is stored row by row. Counting starts at 0, so column 5 is the sixth one. Later, when a box is drawn too high or too low, check this first.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>قبل ما نطلب pixel واحد، لازم نعرف كيف بينعدّوا. وهاي بتلخبط تقريباً كل الناس مرة.</p> <p>عاليسار الرسم البياني تبع المدرسة. بيبلّش من الزاوية اللي تحت عاليسار، والـ y بيكبر لفوق. النقطة x = 5, y = 2 قريبة من تحت.</p> <p>عاليمين الصورة تبعتنا، مصغّرة لـ 8 بـ 6 pixels عشان نقدر نعدّهم. بتبلّش من الزاوية اللي فوق عاليسار، والـ y بيكبر لتحت، زي سطور الصفحة. نفس الأرقام، x = 5 و y = 2، هلأ بيعطوا pixel قريب من فوق.</p> <p>بالكود هي image[2, 5]: أول إشي الصف، بعدين العمود، لأنه الـ array متخزّن صف صف. والعدّ بيبلّش من 0، يعني العمود 5 هو السادس. بعدين، إذا طلع مربع مرسوم أعلى أو أوطى من اللازم، افحص هاي أول إشي.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="2">
+  <h2>image[y, x] reads one pixel: row first, then column</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv2_index.mp4" poster="images/anim_cv2_index.jpg" muted playsinline preload="auto" aria-label="image[y, x] reads one pixel: row first, then column"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="Row 0, column 0 is the top-left corner. Counting starts at 0."><b>01</b>Start at the top left</li><li data-frame="1" data-t="3.100" title="y is the row: go down 120."><b>02</b>Down to row 120</li><li data-frame="2" data-t="4.800" title="x is the column: go right 350."><b>03</b>Right to column 350</li><li data-frame="3" data-t="6.500" title="image[120, 350] gives three numbers: blue, green, red. Green is the biggest: grass."><b>04</b>Read the pixel</li><li data-frame="4" data-t="8.200" title="image[350, 120] is the stone edge. No error message, just the wrong pixel."><b>05</b>Swapped: another pixel</li></ol><p class="filmcap" aria-live="polite">Row 0, column 0 is the top-left corner. Counting starts at 0.</p>
+  <p class="say">The coin's [161, 161, 161]: three equal lights, so gray.</p>
+<aside class="notes" data-h="6e3c81d11be7"><div class="notes-en"><p>This is how code reaches one pixel. You write image[y, x]: first the row, then the column.</p> <ol><li>Counting starts at the top left corner, at 0, 0.</li> <li>y is the row: go down 120.</li> <li>x is the column: go right 350.</li> <li>image[120, 350] gives [32, 117, 85], our green pixel, in the order blue, green, red.</li> <li>Swap the two and image[350, 120] gives [231, 223, 224], a pixel on the stone edge. Python does not complain. You just get the wrong pixel.</li></ol> <p>A third index picks one of the three numbers: image[120, 350, 0] is blue, 2 is red.</p> <p>And the coin from the start of the chapter, [161, 161, 161]? Three equal amounts of light, so it is a gray. All three are the same, and none of them stands out as "the red one".</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هيك الكود بيوصل لـ pixel واحد. بتكتب image[y, x]: الصف أول، وبعدين العمود.</p> <ol><li>العدّ بيبلّش من الزاوية اللي فوق عالشمال، من 0, 0.</li> <li>الـ y هو الصف: انزل 120.</li> <li>الـ x هو العمود: روح يمين 350.</li> <li>image[120, 350] بيعطي [32, 117, 85]، الـ pixel الأخضر تبعنا، بترتيب أزرق، أخضر، أحمر.</li> <li>لو بدّلتهم، image[350, 120] بيعطي [231, 223, 224]، pixel على حافة الحجر. الـ Python ما بيحكي ولا إشي. بس بيطلعلك pixel غلط.</li></ol> <p>والرقم الثالث بيختار وحدة من القيم: image[120, 350, 0] هو الأزرق، و 2 هو الأحمر.</p> <p>طيب والقطعة اللي بلّشنا فيها الفصل، [161, 161, 161]؟ ثلاث كميات ضو متساوية، يعني لون رمادي. الثلاثة نفس القيمة، وما في واحد بيبيّن إنه "الأحمر".</p></div></aside>
+</section>
+
+<section class="slide check" data-part="2">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: which numbers, which pixel?</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>Pure yellow: which three numbers, in OpenCV's order?</h3><p data-click="1">[0, 255, 255]: no blue, full green, full red.</p></div></li>
+    <li><span class="n">?</span><div><h3>The pixel at x = 300, y = 100: what do you write?</h3><p data-click="2">image[100, 300]: the row, y, comes first.</p></div></li>
+  </ol>
+<aside class="notes" data-h="02283847717b"><div class="notes-en"><p>Two questions about pixels.</p> <p>Yellow on a screen is red light plus green light, with no blue. OpenCV writes blue first, so yellow is [0, 255, 255]. If you answered [255, 255, 0], you used the order red, green, blue. That is a normal mistake, and it is what the next part is about. In OpenCV those numbers make cyan.</p> <p>For the pixel at x = 300, y = 100, you write image[100, 300], and you get [153, 194, 163]. The row, y, always goes first. The other way round also works without any error, because both numbers are inside the photo, but it reads another place. That is why it is worth practising until it is a habit.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سؤالين عن الـ pixels.</p> <p>الأصفر عالشاشة هو ضو أحمر زائد ضو أخضر، بدون أزرق. OpenCV بيكتب الأزرق أول، فالأصفر هو [0, 255, 255]. إذا جاوبت [255, 255, 0]، يعني استخدمت ترتيب أحمر، أخضر، أزرق. هاد غلط عادي، والجزء الجاي عنه بالزبط. بـ OpenCV هالأرقام بيعطوا cyan.</p> <p>والـ pixel عند x = 300 و y = 100 بنكتبه image[100, 300]، وبيطلع [153, 194, 163]. الصف، يعني y، دايماً أول. لو عكستهم برضو بيشتغل بدون error، لأنه الرقمين جوّا حدود الصورة، بس بيقرأ مكان ثاني. عشان هيك لازم نتمرّن عليها لحد ما تصير عادة.</p></div></aside>
+</section>
+
+<section class="slide haspic divider" data-part="3">
+  <figure class="ph side"><img data-photo="1" src="photos/samarkand.jpg" alt="the dome of Timur's tomb in Samarkand, in colour" style="object-position:42% center"></figure><small class="cr">Samarkand, 1905-1915: Prokudin-Gorskii, public domain</small>
+  <p class="n">PART 3</p>
+  <h2>Channels, and the order OpenCV keeps them in</h2>
+  <p class="lead" data-click="1">Three numbers a pixel: what do they look like as pictures?</p>
+  <div class="chips" data-click="2"><span>Split and merge</span><span>B, G, R</span></div>
+<aside class="notes" data-h="35d26aba6284"><div class="notes-en"><p>This is the dome over the tomb of Timur in Samarkand, photographed by Sergei Prokudin-Gorskii between 1905 and 1915. At that time ordinary film recorded only light and dark. So how can this photo have colours?</p> <p>He took three gray pictures one after the other, each through glass of another colour: blue, green and red. Together the three hold the colour, although each one alone is gray.</p> <p>That is exactly how your phone and OpenCV store a photo today. Part 3 takes our photo apart into its three gray pictures, puts it back together, and then looks at the order in which OpenCV keeps them. That order causes the most common colour bug in this course.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي قبّة قبر تيمور بسمرقند، صوّرها Sergei Prokudin-Gorskii بين 1905 و 1915. بهداك الوقت الفيلم العادي كان بيسجّل بس فاتح وغامق. طيب كيف هالصورة ملوّنة؟</p> <p>أخذ ثلاث صور رمادية ورا بعض، كل وحدة من ورا قزاز بلون: أزرق، أخضر، وأحمر. الثلاثة مع بعض فيهم اللون، مع إنه كل وحدة لحالها رمادية.</p> <p>وهيك بالزبط تلفونك و OpenCV بيخزّنوا الصورة اليوم. الجزء 3 بيفصل صورتنا لثلاث صور رمادية، بيرجّع يجمعهم، وبعدين بيشوف بأي ترتيب OpenCV بيخزّنهم. هالترتيب هو سبب أشهر bug ألوان بهاد الكورس.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="3">
+  <h2>A century ago, a colour photo was three gray ones</h2>
+  <div class="figbox"><img src="images/plate.png" alt="A century ago, a colour photo was three gray ones"></div>
+  <p class="say" data-click="1">Glass plate, 1905-1915: Prokudin-Gorskii, Library of Congress, public domain</p>
+<aside class="notes" data-h="5da98868fb8d"><div class="notes-en"><p>This is one real glass plate from the same photographer, more than a hundred years old. The Library of Congress keeps it. It holds three gray pictures of the same place, taken through blue, green and red glass.</p> <p>Compare them. The roof is darkest behind the green glass and lightest behind the red glass. So the roof must be reddish. The sky is brightest behind the blue glass.</p> <p>On the right, our own code merged the three: cv2.merge([B, G, R]). Nobody painted anything. The only extra work was to line the pictures up first, because he took them one after the other and they sit up to 31 pixels apart. The coloured edges you may notice are places where they do not fit perfectly.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاد لوح قزاز حقيقي لنفس المصوّر، عمره أكثر من مية سنة، وموجود بمكتبة الكونغرس. عليه ثلاث صور رمادية لنفس المكان، مأخوذين من ورا قزاز أزرق وأخضر وأحمر.</p> <p>قارنوهم. السطح أغمق إشي ورا القزاز الأخضر، وأفتح إشي ورا القزاز الأحمر. يعني السطح لازم يكون مايل للأحمر. والسما أفتح إشي ورا القزاز الأزرق.</p> <p>عاليمين، الكود تبعنا جمع الثلاثة: cv2.merge([B, G, R]). ما حدا لوّن إشي. الشغل الزيادة الوحيد إنه نزبّطهم فوق بعض أول، لأنه أخذهم ورا بعض وفي بينهم فرق لحد 31 pixel. والحواف الملوّنة اللي ممكن تلاحظوها هي أماكن ما ركبوا فيها بالزبط.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="3">
+  <h2>A colour photo is three grayscale pictures stacked</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv2_channels.mp4" poster="images/anim_cv2_channels.jpg" muted playsinline preload="auto" aria-label="A colour photo is three grayscale pictures stacked"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="Every pixel holds three numbers. What do they look like as pictures?"><b>01</b>One colour photo</li><li data-frame="1" data-t="3.100" title="cv2.split gives three gray pictures. Bright means a lot of that colour."><b>02</b>Split: three pictures</li><li data-frame="2" data-t="4.800" title="Mean inside the outline: 96 in B, 157 in G, 139 in R. Green wins, as it should."><b>03</b>Grass: brightest in G</li><li data-frame="3" data-t="6.500" title="Paint each one in its own colour, and you see what it adds."><b>04</b>Each in its colour</li><li data-frame="4" data-t="8.200" title="cv2.merge stacks the three back, and every number is the same as before."><b>05</b>Merge: the photo again</li></ol><p class="filmcap" aria-live="polite">Every pixel holds three numbers. What do they look like as pictures?</p>
+  <p class="say">Each one is called a <b>channel</b>.</p>
+<aside class="notes" data-h="669cb89e1dcb"><div class="notes-en"><p>Now the same with our photo. A channel is one of the three gray pictures: bright where there is a lot of that colour, dark where there is little.</p> <ol><li>One photo, three numbers per pixel.</li> <li>cv2.split gives the three channels, B, G and R.</li> <li>Look at the grass. Its mean is 96 in B, 157 in G and 139 in R. Green wins, as it should. But red is not far behind, because this grass is a yellowish green.</li> <li>Painted in its own colour, each channel shows what it adds.</li> <li>cv2.merge stacks them back, and every number is the same as in the original.</li></ol> <p>So nothing is lost when we split a photo. The three channels are the photo. Chapter 3 uses both calls again.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هلأ نفس الإشي على صورتنا. الـ channel هو وحدة من الصور الرمادية الثلاثة: فاتحة وين في كثير من هاللون، وغامقة وين في شوي.</p> <ol><li>صورة وحدة، ثلاث أرقام لكل pixel.</li> <li>الـ cv2.split بيعطي الثلاث channels: B و G و R.</li> <li>شوفوا العشب. معدّله 96 بالـ B، و 157 بالـ G، و 139 بالـ R. الأخضر هو الأعلى، زي ما لازم. بس الأحمر مش بعيد عنه، لأنه هالعشب أخضر مايل للأصفر.</li> <li>لما نلوّن كل channel بلونه، بنشوف شو بيضيف.</li> <li>الـ cv2.merge بيرجّع يحطّهم فوق بعض، وكل رقم نفسه زي الأصل.</li></ol> <p>يعني ما بيضيع إشي لما نفصل الصورة. الثلاث channels هم الصورة. والفصل 3 بيستخدم الدالتين مرة ثانية.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="3">
+  <h2>OpenCV stores B, G, R; matplotlib expects R, G, B, so red turns blue</h2>
+  <div class="figbox"><img src="images/bgr_trap.png" alt="OpenCV stores B, G, R; matplotlib expects R, G, B, so red turns blue"></div>
+  <p class="say" data-click="1">Fix: cv2.cvtColor(image, cv2.COLOR_BGR2RGB)</p>
+<aside class="notes" data-h="dd45718998de"><div class="notes-en"><p>OpenCV keeps the three numbers in the order blue, green, red. Most other libraries, matplotlib too, expect red, green, blue. Pass a photo from one to the other and red and blue change places.</p> <p>Both logos come from the same array. On the left OpenCV shows it, and the top ring is red. On the right plt.imshow gets it directly: the top ring turns blue and the blue one turns red. Green stays, because it is in the middle in both orders.</p> <p>One pixel explains it. Its numbers are [0, 0, 255]. OpenCV reads the last number as red, matplotlib reads it as blue. The numbers did not change, only their names.</p> <p>There is no error message, so you have to notice it yourself. The fix is one line before showing: cv2.cvtColor(image, cv2.COLOR_BGR2RGB).</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>OpenCV بيخزّن الثلاث أرقام بترتيب أزرق، أخضر، أحمر. أغلب المكتبات الثانية، ومنها matplotlib، بتتوقّع أحمر، أخضر، أزرق. لما تمرّر الصورة من وحدة للثانية، الأحمر والأزرق بيبدّلوا مكان بعض.</p> <p>الشعارين من نفس الـ array. عاليسار OpenCV بيعرضه، والحلقة اللي فوق حمرا. عاليمين plt.imshow أخذه مباشرة: الحلقة اللي فوق صارت زرقا، والزرقا صارت حمرا. الأخضر ما تغيّر، لأنه بالنص بالترتيبين.</p> <p>وpixel واحد بيفسّر القصة. أرقامه [0, 0, 255]. OpenCV بيقرأ الرقم الأخير على إنه أحمر، والـ matplotlib بيقرأه على إنه أزرق. الأرقام ما تغيّرت، بس أساميهم.</p> <p>ما في error، فلازم إنت تنتبه. والحل سطر واحد قبل العرض: cv2.cvtColor(image, cv2.COLOR_BGR2RGB).</p></div></aside>
+</section>
+
+<section class="slide check" data-part="3">
+  <div style="position:absolute;right:56px;top:150px;width:340px"><img src="images/sign_swapped.jpg" alt="a Jordanian stop sign with red and blue swapped" style="width:100%;display:block;border-radius:8px"><div style="font-size:14px;color:#b9b9b9;margin-top:6px;text-align:right">Dickelbers, CC BY-SA 3.0</div></div>
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: which channel, which order?</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol style="max-width:620px" class="steps">
+    <li><span class="n">?</span><div><h3>Which channel is brightest on the grass?</h3><p data-click="1">G: 157 on average. B has 96, R has 139.</p></div></li>
+    <li><span class="n">?</span><div><h3>This sign is red in the street. Why is it blue in plt.imshow?</h3><p data-click="2">It got B, G, R. Use cv2.COLOR_BGR2RGB first.</p></div></li>
+  </ol>
+<aside class="notes" data-h="f6829e679931"><div class="notes-en"><p>Two questions about channels.</p> <p>The grass is brightest in G: about 157 on average, against 96 in B and 139 in R. A channel shows how much of one colour there is, so a green thing is bright in the green channel. A red shirt is bright in R and dark in the other two.</p> <p>The photo is a stop sign in Jordan. In the street it is red, and here it is blue, with an orange sky. Nobody painted it. It came from cv2.imread as B, G, R, and plt.imshow read it as R, G, B. One pixel of the sign is [17, 19, 113]: the big last number is red for OpenCV and blue for matplotlib. One line of cvtColor before showing fixes it, and you will need that line whenever a notebook shows an OpenCV picture.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سؤالين عن الـ channels.</p> <p>العشب أفتح إشي بالـ G: معدّله حوالي 157، مقابل 96 بالـ B و 139 بالـ R. الـ channel بيورجي قديش في من لون واحد، فالإشي الأخضر بيكون فاتح بالـ channel الأخضر. وقميص أحمر بيكون فاتح بالـ R وغامق بالثنين الباقيين.</p> <p>الصورة هي إشارة قف بالأردن. بالشارع حمرا، وهون زرقا والسما برتقالية. ما حدا دهنها. إجت من cv2.imread بترتيب B, G, R، والـ plt.imshow قرأها R, G, B. وpixel واحد من الإشارة هو [17, 19, 113]: الرقم الكبير الأخير أحمر عند OpenCV وأزرق عند matplotlib. سطر cvtColor واحد قبل العرض بيحلّها، ورح تحتاجه كل ما notebook بيعرض صورة من OpenCV.</p></div></aside>
+</section>
+
+<section class="slide haspic divider" data-part="4">
+  <figure class="ph side"><img data-photo="1" src="photos/shadow.jpg" alt="a tree's shadow on a sunny lawn" style="object-position:64% center"></figure><small class="cr">lawn in sun and shade: Acabashi, CC BY-SA 4.0</small>
+  <p class="n">PART 4</p>
+  <h2>Colour spaces: other numbers for the same colour</h2>
+  <p class="lead" data-click="1">In the shade B, G and R all fall. Is it still grass?</p>
+  <div class="chips" data-click="2"><span>HSV</span><span>Real shade</span><span>Gray</span><span>Lab, YUV</span></div>
+<aside class="notes" data-h="d61a2870dbbb"><div class="notes-en"><p>One lawn, one photo, and a tree throws its shadow over it. You see at once that all of it is grass. A program that looks at B, G and R sees two different things, because in the shadow all three numbers are much smaller.</p> <p>That is the problem of part 4. If you write a rule such as "grass has green above 100", it works in the sun and fails in the shade.</p> <p>The way out is to write the colour with other numbers. A choice of numbers for writing colours is called a colour space. B, G, R is one. We look at HSV, which keeps the colour apart from the light, then at gray, which keeps only the light, and shortly at two more. And we measure whether it helps.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>عشب واحد، صورة وحدة، وشجرة راميه ظلّها عليه. إنت على طول بتشوف إنه كلّه عشب. بس برنامج بيطلّع على B و G و R بيشوف شغلتين مختلفات، لأنه بالظل الثلاث أرقام أصغر بكثير.</p> <p>هاي مشكلة الجزء 4. إذا كتبت قاعدة زي "العشب الأخضر فيه فوق 100"، بتزبط بالشمس وبتخرب بالظل.</p> <p>الحل إنه نكتب اللون بأرقام ثانية. اختيار الأرقام اللي بنكتب فيها الألوان اسمه colour space. الـ B, G, R واحد منهم. بنشوف HSV، اللي بيفصل اللون عن الضو، بعدين الرمادي، اللي بيخلّي بس الضو، وبسرعة ثنين كمان. وبنقيس إذا فعلاً بيساعد.</p></div></aside>
+</section>
+
+<section class="slide" data-part="4">
+  <h2>HSV is a cylinder: hue around, saturation outward, value up</h2>
+  <div class="aside">
+    <ol class="steps">
+      <li data-click="1"><span class="n">1</span><div><h3>Hue</h3><p>turn around: which colour.</p></div></li>
+      <li data-click="2"><span class="n">2</span><div><h3>Saturation</h3><p>go outward: how pure the colour is.</p></div></li>
+      <li data-click="3"><span class="n">3</span><div><h3>Value</h3><p>go up: how bright.</p></div></li>
+    </ol>
+    <figure class="apic"><img src="photos/hsv_cylinder.png" alt=""></figure>
+  </div>
+  <p class="say" data-click="4">Picture: SharkD, Wikimedia Commons, CC BY-SA 3.0</p>
+<aside class="notes" data-h="bc01f484de75"><div class="notes-en"><p>Our problem is that B, G and R all change when only the light changes. HSV answers it by arranging the same colours in another shape: a cylinder instead of a cube. A piece is cut out so that we can look inside.</p> <p>Three movements give the three numbers. Turn around the cylinder and the colour itself changes, red, yellow, green, blue, and back to red: that is the hue, H. Go from the middle outwards and the colour gets stronger, from white or gray to full: that is the saturation, S. Go up and it gets brighter: that is the value, V. The bottom is black everywhere.</p> <p>Now think of grass going into the shade. In this shape it mostly moves straight down, and H stays almost the same. So one number can say "green" while the light goes down.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>مشكلتنا إنه B و G و R كلهم بيتغيّروا لما بس الضو يتغيّر. الـ HSV بيحلّها بإنه يرتّب نفس الألوان بشكل ثاني: أسطوانة بدل مكعّب. وفي قطعة مقصوصة عشان نشوف جوّا.</p> <p>ثلاث حركات بيعطوا الثلاث أرقام. لف حوالين الأسطوانة، واللون نفسه بيتغيّر، أحمر، أصفر، أخضر، أزرق، وبيرجع أحمر: هاد الـ hue، الـ H. امشي من النص لبرّا، واللون بيصير أقوى، من أبيض أو رمادي للون الكامل: هاد الـ saturation، الـ S. اطلع لفوق وبيصير أفتح: هاد الـ value، الـ V. وتحت كل إشي أسود.</p> <p>هلأ تخيّلوا عشب دخل بالظل. بهالشكل هو بينزل تقريباً لتحت دغري، والـ H بيضل تقريباً زي ما هو. يعني رقم واحد بيقدر يحكي "أخضر"، حتى لما الضو يخفّ.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>HSV puts the colour in one number, H, apart from saturation and value</h2>
+  <div class="figbox"><img src="images/hsv.png" alt="HSV puts the colour in one number, H, apart from saturation and value"></div>
+  <p class="say" data-click="1">cv2.cvtColor(image, cv2.COLOR_BGR2HSV)</p>
+<aside class="notes" data-h="82a72fc02393"><div class="notes-en"><p>HSV writes a colour with three other numbers. cv2.cvtColor(image, cv2.COLOR_BGR2HSV) does the conversion.</p> <p>H, the hue, says which colour it is. The strip shows its scale, from red through yellow, green and blue, back to red. In the H picture every pixel is painted with the colour its number stands for: the grass is one green and the water one yellow. S, the saturation, says how strong, or pure, the colour is. V, the value, says how bright it is.</p> <p>The hue goes round a circle of 360 degrees. OpenCV stores half of that, 0 to 179, because one byte only holds 0 to 255. On this photo we call H 35 to 85 grass.</p> <p>The stones show wild colours in H. They are nearly gray, their S is low, and the hue of a gray thing means nothing.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ HSV بيكتب اللون بثلاث أرقام ثانية. cv2.cvtColor(image, cv2.COLOR_BGR2HSV) بيعمل التحويل.</p> <p>الـ H، الـ hue، بيحكي أي لون هو. الشريط بيورجي المقياس تبعه، من أحمر لأصفر لأخضر لأزرق، وبيرجع لأحمر. بصورة الـ H كل pixel ملوّن باللون اللي رقمه بيعنيه: العشب أخضر واحد والمي أصفر واحد. الـ S، الـ saturation، بيحكي قديش اللون قوي وصافي. والـ V، الـ value، بيحكي قديش فاتح.</p> <p>الـ hue بيلفّ على دائرة 360 درجة. OpenCV بيخزّن النص، 0 لـ 179، لأنه الـ byte بيوسع بس من 0 لـ 255. وبهاي الصورة بنحكي إنه H من 35 لـ 85 هو عشب.</p> <p>الحجار طالعة بألوان غريبة بالـ H. هي تقريباً رمادية، والـ S تبعها واطي، والـ hue لإشي رمادي ما إله معنى.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="4">
+  <h2>Dim the light: B, G and R all fall, and H stays</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv2_shade.mp4" poster="images/anim_cv2_shade.jpg" muted playsinline preload="auto" aria-label="Dim the light: B, G and R all fall, and H stays"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="One grass pixel, written two ways: B, G, R on the left; H, S, V on the right."><b>01</b>Full light</li><li data-frame="1" data-t="3.100" title="Darken the photo. B, G and R all fall."><b>02</b>60% of the light</li><li data-frame="2" data-t="4.800" title="Darker again: B, G and R lose three quarters. H has not moved."><b>03</b>25% of the light</li><li data-frame="3" data-t="6.500" title="The change of light went into V alone. H, the colour itself, stayed at 41."><b>04</b>H stayed, V fell</li></ol><p class="filmcap" aria-live="polite">One grass pixel, written two ways: B, G, R on the left; H, S, V on the right.</p>
+<aside class="notes" data-h="d7583ae38447"><div class="notes-en"><p>What happens to our grass pixel when the light goes down? We make the photo darker in the computer by multiplying every number.</p> <ol><li>In full light it is B, G, R = 32, 117, 85, or H, S, V = 41, 185, 117.</li> <li>With 60 percent of the light, B, G and R all fall.</li> <li>With 25 percent, they have lost three quarters. H is still 41.</li> <li>In HSV only V fell. S moved by one step, from rounding.</li></ol> <p>So with B, G, R a change of light touches all three numbers. With HSV it goes into V, and the colour stays in H. That is the reason to use HSV when you look for something by its colour.</p> <p>This darkness is computed, so it is perfectly even. We test a real shadow in a moment.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>شو بيصير بـ pixel العشب تبعنا لما الضو يخفّ؟ بنعتّم الصورة بالكمبيوتر، بنضرب كل رقم بنسبة.</p> <ol><li>بالضو الكامل هو B, G, R = 32, 117, 85، أو H, S, V = 41, 185, 117.</li> <li>مع 60 بالمية من الضو، الـ B والـ G والـ R كلهم بينزلوا.</li> <li>مع 25 بالمية، بيكونوا خسروا ثلاث أرباعهم. والـ H لسّا 41.</li> <li>بالـ HSV بس الـ V نزل. الـ S تحرّك درجة وحدة، من التقريب.</li></ol> <p>يعني مع B, G, R، تغيير الضو بيلمس الثلاث أرقام. ومع HSV بيروح عالـ V، واللون بيضل بالـ H. عشان هيك بنستخدم HSV لما ندوّر على إشي من لونه.</p> <p>هاد التعتيم محسوب، يعني متساوي بكل مكان. وبعد شوي بنجرّب على ظل حقيقي.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>One hue range finds the grass as the light fades; a BGR range does not</h2>
+  <div class="figbox"><img src="images/inrange.png" alt="One hue range finds the grass as the light fades; a BGR range does not"></div>
+  <p class="say" data-click="1"><b>cv2.inRange</b>: white where all three numbers are in range.</p>
+<aside class="notes" data-h="b26446cbf70e"><div class="notes-en"><p>Now the whole lawn instead of one pixel. cv2.inRange(image, low, high) paints a pixel white when all three of its numbers lie inside the range, and black when not.</p> <p>We outlined the lawn by hand and count how much of it turns white. The orange range is in B, G, R, fitted to the grass in full light. The blue one is H from 35 to 85.</p> <p>In full light both find about the same, 86 and 83 percent. But look at the masks: the BGR range also paints 78 percent of everything else white, the water too. The hue range only 4.</p> <p>Then the light goes down. The orange bars fall to 0. The blue bars stay, still 82 at 25% light. The missing part is mostly soil and yellowish leaves, with a hue under 35.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هلأ العشب كلّه بدل pixel واحد. cv2.inRange(image, low, high) بيلوّن الـ pixel أبيض إذا الثلاث أرقام تبعونه جوّا المدى، وأسود إذا لأ.</p> <p>حدّدنا العشب بإيدنا وبنحسب قديش منه بيصير أبيض. المدى البرتقالي بالـ B, G, R، مزبّط على العشب بالضو الكامل. والأزرق هو H من 35 لـ 85.</p> <p>بالضو الكامل الثنين بيلاقوا تقريباً نفس الإشي، 86 و 83 بالمية. بس شوفوا الـ masks: مدى الـ BGR كمان بيلوّن أبيض 78 بالمية من كل إشي ثاني، حتى المي. ومدى الـ hue بس 4.</p> <p>بعدين الضو بيخفّ. الأعمدة البرتقالية بتنزل لـ 0. والزرقا بتضل محلّها، ولسّا 82 على 25% من الضو. اللي ناقص أغلبه تراب وورق مايل للأصفر، الـ hue تبعه تحت 35.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>A real shadow moves the hue too, so keep the range wide</h2>
+  <div class="figbox"><img src="images/shadow.png" alt="A real shadow moves the hue too, so keep the range wide"></div>
+  <p class="say" data-click="1">Grass found, out of 100. Photo: Acabashi, CC BY-SA 4.0</p>
+<aside class="notes" data-h="e4542c8e278a"><div class="notes-en"><p>So far we darkened the photo in the computer. This is a real shadow, and it does something new: the hue moves. The grass has a middle H of 33 in the sun and 66 in the shade. In the shade the grass is lit by the blue sky instead of the yellow sun, so its green turns bluer.</p> <p>Our range from before, 35 to 85, would find only 36 percent of the sunny grass here. We start it at 25 for this photo, and it finds 84 percent in the sun and 83 percent in the shade. The BGR range, fitted in the sun, finds 85 percent there and only 3 percent in the shade.</p> <p>The lesson: hue is much steadier than B, G, R, but it is not fixed. Look at the numbers in your own photos, in sun and in shade, before you choose a range.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>لحد هلأ كنّا نعتّم الصورة بالكمبيوتر. هاد ظل حقيقي، وبيعمل إشي جديد: الـ hue بيتحرّك. العشب الـ H تبعه بالنص 33 بالشمس و 66 بالظل. بالظل العشب بيوصله ضو السما الزرقا بدل الشمس الصفرا، فالأخضر تبعه بيصير مايل للأزرق.</p> <p>المدى اللي قبل، 35 لـ 85، هون بيلاقي بس 36 بالمية من العشب اللي بالشمس. فبهاي الصورة بنبلّش من 25، وبيلاقي 84 بالمية بالشمس و 83 بالمية بالظل. مدى الـ BGR، اللي مزبّط على الشمس، بيلاقي هناك 85 بالمية وبالظل بس 3 بالمية.</p> <p>الدرس: الـ hue أثبت بكثير من B, G, R، بس مش ثابت تماماً. شوف الأرقام بصورك إنت، بالشمس وبالظل، قبل ما تختار المدى.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>The eye sees green brightest, blue darkest</h2>
+  <div class="figbox"><img src="images/eye.png" alt="The eye sees green brightest, blue darkest"></div>
+  <p class="say" data-click="1">The same power of light at every wavelength. Data: CIE 1924</p>
+<aside class="notes" data-h="fa840420a8bd"><div class="notes-en"><p>Next we want one brightness number per pixel. The simple idea is the average of B, G and R. This chart shows why that is not how we see.</p> <p>The bottom axis is the wavelength of the light. The curve says how bright it looks to us when every light has exactly the same power. Its highest point is 1. Green, at 550, looks brightest: 0.99. Red, at 610, looks about half as bright: 0.50. Blue, at 450, is only 0.04.</p> <p>The curve is a standard from 1924, measured with many people in daylight. So a gray picture that counted the three colours equally would look wrong: blue things too bright, green things too dark. That is why green must count most and blue least when three numbers become one.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هلأ بدنا رقم واحد للسطوع لكل pixel. الفكرة السهلة هي معدّل الـ B و G و R. هاد الـ chart بيورجي ليش إحنا ما بنشوف هيك.</p> <p>المحور اللي تحت هو طول موجة الضو. والخط بيحكي قديش بيبيّن فاتح إلنا لما كل الأضواء إلها بالزبط نفس القوة. أعلى نقطة هي 1. الأخضر، عند 550، بيبيّن الأفتح: 0.99. الأحمر، عند 610، بيبيّن تقريباً نص هيك: 0.50. والأزرق، عند 450، بس 0.04.</p> <p>هالخط standard من سنة 1924، انقاس مع ناس كثير بضو النهار. يعني صورة رمادية بتحسب الثلاث ألوان بالتساوي رح تطلع غلط: الأشياء الزرقا فاتحة زيادة، والخضرا غامقة زيادة. عشان هيك الأخضر لازم ينحسب أكثر إشي والأزرق أقل إشي لما الثلاث أرقام يصيروا واحد.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>Gray is one weighted number per pixel: green counts most</h2>
+  <div class="figbox"><img src="images/gray.png" alt="Gray is one weighted number per pixel: green counts most"></div>
+  <p class="say" data-click="1">Box 2 of the coin counter: brightness only.</p>
+<aside class="notes" data-h="4b013aa3d1f9"><div class="notes-en"><p>Sometimes the colour does not help at all. The coins differ from the table in brightness, not in colour, so one number per pixel is enough. That is box 2 of the coin counter: cv2.cvtColor(image, cv2.COLOR_BGR2GRAY).</p> <p>The one number is a weighted sum, not a plain average. Green counts most, 0.587, then red, 0.299, and blue least, 0.114. The reason is our eyes: at the same strength, green light looks brightest to us and blue looks darkest.</p> <p>The line at the bottom is our grass pixel, B, G, R = 32, 117, 85. 0.299 times 85 plus 0.587 times 117 plus 0.114 times 32 is 98. The three weights add up to 1, so white stays white and black stays black.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>أحياناً اللون ما بيفيد أصلاً. القطع بتختلف عن الطاولة بالإضاءة، مش باللون، فرقم واحد لكل pixel بيكفّي. هاد المربع 2 بعدّاد القطع: cv2.cvtColor(image, cv2.COLOR_BGR2GRAY).</p> <p>هالرقم مجموع موزون، مش معدّل عادي. الأخضر وزنه الأكبر، 0.587، بعدين الأحمر، 0.299، والأزرق الأقل، 0.114. السبب عيوننا: بنفس القوة، الضو الأخضر بنشوفه الأفتح، والأزرق الأغمق.</p> <p>السطر اللي تحت هو pixel العشب تبعنا، B, G, R = 32, 117, 85. يعني 0.299 ضرب 85 زائد 0.587 ضرب 117 زائد 0.114 ضرب 32 بيطلع 98. والثلاث أوزان مجموعهم 1، فالأبيض بيضل أبيض والأسود بيضل أسود.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>Lab and YUV keep brightness in one number, chrominance in two</h2>
+  <div class="figbox"><img src="images/spaces.png" alt="Lab and YUV keep brightness in one number, chrominance in two"></div>
+  <p class="say" data-click="1">Chrominance: the colour part, without brightness. Video is stored in YUV. Sign: Dickelbers, CC BY-SA 3.0</p>
+<aside class="notes" data-h="01b64a19f0e0"><div class="notes-en"><p>Two more colour spaces, to recognise later. Both split a photo the same way: one number for brightness, two for colour. The pictures show the stop sign taken apart.</p> <p>In L*a*b*, L* is the brightness, a* runs from green to red, and b* from blue to yellow. In a* the sign is clearly red, and in b* the sky turns blue. It was designed so that equal steps in the numbers look like equal steps to the eye.</p> <p>In YUV, Y is the brightness (its name is luma) and U and V are the colour part, the chrominance: U is blue minus Y and V is red minus Y. Video files are stored in a form of this, because the colour pictures can be saved smaller and nobody notices.</p> <p>There is also CMYK, for the four inks of a printer. OpenCV has no ready conversion for it.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>كمان ثنين colour spaces، عشان تعرفوهم لما يمرّوا عليكم. الثنين بيقسموا الصورة بنفس الطريقة: رقم للإضاءة ورقمين للون. والصور بتورجي إشارة الـ stop مفصولة.</p> <p>بالـ L*a*b*، الـ L* هي الإضاءة، والـ a* من الأخضر للأحمر، والـ b* من الأزرق للأصفر. شوفوا الإشارة: بالـ a* واضح إنها حمرا، وبالـ b* السما بتطلع زرقا. النجوم جزء من الاسم. ومصمّم بحيث إنه نفس الفرق بالأرقام العين بتشوفه نفس الفرق.</p> <p>بالـ YUV، الـ Y هي الإضاءة، اسمها luma، والـ U والـ V هم اللون بدون الإضاءة، اسمهم chrominance: الـ U هي الأزرق ناقص Y، والـ V هي الأحمر ناقص Y. ملفات الفيديو بتتخزّن بشكل قريب من هاد، لأنه هيك صور اللون بتنحفظ أصغر وما حدا بيلاحظ.</p> <p>وفي كمان CMYK، للأربع أحبار تبعون الطابعة. OpenCV ما فيه تحويل جاهز إله.</p></div></aside>
+</section>
+
+<section class="slide" data-part="4">
+  <h2>Chrominance is a map of colours: U across, V up</h2>
+  <div class="aside">
+    <ol class="steps">
+      <li data-click="1"><span class="n">1</span><div><h3>The middle</h3><p>0, 0: no colour, only gray.</p></div></li>
+      <li data-click="2"><span class="n">2</span><div><h3>U, across</h3><p>right is bluer.</p></div></li>
+      <li data-click="3"><span class="n">3</span><div><h3>V, up</h3><p>up is redder.</p></div></li>
+      <li data-click="4"><span class="n">4</span><div><h3>The stop sign</h3><p>U −0.06, V +0.23: red.</p></div></li>
+    </ol>
+    <figure class="apic"><img src="images/uv.png" alt=""></figure>
+  </div>
+  <p class="say" data-click="5">All at one brightness, Y = 0.5. After Tonyle, Wikimedia Commons</p>
+<aside class="notes" data-h="5ff30277e078"><div class="notes-en"><p>Why do two numbers for the colour, the chrominance, help? Because two numbers are a place on a map. This is the map for YUV at one brightness.</p> <p>In the middle, at 0, 0, there is no colour, only gray. U goes across: to the right it gets bluer, to the left yellower. V goes up: higher is redder, lower is greener. The further from the middle, the stronger the colour.</p> <p>The red of our stop sign sits at U = −0.06 and V = +0.23, in the red part.</p> <p>Y, the brightness, is not on the map. Add the same number to B, G and R, and only Y changes: the place on the map stays. This V has nothing to do with the V of HSV. Lab has the same kind of map, with a* across from green to red and b* up from blue to yellow.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>ليش رقمين للون بيفيدوا؟ لأنه رقمين هم مكان على خريطة. هاي خريطة الـ YUV، كلها على نفس السطوع.</p> <p>بالنص، عند 0, 0، ما في لون، بس رمادي. الـ U بالعرض: عاليمين بيصير أزرق أكثر، وعاليسار أصفر أكثر. والـ V لفوق: كل ما طلعنا أحمر أكثر، وكل ما نزلنا أخضر أكثر. وكل ما بعدنا عن النص، اللون بيصير أقوى.</p> <p>الأحمر تبع إشارة قف عند U = −0.06 و V = +0.23، بالمنطقة الحمرا.</p> <p>الـ Y، السطوع، مش على الخريطة أصلاً. إذا زدنا نفس الرقم على B و G و R، بس الـ Y بيتغيّر، والمكان على الخريطة بيضل نفسه. وهاي الـ V ما إلها علاقة بالـ V تبعت الـ HSV. والـ Lab عنده نفس نوع الخريطة، الـ a* بالعرض من أخضر لأحمر، والـ b* لفوق من أزرق لأصفر.</p></div></aside>
+</section>
+
+<section class="slide check" data-part="4">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: which space for which job?</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>Find green grass in sun and in shade: BGR or HSV?</h3><p data-click="1">HSV, with one wide hue range.</p></div></li>
+    <li><span class="n">?</span><div><h3>Why can the coin counter drop the colour?</h3><p data-click="2">Coins differ from the table in brightness: one number is enough.</p></div></li>
+  </ol>
+<aside class="notes" data-h="c3404e320a18"><div class="notes-en"><p>Two questions about choosing the numbers for the job.</p> <p>To find grass in sun and in shade, use HSV with one hue range. In B, G, R all three numbers fall in the shade, and the range loses the grass. In a real shadow the hue moves a little too, so keep the range wide and check it on photos from both sun and shade.</p> <p>The coin counter can throw the colour away in box 2, because coins and table differ in brightness. One number per pixel keeps that difference. Chapter 4 then turns exactly this gray picture into black and white.</p> <p>Both answers have the same idea behind them: choose the numbers that show the difference you need, and forget the rest.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سؤالين عن اختيار الأرقام اللي بتناسب الشغلة.</p> <p>عشان تلاقي العشب بالشمس وبالظل، استخدم HSV مع مدى hue واحد. بالـ B, G, R الثلاث أرقام بينزلوا بالظل، والمدى بيضيّع العشب. وبالظل الحقيقي الـ hue كمان بيتحرّك شوي، فخلّي المدى واسع وجرّبه على صور بالشمس وبالظل.</p> <p>عدّاد القطع بيقدر يرمي اللون بالمربع 2، لأنه القطع والطاولة بيختلفوا بالإضاءة. ورقم واحد لكل pixel بيحافظ على هالفرق. وبعدها الفصل 4 بيحوّل هالصورة الرمادية بالزبط لأبيض وأسود.</p> <p>الجوابين وراهم نفس الفكرة: اختار الأرقام اللي بتبيّن الفرق اللي بدك إياه، وانسى الباقي.</p></div></aside>
+</section>
+
+<section class="slide" data-part="4">
+  <div style="position:absolute;right:56px;top:235px;width:340px"><img src="images/coins_plain.jpg" alt="the coins, still without a box around any of them" style="width:100%;display:block;border-radius:8px"></div>
+  <h2>What we can do now, and what is next</h2>
+  <ol style="max-width:620px" class="steps key">
+    <li data-click="1"><span class="n">1</span><div><h3>We can read a photo</h3><p>array, pixel, channels, colour spaces</p></div></li>
+    <li data-click="2"><span class="n">2</span><div><h3>Still fails: changing it</h3><p>we cannot crop, draw or move, so no coin has a box</p></div></li>
+    <li data-click="3"><span class="n">3</span><div><h3>Next: chapter 3</h3><p>the OpenCV toolbox</p></div></li>
+    <li data-click="4"><span class="n">4</span><div><h3>Practise</h3><p>tasks/chapter_2, tasks 1 to 4</p></div></li>
+  </ol>
+<aside class="notes" data-h="e84ef2c1ab4c"><div class="notes-en"><p>We can now read a photo. A file becomes an array, height by width by 3. image[y, x] gives one pixel, in the order blue, green, red. We can take the three channels apart and put them back, and we can choose other numbers when the light is a problem.</p> <p>What still fails: we only look. The coins still have no boxes around them, because we cannot cut out a part of a photo, draw on it, or move it.</p> <p>Chapter 3 fixes that. Because a photo is an array, changing it means writing new numbers into some of its cells.</p> <p>The four tasks of this chapter follow its four parts. In the last two you find the colour of a real shirt, which is a first step towards the final project.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هلأ بنقدر نقرأ صورة. الملف بيصير array، الطول في العرض في 3. وimage[y, x] بيعطي pixel واحد، بترتيب أزرق، أخضر، أحمر. بنقدر نفصل الثلاث channels ونرجّعهم، وبنقدر نختار أرقام ثانية لما الضو يكون مشكلة.</p> <p>شو لسّا ما بيزبط: إحنا بس بنتفرّج. القطع لسّا ما حواليها boxes، لأنه ما بنقدر نقصّ جزء من الصورة، أو نرسم عليها، أو نحرّكها.</p> <p>الفصل 3 بيحلّها. بما إنه الصورة array، تغييرها يعني نكتب أرقام جديدة بشوية من خاناتها.</p> <p>الأربع tasks تبعون هالفصل ماشيين مع أجزاءه الأربعة. وبآخر ثنتين بتلاقي لون قميص حقيقي، وهاي أول خطوة للمشروع النهائي.</p></div></aside>
+</section>
+
+<section class="slide cheatsheet" data-part="4">
+<style>.cheatsheet .cs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}.cheatsheet .cs figure{margin:0;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:#fff}body.dark .cheatsheet .cs figure{background:var(--panel)}.cheatsheet .cs img{display:block;background:#fff}.cheatsheet .cs figcaption{padding:5px 8px 7px;font-size:14px;line-height:1.28}.cheatsheet .cs b{display:block;font-size:15px;color:var(--ink)}.cheatsheet .cs span{display:block;color:var(--ink)}.cheatsheet .cs em{display:block;color:var(--accent-t);font-style:normal}</style>  <h2>Chapter 2 on one page: how to read a photo</h2>
+  <p class="sub">Six calls, in the order we met them.</p>
+
+  <div class="cs">
+    <figure><img src="images/sheet_read.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>cv2.imread(file)</b><span>an array: height, width, 3</span><em>Use: the first line of every script</em></figcaption></figure>
+    <figure><img src="images/sheet_pixel.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>image[y, x]</b><span>one pixel: [B, G, R]</span><em>Use: check a value; row first</em></figcaption></figure>
+    <figure><img src="images/sheet_split.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>cv2.split, cv2.merge</b><span>three channels, and back</span><em>Use: look at one colour</em></figcaption></figure>
+    <figure><img src="images/sheet_rgb.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>cv2.COLOR_BGR2RGB</b><span>swaps red and blue</span><em>Use: before every plt.imshow</em></figcaption></figure>
+    <figure><img src="images/sheet_hue.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>HSV + cv2.inRange</b><span>a mask from a range of hues</span><em>Use: find a colour in sun and shade</em></figcaption></figure>
+    <figure><img src="images/sheet_gray.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>cv2.COLOR_BGR2GRAY</b><span>one brightness per pixel</span><em>Use: when colour does not matter</em></figcaption></figure>
+  </div>
+<aside class="notes" data-h="8bc056919a81"><div class="notes-en"><p>The whole chapter on one page, in the order we learned it.</p> <ol><li>cv2.imread turns a file into an array: height, width, 3.</li> <li>image[y, x] reads one pixel, with the row first.</li> <li>cv2.split and cv2.merge take the three channels apart and put them back.</li> <li>COLOR_BGR2RGB belongs before every plt.imshow, or red and blue change places.</li> <li>HSV with cv2.inRange finds a thing by its colour, also when the light changes.</li> <li>COLOR_BGR2GRAY keeps only the brightness, which is all the coin counter needs.</li></ol> <p>Each small picture was made with the call written under it, on the photos of this chapter. The page is also saved as an image, cheatsheet.png, next to the slides, so you can keep it open while you work on the tasks.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الفصل كلّه بصفحة وحدة، بنفس الترتيب اللي تعلّمناه.</p> <ol><li>cv2.imread بيحوّل الملف لـ array: طول، عرض، 3.</li> <li>image[y, x] بيقرأ pixel واحد، والصف أول.</li> <li>cv2.split و cv2.merge بيفصلوا الثلاث channels وبيرجّعوهم.</li> <li>COLOR_BGR2RGB لازم قبل كل plt.imshow، وإلا الأحمر والأزرق بيبدّلوا مكان بعض.</li> <li>HSV مع cv2.inRange بيلاقوا الإشي من لونه، حتى لما الضو يتغيّر.</li> <li>COLOR_BGR2GRAY بيخلّي بس الإضاءة، وهاد كل اللي بيحتاجه عدّاد القطع.</li></ol> <p>كل صورة صغيرة معمولة بالدالة المكتوبة تحتها، على صور هالفصل. والصفحة محفوظة كمان كصورة، cheatsheet.png، جنب السلايدات، عشان تخلّوها مفتوحة وإنتو بتحلّوا الـ tasks.</p></div></aside>
 </section>
 </div>
 
 <div id="bar"></div>
-<div id="hint">&rarr; next &middot; d draw &middot; b board &middot; g grid &middot; ? all keys</div>
+<div id="hint">&rarr; next &middot; a all &middot; d draw &middot; b board &middot; g grid &middot; ? all keys</div>
 <canvas id="wb"></canvas>
 <div id="wbar">
   <button data-c="#e5484d" style="--c:#e5484d" title="red (1)"></button>
@@ -222,12 +908,17 @@ body.grid #bar{display:none}
   <button data-a="close" title="stop drawing (Esc)">done</button>
 </div>
 <div id="help"><table>
-<tr><td>&rarr; space</td><td>next slide</td></tr>
+<tr><td>&rarr; space</td><td>next step, then the next slide</td></tr>
+<tr><td>a</td><td>reveal the whole slide at once</td></tr>
+<tr><td>k</td><td>film: play / pause (or click it); the arrows move step by step, a step number jumps</td></tr>
+<tr><td>z</td><td>film: zoom it to the whole screen (or double-click it, or its zoom button); z or Esc comes back</td></tr>
 <tr><td>&larr;</td><td>previous</td></tr>
 <tr><td>1 &ndash; 4</td><td>jump to that part</td></tr>
 <tr><td>g</td><td>see every slide at once</td></tr>
 <tr><td>f</td><td>fullscreen</td></tr>
 <tr><td>p</td><td>print, one slide per page</td></tr>
+<tr class="gap"><td>m</td><td>stop / start the motion (or the button, bottom left)</td></tr>
+<tr><td>r</td><td>replay this slide's animation</td></tr>
 <tr class="gap"><td>d</td><td>draw on the slide (again, or Esc, to stop)</td></tr>
 <tr><td>b</td><td>blank whiteboard over this slide</td></tr>
 <tr><td>1 &ndash; 5</td><td>while drawing: pick a colour</td></tr>
@@ -255,12 +946,74 @@ const firstOfPart = {};
 slides.forEach((sl, k) => { const p = sl.dataset.part; if (p && !(p in firstOfPart)) firstOfPart[p] = k; });
 
 let i = 0;
+/* how many reveals a slide has, and where each one is up to. A slide with none behaves
+   exactly as it did before: one arrow press moves on. */
+const REVEAL = document.body.classList.contains('dark');   // the NLP decks; the CV decks land whole
+const steps = slides.map(s => REVEAL ? Math.max(0, ...[...s.querySelectorAll('[data-click],[data-play],[data-frame]')]
+                                                    .map(e => +(e.dataset.click || e.dataset.play || e.dataset.frame) || 0)) : 0);
+const at = slides.map(() => 0);
+
+function reveal() {
+  const s = slides[i], k = at[i];
+  s.querySelectorAll('[data-click]').forEach(e => {
+    const n = +e.dataset.click || 0;
+    e.classList.toggle('shown', n <= k);
+    e.classList.toggle('now', n === k && k < steps[i]);   // mark the newest, until the slide is whole
+  });
+  const frames = [...s.querySelectorAll('[data-frame]')];
+  frames.forEach((frame, n) => {
+    const current = n === Math.min(k, frames.length - 1);
+    frame.classList.toggle('current', current);
+    // display:none also hides inactive frames from the accessibility tree.
+  });
+  // a film with steps: one step forward plays on to that step and holds; any other move jumps there
+  s.querySelectorAll('.film video').forEach(v => {
+    const chips = [...s.querySelectorAll('.filmsteps [data-frame]')];
+    if (!chips.length) return;
+    const j = Math.min(k, chips.length - 1), t = +chips[j].dataset.t;
+    const cap = s.querySelector('.filmcap'); if (cap) cap.textContent = chips[j].title;
+    if (v._step === j) return;
+    const forward = v._step !== undefined && j === v._step + 1;
+    if (forward && v._stop != null && !v.paused) v.currentTime = v._stop;   // pressed again mid-step: finish it at once
+    v._step = j; v._stop = t;
+    if (forward) { const p = v.play(); if (p) p.catch(() => {}); }
+    else { v._stop = null; v.pause(); try { v.currentTime = t; } catch (e) {} }
+  });
+  // a figure is already on screen; the arrow starts it, and going back rewinds it
+  s.querySelectorAll('video[data-play]').forEach(v => {
+    if ((+v.dataset.play || 1) <= k) { const p = v.play(); if (p) p.catch(() => {}); }
+    else { v.pause(); try { v.currentTime = 0; } catch (e) {} }
+  });
+}
+
+function step(d) {                              // right/left: through a slide's reveals, then on
+  if (d > 0 && at[i] < steps[i]) { at[i]++; reveal(); return; }
+  if (d < 0 && at[i] > 0) { at[i]--; reveal(); return; }
+  show(i + d);
+}
+
+// a film can be zoomed: its whole slide fills the screen; z, a double-click or the corner button; z or Esc comes back
+document.querySelectorAll('.film .frames').forEach(f => (f.querySelector('.slot3d') || f).insertAdjacentHTML('beforeend',
+  '<button class="filmzoom" type="button" title="zoom the film to the whole screen (z or double-click; z or Esc to come back)">&#x2922; zoom</button>'));
+function zoom() {
+  if (document.fullscreenElement) { document.exitFullscreen?.(); return; }
+  if (slides[i].classList.contains('film')) slides[i].requestFullscreen?.();
+}
+document.addEventListener('fullscreenchange', () => {   // the corner button says which way it goes
+  const zoomed = document.fullscreenElement && document.fullscreenElement.classList.contains('film');
+  document.querySelectorAll('.filmzoom').forEach(b => { b.innerHTML = zoomed ? '&#x2921; back' : '&#x2922; zoom'; });
+});
+
 function show(n, keepGrid) {
+  const fs = document.fullscreenElement;            // leaving a zoomed film: back to the deck first
+  if (fs && fs.classList.contains('slide') && fs !== slides[Math.max(0, Math.min(slides.length - 1, n))]) document.exitFullscreen?.();
   i = Math.max(0, Math.min(slides.length - 1, n));
   slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  at[i] = steps[i] && at[i] === 0 ? 0 : at[i];
   document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
   if (!keepGrid) document.body.classList.remove('grid');
   history.replaceState(null, '', i ? '#' + (i + 1) : location.pathname);
+  reveal();
   paint();
 }
 
@@ -363,8 +1116,11 @@ addEventListener('keydown', e => {
     return;
   }
   if (firstOfPart[k] !== undefined) { show(firstOfPart[k]); return; }
-  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { show(i + 1); e.preventDefault(); }
-  else if (k === 'ArrowLeft' || k === 'PageUp') show(i - 1);
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { step(1); e.preventDefault(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') step(-1);
+  else if (k === 'a') { at[i] = steps[i]; reveal(); }        // show the whole slide at once
+  else if (k === 'k') slides[i].querySelectorAll('.film video').forEach(pause);
+  else if (k === 'z') zoom();                                 // outside drawing; while drawing, z is undo
   else if (k === 'Home') show(0);
   else if (k === 'End') show(slides.length - 1);
   else if (k === 'f') document.documentElement.requestFullscreen?.();
@@ -374,8 +1130,29 @@ addEventListener('keydown', e => {
 /* ---- clicks: never turn the page. The keyboard is the only way to change slides,
    so drawing on a slide or pointing at it cannot skip it. Clicks still follow a
    link and pick a slide in the grid. ------------------------------------------ */
+// a film: a click on it, or k, pauses and resumes; it plays where it stopped, or from the start once ended
+function pause(v) { v._stop = null; if (v.paused) { const p = v.play(); if (p) p.catch(() => {}); } else v.pause(); }
+// while a film plays: hold at the step it is heading for, and light the chip of the step it is in
+(function watch() {
+  document.querySelectorAll('.slide.on.film video').forEach(v => {
+    if (v.paused) return;
+    if (v._stop != null && v.currentTime >= v._stop) { v.pause(); v.currentTime = v._stop; v._stop = null; return; }
+    if (v._stop != null) return;
+    const s = v.closest('.slide'), chips = [...s.querySelectorAll('.filmsteps [data-frame]')];
+    let j = 0; chips.forEach((c, n) => { if (v.currentTime >= +c.dataset.t) j = n; });
+    if (chips.length && j !== v._step) { v._step = j; at[i] = j; reveal(); }
+  });
+  requestAnimationFrame(watch);
+})();
+
 addEventListener('click', e => {
   if (drawing || e.target.closest('#wbar')) return;
+  const grid = document.body.classList.contains('grid');
+  const chip = !grid && e.target.closest('.filmsteps [data-frame]');
+  if (chip) { at[i] = +chip.dataset.frame; reveal(); return; }
+  if (!grid && e.target.closest('.filmzoom')) { zoom(); return; }
+  const film = !grid && e.target.closest('.film video');
+  if (film) { pause(film); return; }
   if (help.classList.contains('on')) { help.classList.remove('on'); return; }
   if (document.body.classList.contains('grid')) {
     const sl = e.target.closest('.slide');
@@ -384,14 +1161,249 @@ addEventListener('click', e => {
   }
   const link = e.target.closest('a');
   if (link) {
-    if (link.hash && link.hash.length > 1) { show(parseInt(link.hash.slice(1)) - 1); e.preventDefault(); }
+    const localSlide = /^#([1-9]\d*)$/.exec(link.getAttribute('href') || '');
+    if (localSlide) { show(Number(localSlide[1]) - 1); e.preventDefault(); }
     return;
   }
 });
 
+addEventListener('dblclick', e => {                  // the two clicks play and pause again, so only the zoom stays
+  if (!drawing && !document.body.classList.contains('grid') && e.target.closest('.film video')) zoom();
+});
+
 addEventListener('resize', size);
 size();
+/* the slide fills the window, whatever the window is, keeping 1120:630 */
+function fit() {
+  const pad = innerWidth < 700 ? 0 : 24;          // a little air, except on a phone
+  const s = Math.min((innerWidth - pad) / 1120, (innerHeight - pad) / 630);
+  document.documentElement.style.setProperty('--scale', s.toFixed(4));
+}
+addEventListener('resize', fit);
+fit();
+
 show(parseInt(location.hash.slice(1)) - 1 || 0);
 </script>
+<!-- deck_extras.html: added by deck.build() only to decks that use speaker notes or big type (the GenAI decks).
+     n: the notes drawer. s: the speaker window (this slide's notes, the next slide, a timer; arrows there turn the
+     deck's pages too). body.big: the larger type, so nothing reads under ~32 px on a 1920 screen. -->
+<style>
+.slide aside.notes{display:none}
+#notesbox{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:42vh;overflow:auto;display:none;
+  background:#16242e;color:#f4efe6;font:400 20px/1.5 Inter,'Noto Sans Arabic',system-ui,sans-serif;padding:16px 26px 20px}
+body.notes-on #notesbox{display:block}
+#notesbox strong{color:#f6b26b}
+/* bilingual notes: English left, Arabic right, so both fit the drawer without scrolling */
+body.notes-on #notesbox:has(.notes-ar){display:flex;gap:30px;align-items:flex-start}
+#notesbox .notes-en,#notesbox .notes-ar{flex:1 1 0;min-width:0}
+#notesbox .notes-ar{border-left:1px solid rgba(244,239,230,.22);padding-left:28px;line-height:1.7}
+
+/* a 3D still with HTML labels (deck.scene3d) */
+.slide.scene3d.on{display:flex;flex-direction:column}
+.scene3d .sc{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:24px}
+.scene3d .slot{position:relative;height:100%;max-height:410px;aspect-ratio:var(--ar);max-width:100%}
+.scene3d .sc.withside .slot{max-width:66%}
+.scene3d .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.slot3d .lbl,.scene3d .lbl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;z-index:2;
+  font:600 19px/1.2 Inter,'Noto Sans Arabic',system-ui,sans-serif;color:var(--ink,#16242e);
+  background:rgba(251,248,242,.9);padding:1px 6px;border-radius:4px}
+.slot3d .lbl.l,.scene3d .lbl.l{transform:translate(-100%,-50%)} .slot3d .lbl.r,.scene3d .lbl.r{transform:translate(0,-50%)}
+.slot3d .lbl.up,.scene3d .lbl.up{transform:translate(-50%,-100%)} .slot3d .lbl.dn,.scene3d .lbl.dn{transform:translate(-50%,0)}
+.slot3d .lbl.big,.scene3d .lbl.big{font-size:22px}
+.slot3d .lbl .hi,.scene3d .lbl .hi{background:#f6d58a;padding:0 4px;border-radius:3px}
+.slot3d .lbl .ar,.scene3d .lbl .ar,.scene3d .ar{font-family:'Noto Sans Arabic',Inter,sans-serif;direction:rtl;unicode-bidi:isolate}
+.scene3d .scside{flex:0 0 30%;display:flex;flex-direction:column;gap:12px;font-size:19px;line-height:1.45}
+.scene3d .scside b{color:var(--accent)}
+
+/* a 3D animation with HTML labels (courses/genai/stills.anim): the film runtime plays it step by step and holds;
+   a label shows once its part has arrived (data-t0) and until it is replaced (data-t1) */
+.film .frames:has(.slot3d){container-type:size;overflow:visible}   /* a label near the edge may spill, never be cut */
+.film .frames:has(.slot3d) .filmzoom{top:auto;bottom:3px;right:3px}   /* clips start their Arabic at the top right */
+.slot3d{position:absolute;inset:0;margin:auto;aspect-ratio:var(--ar);width:min(100cqw,calc(100cqh * var(--arn)));height:auto}
+.slot3d .lbl{opacity:0;transition:opacity .35s}
+.slot3d .lbl.on{opacity:1}
+body.grid .slot3d .lbl.fin{opacity:1}
+@media print{.slot3d .lbl.fin{opacity:1}}
+body.big .slide.film:has(.slot3d) p.filmcap{font-size:19px;line-height:1.4}
+body.big .slide.film:has(.slot3d) .filmsteps li{font-size:18px}
+
+/* big type: canvas px (the 1120-wide slide is shown about 1.7x on a 1920 screen). Narrow margins: the picture gets the
+   room, and every slide starts at the same left edge */
+body.big .slide{padding:56px 48px 34px}
+body.big .axis,body.big footer{left:48px;right:48px}
+body.big .axis{top:14px}
+body.big.dark h2{font-size:36px;line-height:1.15;margin-bottom:14px}
+body.big.dark h2:has(+ .sub){margin-bottom:9px}
+/* a clip draws its own white panel: the border goes on it, not on the box around it */
+body.big .film .frames:has(.slot3d){background:none;border:0}
+body.big .film .slot3d,body.big .film .slot3d video{border-radius:8px}
+body.big .film .slot3d{box-shadow:0 0 0 1px var(--rule)}
+body.big.dark .divider h2{font-size:50px;margin-bottom:16px}
+body.big.dark .divider .lead,body.big.dark .divider p.lead{font-size:24px;line-height:1.4}
+body.big.dark .glossary .gl b{font-size:20px} body.big.dark .glossary .gl p{font-size:17px}
+body.big.dark .slide.film .filmsteps li b{font-size:15px}
+body.big.dark .worked p,body.big.dark .col > p:not(.fx),body.big.dark .aside > div > p:not(.fx){font-size:19px;margin-bottom:6px}
+/* a card's picture is seen whole, and its credit stands under it instead of covering it */
+body.big .cards .card .cpic{height:auto;overflow:visible;background:none;margin-bottom:8px}
+body.big .cards .card .cpic img{height:228px;border-radius:6px;background:#fff}
+body.big .cards:has(.card:nth-child(4)) .cpic img{height:168px}
+body.big .cards .card .cpic figcaption{position:static;background:none;color:var(--quiet);padding:3px 0 0;white-space:normal}
+/* the questions are the slide: big enough to answer from the back row */
+body.big.dark .check .steps li{padding-bottom:20px}
+body.big.dark .check .steps li h3{font-size:26px;line-height:1.3}
+body.big.dark .check .steps li p{font-size:22px;color:var(--teal-t)}
+body.big.dark .check .steps li .n{font-size:22px}
+body.big.dark .slide > p.sub,body.big.dark p,body.big.dark .tag{font-size:20px}
+body.big.dark .define{font-size:20px}
+body.big.dark .slide:not(.pic) > .say{font-size:20px}
+body.big.dark table.t td,body.big.dark table.t th{font-size:19px}
+body.big.dark .cards .card h3,body.big.dark .compare .cmp h3,body.big.dark .steps li h3{font-size:22px}
+body.big.dark .cards .card p,body.big.dark .compare .cmp p,body.big.dark .steps li p{font-size:19px}
+body.big.dark .fx{font-size:26px}
+body.big.dark code,body.big.dark pre{font-size:16px}
+body.big .slide.film .filmsteps li,body.big .slide.film .filmsteps:has(li:nth-child(6)) li{font-size:17px;line-height:1.3}
+body.big .slide.film p.filmcap{font-size:17px}
+body.big .slide.film p.say{font-size:20px}
+@media print{#notesbox{display:none!important}}
+/* the black page (theme="dark", the owner's choice of 2026-12-22): film frames, clips and .panel stay white, so the words
+   inside them use the ink colours of the light theme; Inter, like the words in the pictures */
+body.dark.big:not(.paper){--serif:Inter,'Noto Sans Arabic',Carlito,"Segoe UI",system-ui,sans-serif}
+body.dark:not(.paper) .slot3d,body.dark:not(.paper) .scene3d,body.dark:not(.paper) .panel,.engine .t,.lv .p,.sym>div{
+  --field:#FBF8F2;--panel:#FFFFFF;--panel2:#F5F0E6;--cell:#EFEAE0;--rule:#E2DACB;--ink:#2B3550;--white:#1F2A44;--quiet:#5B6478;
+  --dim:#667085;--teal:#008E8C;--amber:#DD6227;--green:#3F8F4E;--red:#8E2148;--purple:#6F4BA8;--rose:#8E2148;--teal-t:#0B6E70;
+  --amber-t:#B4541F;--green-t:#2F7A3E;--purple-t:#6F4BA8;--rose-t:#8E2148;color:var(--ink)}
+body.dark.big:not(.paper) .slide img{border-radius:10px}
+body.dark:not(.paper) .filmsteps li.current{color:#101010;font-weight:600}   /* the bright chip: dark words, 6:1 or more */
+/* photographs behind or beside the words (photo.py) */
+.ph{position:absolute;z-index:0;overflow:hidden;margin:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;border-radius:0!important}
+.ph.full{inset:0}.ph.full:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,8,8,.93) 0%,rgba(8,8,8,.72) 48%,rgba(8,8,8,.12) 100%)}
+.ph.side{top:0;right:0;bottom:0;width:50%}.ph.side:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#121212 0%,rgba(18,18,18,0) 22%)}
+.cr{position:absolute;right:12px;bottom:10px;z-index:3;font:500 14px/1.2 Inter,sans-serif;color:#fff;background:rgba(0,0,0,.68);padding:4px 8px;border-radius:5px}
+.haspic>*:not(.ph):not(.cr):not(.notes):not(style):not(footer):not(.axis){position:relative;z-index:1}
+.haspic>footer,.haspic>.axis{z-index:1}
+.haspic>footer span{background:rgba(0,0,0,.6);color:#e8e8e8;padding:3px 9px;border-radius:5px}
+.divider.haspic>p,.divider.haspic>h2,.divider.haspic>.chips{max-width:470px}
+.ph.full~.cr{bottom:auto;top:12px}
+</style>
+<div id="notesbox" aria-live="polite"></div>
+<script>
+(() => {
+  const box = document.getElementById('notesbox');
+  const notesOf = s => { const a = s && s.querySelector('aside.notes'); return a ? a.innerHTML : ''; };
+  const titleOf = s => s ? ((s.querySelector('h1,h2') || {}).textContent || '').trim() : '';
+  window.__deck = {                          // what the speaker window reads (it is opened from here, so file:// works)
+    get i() { return i; }, n: slides.length, step: d => step(d),
+    notes: k => notesOf(slides[k]), title: k => titleOf(slides[k]),
+  };
+  (function labels3d() {                     // an animation's labels follow its video's time
+    document.querySelectorAll('.slide.on .slot3d').forEach(s => {
+      const t = s.querySelector('video').currentTime + 0.04;
+      s.querySelectorAll('.lbl').forEach(l => l.classList.toggle('on', t >= +l.dataset.t0 && t < +(l.dataset.t1 || 1e9)));
+    });
+    requestAnimationFrame(labels3d);
+  })();
+  let last = -1;
+  setInterval(() => { if (i !== last) { last = i; box.innerHTML = notesOf(slides[i]) || '<em>no notes for this slide</em>'; } }, 150);
+  const PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Speaker notes</title><style>
+    body{margin:0;background:#16242e;color:#f4efe6;font:400 24px/1.55 Inter,'Noto Sans Arabic',system-ui,sans-serif}
+    header{display:flex;gap:24px;align-items:baseline;padding:14px 26px;background:#0f1a22;font-size:18px;color:#c9c2b5}
+    header b{color:#f4efe6;font-size:22px} #t{margin-left:auto;font-variant-numeric:tabular-nums;font-size:26px;color:#f6b26b}
+    main{padding:18px 30px 90px} main strong{color:#f6b26b}
+    #m:has(.notes-ar){display:flex;gap:32px;align-items:flex-start} #m .notes-en,#m .notes-ar{flex:1 1 0;min-width:0}
+    #m .notes-ar{border-left:1px solid rgba(244,239,230,.22);padding-left:30px;line-height:1.7} #next{position:fixed;bottom:0;left:0;right:0;padding:12px 26px;
+    background:#0f1a22;font-size:18px;color:#c9c2b5} #next b{color:#f4efe6} button{font:inherit;font-size:16px;margin-left:8px}
+    </style></head><body><header><b id="c"></b><span id="h"></span><span id="t">0:00</span>
+    <button id="p">&larr;</button><button id="n">&rarr;</button><button id="r">reset timer</button></header>
+    <main id="m"></main><div id="next"></div><script>
+    const d = () => opener && opener.__deck; let t0 = Date.now(), seen = -1;
+    function tick() { const D = d(); if (!D) return;
+      if (D.i !== seen) { seen = D.i; document.getElementById('c').textContent = (D.i + 1) + ' / ' + D.n;
+        document.getElementById('h').textContent = D.title(D.i); document.getElementById('m').innerHTML = D.notes(D.i) || '<em>no notes</em>';
+        document.getElementById('next').innerHTML = 'Next: <b>' + (D.i + 1 < D.n ? D.title(D.i + 1) : '(the end)') + '</b>'; }
+      const s = Math.floor((Date.now() - t0) / 1000); document.getElementById('t').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+    setInterval(tick, 200);
+    document.getElementById('p').onclick = () => d() && d().step(-1); document.getElementById('n').onclick = () => d() && d().step(1);
+    document.getElementById('r').onclick = () => t0 = Date.now();
+    addEventListener('keydown', e => { if (!d()) return; if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { d().step(1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') d().step(-1); });
+    <\/script></body></html>`;
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'n') document.body.classList.toggle('notes-on');
+    else if (e.key === 's') { const w = open('', 'qafza-speaker', 'width=980,height=680');
+      if (w) { w.document.open(); w.document.write(PAGE); w.document.close(); } }
+  });
+  const help = document.querySelector('#help table');      // list the two keys in the ? help
+  if (help) help.insertAdjacentHTML('afterbegin', '<tr><td>n</td><td>speaker notes for this slide</td></tr>' +
+                                                  '<tr><td>s</td><td>speaker window: notes, next slide, timer</td></tr>');
+})();
+</script>
+<!-- deck-runtime -->
+<!-- written by slides_kit/motion.py: re-run it instead of editing this block -->
+<style>
+@media screen { html body:not(.grid) .slide { transform: scale(var(--fit, 1)); transform-origin: center } }
+#motion { position: fixed; left: 14px; bottom: 8px; z-index: 25; font: 12px/1 "DejaVu Sans Mono", ui-monospace, monospace;
+  color: #c9d4da; background: rgba(13, 21, 25, .8); border: 1px solid #3a4a53; border-radius: 14px;
+  padding: 6px 12px; cursor: pointer }
+#motion:hover, #motion:focus-visible { color: #fff; border-color: #6d8795; outline: none }
+body.grid #motion { display: none }
+@media print { #motion { display: none } }
+</style>
+<button id="motion" type="button"></button>
+<script>
+(() => {
+  // the slide is laid out at 1120 x 630 and scaled to fill the screen, up as well as down
+  const fit = () => document.documentElement.style.setProperty('--fit', Math.min(innerWidth / 1120, innerHeight / 630) * .96);
+  addEventListener('resize', fit); fit();
+
+  const btn = document.getElementById('motion');
+  let on = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try { const saved = localStorage.getItem('deck-motion'); if (saved) on = saved === 'on'; } catch (e) {}
+  const here = () => document.querySelector('.slide.on');
+  const vids = s => s ? [...s.querySelectorAll('video')] : [];
+  const play = v => { const p = v.play(); if (p) p.catch(() => {}); };
+
+  // arriving: an animation starts from its first step; with motion stopped, show the finished picture
+  function arrive(slide) {
+    document.querySelectorAll('video').forEach(v => { if (!slide.contains(v)) v.pause(); });
+    // a figure with data-play belongs to the deck's own arrow. Touching it here would undo
+    // what reveal() just did, because this observer fires after show() has already run.
+    vids(slide).forEach(v => {
+      if (v.dataset.play) return;
+      if (on) { v.currentTime = 0; play(v); } else { v.pause(); v.load(); }
+    });
+  }
+  function label() {
+    btn.textContent = on ? '\u275a\u275a  stop motion  (m)' : '\u25b6  start motion  (m)';
+    btn.setAttribute('aria-pressed', String(!on));
+  }
+  function toggle() {                       // stops where it is, and starts again from there
+    on = !on;
+    try { localStorage.setItem('deck-motion', on ? 'on' : 'off'); } catch (e) {}
+    vids(here()).forEach(v => on ? play(v) : v.pause());
+    label();
+  }
+  function replay() { vids(here()).forEach(v => { v.currentTime = 0; play(v); }); }
+
+  new MutationObserver(list => list.forEach(m => {
+    const t = m.target;
+    if (t.classList.contains('slide') && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) arrive(t);
+  })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(input|textarea)$/i.test(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (k !== 'm' && k !== 'r') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    k === 'm' ? toggle() : replay();
+  }, true);
+  btn.addEventListener('click', e => { e.stopPropagation(); toggle(); btn.blur(); });
+
+  label();
+  if (here()) arrive(here());
+})();
+</script>
+<!-- /deck-runtime -->
 </body>
 </html>

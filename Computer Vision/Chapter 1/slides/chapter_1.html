@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 1, Introduction to Computer Vision</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Arabic:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 :root{
   --field:#f7f8f9; --rule:#dfe5e8; --ink:#16242e; --quiet:#5a6b76;
@@ -27,13 +27,13 @@ body{margin:0;background:#0d1519;color:var(--ink);font-family:var(--serif);overf
 
 /* a slide that is one figure: the figure carries its own title */
 .slide.pic{justify-content:flex-start;padding-top:60px}
-.slide.pic img{width:960px;max-width:100%;height:auto;max-height:452px;object-fit:contain;
+.slide.pic img,.slide.pic video{width:960px;max-width:100%;height:auto;max-height:452px;object-fit:contain;
   margin:0 auto;display:block;border:0}
 .say{font-size:20px;line-height:1.5;color:var(--ink);margin:14px auto 0;max-width:62ch;text-align:center}
 .say b{font-weight:600}
 
 .axis{position:absolute;top:24px;left:72px;right:72px;height:20px;display:flex;
-  align-items:flex-start;font-family:var(--mono);font-size:12px;color:var(--quiet)}
+  align-items:flex-start;font-family:var(--mono);font-size:14px;color:var(--quiet)}
 .axis .bar{position:absolute;left:0;right:0;top:9px;height:1px;background:var(--rule)}
 .axis span{position:relative;width:2.2em;text-align:center;padding-top:14px}
 .axis span::before{content:"";position:absolute;top:5px;left:50%;width:1px;height:5px;background:var(--rule)}
@@ -55,12 +55,91 @@ code{font-family:var(--mono);font-size:.85em;background:rgba(22,36,46,.06);paddi
 .toc a i{font-family:var(--mono);font-size:15px;font-style:normal;color:var(--mark);width:1.4em}
 .toc a b{font-weight:600;color:var(--ink)}
 .toc a code{font-size:14px}
+.toc.long a{padding:7px 4px;font-size:19px}   /* eight parts and a closing line do not fit at the usual spacing */
 
 table.t{border-collapse:collapse;width:100%;font-size:18px}
 table.t th{text-align:left;font-weight:600;color:var(--ink);border-bottom:1px solid var(--ink);padding:0 16px 8px 0;font-size:16px}
 table.t td{padding:9px 16px 9px 0;border-bottom:1px solid var(--rule);color:var(--quiet);vertical-align:top;line-height:1.4}
 table.t td:first-child{font-family:var(--mono);font-size:15px;color:var(--mark);white-space:nowrap}
 table.t td b{color:var(--ink);font-weight:600}
+
+/* ---- the shapes a lecture needs beyond a table ------------------------------------
+   A part opener, a row of cards, numbered steps, columns set against each other, a
+   formula with its terms named, and a worked example read left to right. Every one is
+   sized to leave the part axis alone (it sits in the top 58px) and to stop short of the
+   bottom edge; slides_kit/overflow.py is the check, and deck.py caps how much each one
+   holds so a deck cannot quietly overflow.
+   .row/.col/.big/.tag/ul.plain came from deeplearning/Chapter 1/slides/chapter_1.html, which proved them. */
+
+.row{display:flex;gap:44px;align-items:center}
+.row.top{align-items:flex-start}
+.col{flex:1;min-width:0}
+.tag{font-size:18px;line-height:1.5;color:var(--quiet);max-width:34ch}
+:not(body).big{font-family:var(--serif);font-size:72px;line-height:1;color:var(--ink);font-weight:600;
+  font-variant-numeric:tabular-nums}
+ul.plain{margin:0;padding:0;list-style:none;font-size:21px;line-height:1.6;max-width:44ch}
+ul.plain li{padding-left:26px;position:relative;color:var(--quiet);margin-bottom:8px}
+ul.plain li::before{content:"";position:absolute;left:2px;top:13px;width:10px;height:2px;background:var(--mark)}
+
+/* a part opener: which part, what it is called, and what is in it */
+.divider .n{font-family:var(--mono);font-size:15px;color:var(--mark);margin:0 0 18px;letter-spacing:.08em}
+.divider h2{font-size:56px;margin-bottom:18px}
+.divider .lead{font-size:25px;line-height:1.45;color:var(--quiet);max-width:46ch;margin:0}
+.divider .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.divider .chips span{font-family:var(--mono);font-size:14px;color:var(--quiet);
+  border:1px solid var(--rule);border-radius:13px;padding:5px 13px;background:rgba(255,255,255,.6)}
+
+/* 2 to 4 panels: the pro/con series, the kinds-of-thing series */
+.cards{display:flex;gap:20px;align-items:stretch}
+.cards .card{flex:1;min-width:0;border:1px solid var(--rule);border-top:2px solid var(--mark);
+  border-radius:3px;padding:16px 18px 18px;background:rgba(255,255,255,.62)}
+.cards.warn .card{border-top-color:var(--flag)}
+.cards .card .eyebrow{display:block;font-family:var(--mono);font-size:14px;color:var(--mark);
+  letter-spacing:.06em;margin-bottom:9px;font-weight:400}
+.cards.warn .card .eyebrow{color:var(--flag)}
+.cards .card h3{font-size:20px;line-height:1.25;margin:0 0 9px;font-weight:600;color:var(--ink)}
+.cards .card p{font-size:16.5px;line-height:1.45;color:var(--quiet);margin:0 0 7px;max-width:none}
+.cards .card p:last-child{margin-bottom:0}
+
+/* numbered rows, with the thread running down through the numbers */
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:1px;
+  background:rgba(42,120,214,.28)}   /* the thread: --rule on --field is a 3% difference, invisible */
+.steps li{display:flex;gap:20px;align-items:flex-start;padding:0 0 15px}
+.steps li:last-child{padding-bottom:0}
+.steps li .n{flex:0 0 31px;height:31px;border-radius:50%;background:var(--field);
+  border:1px solid var(--mark);color:var(--mark);font-family:var(--mono);font-size:14px;
+  display:grid;place-items:center;position:relative;z-index:1}
+.steps.key li .n{border-color:var(--rule);color:var(--quiet)}
+.steps.key::before{background:rgba(90,107,118,.22)}
+.steps li h3{font-size:21px;line-height:1.2;margin:3px 0 4px;font-weight:600;color:var(--ink)}
+.steps li p{font-size:17.5px;line-height:1.45;color:var(--quiet);margin:0;max-width:76ch}
+
+/* two or three columns set against each other */
+.compare{display:flex;align-items:stretch}
+.compare .cmp{flex:1;min-width:0;padding:0 26px}
+.compare .cmp:first-child{padding-left:0}
+.compare .cmp:last-child{padding-right:0}
+.compare .cmp + .cmp{border-left:1px solid var(--rule)}
+.compare .cmp h3{font-size:22px;line-height:1.2;margin:0 0 5px;font-weight:600;color:var(--ink)}
+.compare .cmp .sub{font-family:var(--mono);font-size:14px;color:var(--mark);margin:0 0 14px}
+.compare .cmp:nth-child(2) .sub{color:var(--flag)}
+.compare .cmp p{font-size:17px;line-height:1.45;color:var(--quiet);margin:0 0 10px;max-width:none}
+
+/* one formula, its terms named, a worked case beside it */
+.fx{font-family:var(--mono);font-size:25px;line-height:1.5;color:var(--ink);margin:0 0 20px;max-width:none}
+.fx em{font-style:normal;color:var(--mark)}
+.worked{border-left:2px solid var(--rule);padding-left:26px}
+.worked .hd{font-family:var(--mono);font-size:14px;color:var(--quiet);letter-spacing:.06em;margin:0 0 12px}
+
+/* input, arrow, output - the worked example read left to right */
+.example{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}
+.example .ex{border:1px solid var(--rule);border-radius:3px;padding:12px 16px;
+  background:rgba(255,255,255,.62);min-width:0}
+.example .ex b{display:block;font-family:var(--mono);font-size:14px;color:var(--mark);
+  letter-spacing:.05em;margin-bottom:6px;font-weight:400}
+.example .ex span{display:block;font-size:19px;line-height:1.4;color:var(--ink)}
+.example .to{color:var(--quiet);font-size:22px;flex:0 0 auto}
 
 footer{position:absolute;left:72px;right:72px;bottom:26px;display:flex;justify-content:space-between;
   font-size:16px;color:var(--quiet)}
@@ -75,6 +154,221 @@ footer{position:absolute;left:72px;right:72px;bottom:26px;display:flex;justify-c
 #help td:first-child{color:#7fd0e0;text-align:right}
 #help tr.gap td{padding-top:14px}
 
+/* =====================================================================================
+   The dark theme, from the course author's own "Text Representation" deck. Every colour
+   below was read out of that .pptx, not picked: #0D1B3E is its canvas, #2D3A5E its panel
+   border, #0D9488 its teal, #8CA9C5 its subtitle grey. Calibri and Consolas are what it
+   sets, so Carlito and a mono stack stand in where those are not installed.
+
+   It is opt-in - deck.build(..., theme="dark") - because the Computer Vision decks are
+   built from a different deck of the author's, a light one, and must not move.
+   Each part carries its own accent, as the sections of that deck do.
+   ===================================================================================== */
+body.dark{
+  /* The canvas and the type are the course's live deck, sampled from it rather than picked:
+     #121212 behind everything, #dddddd on top, and headings at weight 400. The accents stay
+     the author's, from Text Representation.pptx. */
+  --field:#121212; --panel:#181818; --panel2:#1d1d1d; --cell:#0a0a0a;
+  --rule:#2c2c2c; --ink:#dddddd; --white:#f2f2f2; --quiet:#9a9a9a; --dim:#8a8a8a;
+  --teal:#0D9488; --amber:#F59E0B; --green:#22C55E; --red:#E53E3E;
+  --purple:#A855F7; --rose:#EC4899;
+  --teal-t:#2DD4BF; --amber-t:#F59E0B; --green-t:#22C55E; --purple-t:#C084FC; --rose-t:#F472B6;   /* the same, as text */
+  --accent-t:var(--teal-t);
+  --mark:var(--teal); --flag:var(--amber); --accent:var(--teal);
+  --serif:Carlito,Calibri,Inter,"Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  background:#080808;
+}
+body.dark a{color:#e7c58c;text-underline-offset:3px}
+body.dark a:visited{color:#d7b8e8}
+/* "dark paper": the same layouts and reveals as the dark theme, on a light page - cream
+   canvas, navy type, orange and teal accents and no blue, to match the icon infographics
+   the light NLP lessons are drawn with (slides_kit/infographic.py) */
+body.dark.paper{
+  --field:#FBF8F2; --panel:#FFFFFF; --panel2:#F5F0E6; --cell:#EFEAE0;
+  --rule:#E2DACB; --ink:#2B3550; --white:#1F2A44; --quiet:#5B6478; --dim:#667085;
+  /* teal, orange, purple and wine pass the colour-blind and contrast checks in every pair (dataviz validator,
+     2026-12-22); the -t ones are for text, 4.6:1 or better on the cream page */
+  --teal:#008E8C; --amber:#DD6227; --green:#3F8F4E; --red:#8E2148; --purple:#6F4BA8; --rose:#8E2148;
+  --teal-t:#0B6E70; --amber-t:#B4541F; --green-t:#2F7A3E; --purple-t:#6F4BA8; --rose-t:#8E2148;
+  --serif:Inter,Carlito,"Segoe UI",system-ui,sans-serif;
+  background:#E9E4DA;
+}
+body.dark.paper a{color:#B4541F}
+body.dark.paper a:visited{color:#7D5BA6}
+body.dark.paper .slide{box-shadow:0 8px 30px rgba(31,42,68,.18)}
+body.dark.paper .sequence .frames{border:1px solid var(--rule)}
+body.dark.paper .chip.cut{color:#9A3412}
+body.dark.paper .chip.new{color:#14532D}
+body.dark .slide{background:var(--field);box-shadow:0 10px 44px rgba(0,0,0,.6)}
+body.dark .slide[data-part]{border-left:9px solid var(--accent)}
+body.dark .slide[data-part="1"]{--accent:var(--teal);--accent-t:var(--teal-t)}
+body.dark .slide[data-part="2"]{--accent:var(--amber);--accent-t:var(--amber-t)}
+body.dark .slide[data-part="3"]{--accent:var(--purple);--accent-t:var(--purple-t)}
+body.dark .slide[data-part="4"]{--accent:var(--green);--accent-t:var(--green-t)}
+body.dark .slide[data-part="5"]{--accent:var(--rose);--accent-t:var(--rose-t)}
+
+body.dark h1,body.dark h2{color:var(--white);font-weight:700;letter-spacing:-.005em}
+body.dark h2{font-size:38px;line-height:1.15;margin-bottom:8px}
+body.dark .slide > p.sub{font-style:italic;font-size:19px;line-height:1.4;color:var(--quiet);
+  margin:0 0 15px;max-width:92ch}
+/* the formula slide is the tallest shape and .slide.on centres its content, so anything
+   over 630 spills out of both ends at once. It pays for its subtitle out of its own
+   spacing: a narrower gap so the two columns are wider and wrap less, and a size that
+   keeps the formula on one line. */
+body.dark .fx{margin-bottom:12px;padding:12px 18px;font-size:21px;line-height:1.4}
+body.dark .worked{padding:12px 18px}
+body.dark .row{gap:30px}
+body.dark .worked p,body.dark .col > p{margin-bottom:7px;line-height:1.45}
+body.dark .lead,body.dark .byline{color:var(--quiet)}
+body.dark p b{color:var(--white)}
+body.dark code{background:rgba(141,169,197,.14);color:var(--ink)}
+
+/* the part opener: a pill, the name, one line, and the chips */
+body.dark .divider .n{align-self:flex-start;font-family:var(--serif);font-weight:700;font-size:14px;
+  letter-spacing:.09em;color:var(--field);background:var(--accent-t);border-radius:14px;padding:5px 15px;
+  margin:0}   /* .slide.on is a column flexbox: without align-self the pill stretches */
+body.dark .divider h2{font-size:54px;margin-top:20px}
+body.dark .divider .chips span{background:var(--panel);border-color:var(--rule);color:var(--ink)}
+
+/* every panel is the same object: panel fill, hairline border, rounded */
+body.dark .cards .card,body.dark .example .ex{background:var(--panel);border:1px solid var(--rule);
+  border-top:3px solid var(--accent);border-radius:8px}
+body.dark .cards.warn .card{border-top-color:var(--red)}
+body.dark .cards .card h3,body.dark .compare .cmp h3{color:var(--white);font-weight:700}
+body.dark .cards .card .eyebrow,body.dark .example .ex b{display:table;font-family:var(--serif);
+  font-weight:700;font-size:14px;letter-spacing:.07em;color:#08131f;background:var(--accent);
+  border-radius:10px;padding:3px 10px;margin-bottom:10px}
+body.dark .cards.warn .card .eyebrow{background:var(--red);color:#fff}
+
+body.dark .compare .cmp{background:var(--panel);border:1px solid var(--rule);border-radius:8px;
+  padding:18px 20px;margin-right:16px}
+body.dark .compare .cmp:last-child{margin-right:0}
+body.dark .compare .cmp + .cmp{border-left:1px solid var(--rule)}
+body.dark .compare .cmp:first-child{border-top:3px solid var(--teal)}
+body.dark .compare .cmp:nth-child(2){border-top:3px solid var(--amber)}
+body.dark .compare .cmp:nth-child(3){border-top:3px solid var(--purple)}
+body.dark .compare .cmp .sub{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--teal-t)}
+body.dark .compare .cmp:nth-child(2) .sub{color:var(--amber-t)}
+body.dark .compare .cmp:nth-child(3) .sub{color:var(--purple-t)}
+
+/* numbered rows: the thread and the numbers take the part's accent */
+/* the head (badge, subtitle, define band) costs about a row, so the rows give one back */
+body.dark .steps li{padding-bottom:9px}
+body.dark .steps li p{line-height:1.38}
+body.dark .steps li h3{margin:2px 0 3px}
+body.dark .steps::before{background:var(--rule)}
+body.dark .steps li .n{background:var(--panel);border-color:var(--accent);color:var(--accent-t);font-weight:700}
+body.dark .steps.key li .n{border-color:var(--rule);color:var(--quiet)}
+body.dark .steps li h3{color:var(--white);font-weight:700}
+
+/* the formula, and the worked case beside it in its own panel */
+body.dark .fx{color:var(--white);background:var(--cell);border:1px solid var(--rule);border-radius:8px;
+  padding:18px 22px}
+body.dark .fx em{color:var(--teal-t)}
+body.dark .worked{background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--accent);
+  border-radius:8px;padding:16px 20px}
+body.dark .worked .hd{font-family:var(--serif);font-weight:700;letter-spacing:.07em;color:var(--accent-t)}
+body.dark .big{color:var(--white)}
+
+/* a table is a dark header row over tinted rows */
+body.dark table.t th{color:var(--white);border-bottom:2px solid var(--accent);padding-bottom:10px}
+body.dark table.t td{border-bottom:1px solid var(--rule);color:var(--ink)}
+body.dark table.t tr:nth-child(even) td{background:rgba(141,169,197,.05)}
+body.dark table.t td:first-child{color:var(--accent-t);font-weight:600}
+body.dark table.t td b{color:var(--white)}
+
+/* the line under a shape is the deck's conclusion bar */
+body.dark .slide:not(.pic) > .say{background:var(--panel);border-left:3px solid var(--accent);
+  border-radius:0 6px 6px 0;padding:11px 18px;max-width:none;text-align:left;color:var(--ink);
+  font-size:18px;margin:20px 0 0}   /* .say centres itself with margin:auto; this is a strip */
+
+body.dark .toc{border-top-color:var(--rule)}
+body.dark .toc a{border-bottom-color:var(--rule);color:var(--quiet)}
+body.dark .toc a b{color:var(--white)}
+body.dark .toc a i{color:var(--teal-t)}
+body.dark .toc a:hover,body.dark .toc a:focus-visible{color:var(--white);background:rgba(13,148,136,.12)}
+body.dark .axis{color:var(--dim)}
+body.dark .axis .bar,body.dark .axis span::before{background:var(--rule)}
+body.dark .axis span.at{color:var(--accent-t)}
+body.dark .axis span.at::before{background:var(--accent)}
+body.dark footer{color:var(--dim)}
+body.dark #bar{background:var(--teal)}
+body.dark ul.plain li::before{background:var(--accent)}
+body.dark ul.plain li{color:var(--ink)}
+body.dark .tag{color:var(--quiet)}
+
+/* A figure is the slide. The slide is 1120 x 630, which is exactly 16:9, so a manim frame
+   fills it edge to edge instead of being letterboxed into a 960 x 452 box and scaled to 42%
+   of what it was drawn at. That is where the author's own deck puts its diagrams. */
+body.dark .slide.pic{padding:0;justify-content:center}
+body.dark .slide.pic img,body.dark .slide.pic video{width:100%;height:100%;max-height:none;
+  object-fit:cover;border-radius:0}
+body.dark .slide.pic[data-part]{border-left:0}
+body.dark .slide.pic .axis{display:none}   /* the figure has its own title where the axis sits */
+body.dark .slide.pic > .say{position:absolute;left:0;right:0;bottom:0;margin:0;padding:12px 28px;
+  background:rgba(6,8,15,.82);border-left:9px solid var(--accent);text-align:left;max-width:none}
+
+/* ---- the shapes the author's deck is actually made of --------------------------------
+   A badge saying where in a topic's sequence this slide is, a band holding the sentence
+   that defines the thing, rows of token boxes, a data grid with a colour per column, and
+   a flow of boxes. Dark theme only: these are the NLP decks' vocabulary. */
+
+body.dark .badge{align-self:flex-start;font-family:var(--serif);font-weight:700;font-size:14px;
+  letter-spacing:.09em;color:#08131f;background:var(--accent);border-radius:12px;padding:4px 13px;
+  margin:0 0 8px;text-transform:uppercase}
+body.dark .define{background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--accent);
+  border-radius:0 7px 7px 0;padding:10px 18px;margin:0 0 15px;max-width:none;
+  font-size:19px;line-height:1.45;color:var(--ink);font-style:normal}
+
+/* token boxes: a word, and what a step did to it. Each row is a band with a plain-language
+   label on the left, and a small arrow joins one row to the next, so a slide reads top to
+   bottom as "this, then this". Colours carry the meaning: green kept or good, red removed
+   or bad, teal the word being talked about. */
+body.dark .toks{display:flex;flex-direction:column;gap:6px}
+body.dark .crow{display:flex;align-items:center;gap:18px;background:var(--panel);border:1px solid var(--rule);
+  border-radius:10px;padding:6px 14px;position:relative}
+body.dark .crow + .crow{margin-top:14px}
+body.dark .crow + .crow::before{content:"\2193";position:absolute;top:-19px;left:64px;color:var(--quiet);
+  font-size:18px;line-height:1}
+body.dark .crow .rl{flex:0 0 140px;font-family:var(--sans,inherit);font-size:16px;font-weight:600;
+  color:var(--white);text-align:left;line-height:1.25}
+body.dark .crow .cs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+body.dark .toks .c{font-family:var(--mono);font-size:18px;line-height:1.2;color:var(--ink);
+  background:var(--field);border:1px solid var(--rule);border-radius:7px;padding:5px 11px;
+  display:flex;flex-direction:column;align-items:center;gap:3px}
+body.dark .toks .c i{font-family:inherit;font-style:normal;font-size:14px;letter-spacing:.02em;
+  color:var(--quiet);text-transform:uppercase}
+body.dark .toks .c.hot{background:var(--accent-t);border-color:var(--accent-t);color:var(--field);font-weight:700}
+body.dark .toks .c.hot i{color:inherit}
+body.dark .toks .c.cut{text-decoration:line-through;text-decoration-thickness:2px;color:#fecaca;
+  background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.55)}
+body.dark .toks .c.cut i{text-decoration:none;color:#fca5a5}   /* strike the word, not the label under it */
+body.dark .toks .c.new{background:rgba(34,197,94,.18);border-color:var(--green);color:#bbf7d0;font-weight:600}
+body.dark .toks .c.dim{opacity:.34}
+body.dark .clegend{display:flex;gap:10px;margin-top:8px;align-items:center}
+body.dark .clegend::before{content:"key";font-size:14px;color:var(--quiet);margin-right:4px}
+body.dark .clegend .c{font-size:14px;padding:4px 10px}
+
+/* the data grid: one colour per column, an empty cell for a zero */
+body.dark table.g{border-collapse:separate;border-spacing:5px;margin:0 auto;font-family:var(--mono)}
+body.dark table.g th{font-size:15px;font-weight:700;color:#08131f;background:var(--c);
+  border-radius:5px;padding:6px 14px;text-align:center;line-height:1.15}
+body.dark table.g td{font-size:21px;text-align:center;padding:7px 13px;border-radius:5px;
+  background:var(--cell);color:var(--quiet);border:1px solid var(--rule);min-width:58px}
+body.dark table.g td.on{background:var(--c);color:#08131f;font-weight:700;border-color:var(--c)}
+body.dark table.g td.rh{background:none;border:0;color:var(--ink);font-size:15px;text-align:right;
+  padding-right:10px;min-width:0;white-space:nowrap}
+body.dark .gnote{font-size:16px;color:var(--quiet);margin:11px 0 0;text-align:center;max-width:none}
+
+/* boxes with arrows between them */
+body.dark .flow{display:flex;gap:10px;align-items:stretch;justify-content:center;flex-wrap:wrap}
+body.dark .flow .fb{flex:1 1 0;min-width:0;background:var(--panel);border:1px solid var(--rule);
+  border-top:3px solid var(--accent);border-radius:8px;padding:14px 16px;text-align:center}
+body.dark .flow .fb b{display:block;font-size:19px;font-weight:700;color:var(--white);margin-bottom:6px}
+body.dark .flow .fb span{display:block;font-size:15px;line-height:1.4;color:var(--quiet)}
+body.dark .flow .to{align-self:center;color:var(--accent-t);font-size:26px;flex:0 0 auto}
+
 /* whiteboard: draw on any slide with a mouse, pen or finger */
 #wb{position:fixed;inset:0;width:100vw;height:100vh;z-index:25;pointer-events:none;touch-action:none}
 body.drawing #wb{pointer-events:auto;cursor:crosshair}
@@ -87,6 +381,175 @@ body.drawing #wbar{display:flex}
 #wbar button[data-c]{width:28px;padding:0;background:var(--c)}
 #wbar button[aria-pressed=true]{outline:2px solid #e7edf0;outline-offset:1px}
 
+/* ---- the lighter hand ----------------------------------------------------------------
+   Taken from the course's own live deck: a regular-weight heading rather than a bold one,
+   smaller type with more air under it, and no filled panel where a rule will do. The
+   structure stays - badge, definition, chips, grid - it is only drawn with less ink. */
+body.dark h2{font-weight:400;font-size:31px;letter-spacing:0;margin-bottom:6px}
+body.dark .divider h2{font-weight:400;font-size:46px}
+body.dark h1{font-weight:400}
+body.dark .slide > p.sub{font-size:16px;line-height:1.5;margin-bottom:14px}
+body.dark p,body.dark .tag{font-size:16px;line-height:1.7}
+body.dark .define{background:none;border:0;border-left:2px solid var(--accent);
+  border-radius:0;padding:2px 0 2px 14px;margin:0 0 20px;font-size:17px;line-height:1.6}
+body.dark .badge{background:none;color:var(--accent-t);padding:0;font-size:14px;
+  letter-spacing:.1em;margin-bottom:8px}
+
+body.dark .cards .card{background:none;border:0;border-top:1px solid var(--rule);
+  border-radius:0;padding:13px 16px 0 0}
+body.dark .cards.warn .card{border-top-color:var(--rule)}
+body.dark .cards .card h3,body.dark .compare .cmp h3,body.dark .steps li h3{font-weight:600;font-size:18px}
+body.dark .cards .card .eyebrow,body.dark .example .ex b{background:none;color:var(--accent-t);
+  padding:0;font-size:14px;letter-spacing:.08em;margin-bottom:7px}
+body.dark .cards.warn .card .eyebrow{background:none;color:var(--red)}
+body.dark .cards .card p{font-size:15px;line-height:1.6}
+
+body.dark .compare .cmp{background:none;border:0;border-top:1px solid var(--rule);
+  border-radius:0;padding:13px 22px 0 0;margin-right:0}
+body.dark .compare .cmp + .cmp{border-left:0;padding-left:22px}
+body.dark .compare .cmp:first-child,body.dark .compare .cmp:nth-child(2),
+body.dark .compare .cmp:nth-child(3){border-top:1px solid var(--rule)}
+body.dark .compare .cmp p{font-size:15px;line-height:1.6}
+body.dark .compare .cmp .sub{font-size:14px;letter-spacing:.08em;font-style:normal;text-transform:uppercase}
+
+body.dark .steps li .n{background:none;border:0;color:var(--accent-t);font-weight:400;
+  justify-content:flex-start}
+body.dark .steps::before{display:none}
+body.dark .steps li p{font-size:15px;line-height:1.6}
+
+body.dark .worked{background:none;border:0;border-left:2px solid var(--rule);border-radius:0;
+  padding:2px 0 2px 18px}
+body.dark .fx{background:none;border:0;border-radius:0;padding:0;font-size:22px;color:var(--white)}
+body.dark .flow .fb{background:none;border:0;border-top:1px solid var(--rule);border-radius:0;
+  padding:12px 12px 0;text-align:left}
+body.dark .flow .fb b{font-weight:600;font-size:17px}
+body.dark .flow .fb span{font-size:14px}
+body.dark .example .ex{background:none;border:0;border-top:1px solid var(--rule);border-radius:0}
+body.dark .slide:not(.pic) > .say{background:none;border-left:2px solid var(--accent);
+  border-radius:0;padding:2px 0 2px 14px;font-size:16px;margin-top:18px}
+body.dark table.t td,body.dark table.t th{font-size:15.5px}
+body.dark .divider .chips span{background:none;border-color:var(--rule);color:var(--quiet)}
+
+/* the chapter on one page: three dense columns of term and value */
+body.dark .sheet{display:flex;gap:30px;align-items:flex-start}
+body.dark .sheet .shcol{flex:1;min-width:0;border-top:1px solid var(--rule);padding-top:12px}
+body.dark .sheet .shcol h3{font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent-t);margin:0 0 11px}
+body.dark .sheet .shcol p{display:flex;gap:10px;font-size:14px;line-height:1.45;margin:0 0 8px;
+  max-width:none;align-items:baseline}
+body.dark .sheet .shcol p b{flex:0 0 33%;color:var(--white);font-weight:600;font-family:var(--mono);
+  font-size:14px}
+body.dark .sheet .shcol p span{flex:1;color:var(--quiet)}
+
+/* a figure slide like every other slide: heading and line in type, then the picture in the
+   space that is left - all of it, at whatever size keeps its shape */
+body.dark .slide.fig{justify-content:flex-start}
+body.dark .slide.fig .figbox{flex:1 1 auto;min-height:0;display:flex;align-items:center;
+  justify-content:center;margin-top:6px}
+body.dark .slide.fig .figbox img{width:100%;height:100%;object-fit:contain;display:block;
+  border-radius:6px}  /* small reference diagrams scale up to the space, keeping their shape */
+body.dark .slide.fig > .say{margin-top:14px}
+
+/* a card with a photograph of the thing it is about: the picture first, the words under it,
+   and the credit on the picture where it belongs */
+body.dark .cards .card.has-pic{padding-top:0;overflow:hidden}
+body.dark .cards .card .cpic{position:relative;margin:0 0 12px;height:138px;border-radius:6px;overflow:hidden;
+  background:var(--cell)}
+body.dark .cards .card .cpic img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+body.dark .cards .card .cpic figcaption{position:absolute;right:0;bottom:0;max-width:100%;
+  font-family:var(--serif);font-size:14px;line-height:1.3;color:#fff;background:rgba(0,0,0,.72);
+  padding:2px 6px;border-top-left-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* a diagram with its few words beside it (deck.aside): the words on the left arrive one at
+   a time, the drawing on the right is there from the start, on white like a page */
+body.dark .aside{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:38% 1fr;
+  grid-template-rows:minmax(0,1fr);gap:30px;align-items:center;margin-top:10px}
+body.dark .aside .steps{margin:0}
+body.dark .aside .apic{position:relative;margin:0;height:100%;min-height:0;display:flex;
+  align-items:center;justify-content:center}
+body.dark .aside .apic img{max-width:100%;max-height:100%;object-fit:contain;display:block;
+  border-radius:6px;background:#fff}
+body.dark .aside .apic figcaption{position:absolute;right:0;bottom:-20px;font-family:var(--serif);
+  font-size:14px;color:var(--quiet)}
+
+/* the chapter's new words (deck.glossary): a picture, the word, one plain line */
+body.dark .glossary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px;margin-top:14px}
+body.dark .glossary .gl{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+body.dark .glossary .gl img,body.dark .glossary .gl-none{width:100%;height:64px;object-fit:contain;
+  background:#fff;border-radius:5px;display:block;margin-bottom:8px}
+body.dark .glossary .gl-none{background:var(--cell)}
+body.dark .glossary .gl b{display:block;color:var(--white);font-size:16px;margin-bottom:3px}
+body.dark .glossary .gl p{margin:0;font-size:14px;line-height:1.35;color:var(--quiet)}
+
+/* Learner-paced pictures: one frame at a time, no timer or autoplay. */
+.slide.sequence{justify-content:flex-start}
+.sequence .frames{flex:1;min-height:0;position:relative;background:#fff;border-radius:8px;overflow:hidden}
+.sequence .frames img{display:none;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.sequence .frames img.current{display:block}
+.film .frames video{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;cursor:pointer}
+.filmsteps{list-style:none;display:flex;gap:6px;margin:8px 0 0;padding:0}
+.filmsteps li{flex:1 1 0;min-width:0;font-size:14px;line-height:1.3;padding:5px 8px;border:1px solid var(--rule);
+  border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--quiet)}
+.filmsteps li b{margin-right:6px;color:var(--accent-t);font-weight:600}
+.filmsteps li.current{background:var(--accent-t,var(--mark));color:#fff;border-color:var(--accent-t,var(--mark))}
+.filmsteps li.current b{color:inherit}
+body .slide.film p.filmcap{font-size:14px;line-height:1.4;color:var(--quiet);margin:6px 0 0;max-width:none;
+  min-height:2.8em;text-align:center}
+body .slide.film p.say{margin-top:4px;font-size:18px}
+/* A film takes the slide: the picture on the left, from the heading down to the narration; the definition, every
+   step in full and the caption in a column beside it. z, a double-click or the corner button zooms the slide to the
+   whole screen. */
+body .slide.film.on{display:grid;grid-template-columns:minmax(0,1fr) 232px;column-gap:18px;align-content:stretch;
+  grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto}
+.slide.film > h2,.slide.film > .badge,.slide.film > .sub{grid-column:1 / -1}
+.slide.film > .frames{grid-column:1;grid-row:2 / 6;margin:0;background:var(--field)}
+body.dark .slide.film > .define{grid-column:2;grid-row:2;font-size:14px;line-height:1.4;margin:0 0 8px;padding:6px 10px}
+.slide.film > .filmsteps{grid-column:2;grid-row:3;flex-direction:column;margin:0;gap:4px}
+.slide.film .filmsteps li{flex:none;white-space:normal;font-size:14px;line-height:1.3;padding:4px 9px}
+.slide.film .filmsteps:has(li:nth-child(6)) li{padding:3px 8px;font-size:14px;line-height:1.25}   /* six steps or more */
+body .slide.film p.filmcap{grid-column:2;grid-row:4;text-align:left;margin:8px 0 0;font-size:14px;line-height:1.35;min-height:0}
+body .slide.film p.say{grid-column:1 / -1;grid-row:7;margin-top:10px;font-size:17px}
+/* the key: what each symbol in the film stands for, right under the film (Mayer: words next to the picture) */
+.slide.film > .filmkey{grid-column:1 / -1;grid-row:6;display:flex;flex-wrap:wrap;gap:1px 16px;margin:5px 0 0;
+  font-size:14px;line-height:1.3;color:var(--quiet)}
+.slide.film > .filmkey ~ p.say{margin-top:6px}
+.filmkey div{display:flex;gap:6px}
+.filmkey dt{font-weight:700;color:var(--ink);white-space:nowrap}
+.filmkey dd{margin:0}
+.slide.film:fullscreen .filmkey{font-size:15px}
+.film .frames .filmzoom{position:absolute;top:8px;right:8px;z-index:2;border:1px solid var(--rule);border-radius:6px;
+  background:rgba(255,255,255,.88);color:#16242e;font:600 13px/1 Inter,system-ui,sans-serif;padding:6px 9px;cursor:pointer}
+/* zoomed: the film slide alone, at the screen's own resolution (the browser drops the slide's scale) */
+.slide.film:fullscreen{padding:22px 34px 26px;grid-template-columns:minmax(0,1fr) 300px}
+.slide.film:fullscreen .axis{display:none}
+.slide.film:fullscreen .filmsteps li{font-size:15px}
+body .slide.film:fullscreen p.filmcap{font-size:16px}
+body.grid .film .frames .filmzoom{display:none}
+@media print{.film .frames .filmzoom{display:none}}
+body.grid .sequence .frames img{display:none}
+body.grid .sequence .frames img:last-child{display:block}
+@media print{
+  .sequence .frames img{display:none!important}
+  .sequence .frames img:last-child{display:block!important}
+}
+
+/* ---- progressive reveal -------------------------------------------------------------
+   One idea at a time: a slide's cards, rows and chips arrive on the right arrow rather
+   than all at once, so the room cannot read ahead of the person talking. An element opts
+   in with data-click="n"; deck.py puts those on the repeated children of every shape.
+   Everything is visible in the grid overview, in print, and for a reader who has asked
+   their system for reduced motion. */
+[data-click]{transition:opacity .22s ease}
+body.dark .slide.on [data-click]:not(.shown){opacity:0;pointer-events:none}
+/* the newest point is marked, and the earlier ones stay fully readable - dimming them
+   makes the finished slide, the printed deck and the contact sheet unreadable */
+body.dark .slide.on [data-click].now > h3,body.dark .slide.on [data-click].now > div > h3,
+body.dark .slide.on [data-click].now > b,body.dark .slide.on .crow.now .rl{color:var(--accent-t)}
+body.dark .slide.on .steps li.now .n{color:var(--accent-t);font-weight:700}
+body.grid [data-click],body.grid [data-click]:not(.shown){opacity:1!important}
+@media print{[data-click],[data-click]:not(.shown){opacity:1!important}}
+@media (prefers-reduced-motion:reduce){[data-click]{transition:none}}
+
 body.grid{overflow:auto}
 body.grid #stage{position:static;display:grid;grid-template-columns:repeat(auto-fill,325px);gap:14px;padding:20px;place-items:start}
 body.grid .slide{display:flex!important;transform:scale(.29)!important;transform-origin:top left;
@@ -94,8 +557,10 @@ body.grid .slide{display:flex!important;transform:scale(.29)!important;transform
 body.grid .slide.on{outline:2px solid var(--mark)}
 body.grid #bar{display:none}
 
-@media (max-width:1200px){ body:not(.grid) .slide{transform:scale(.78);transform-origin:center} }
-@media (max-width:940px){ body:not(.grid) .slide{transform:scale(.58)} }
+/* A slide is 1120 x 630 and the window is whatever it is, so it is scaled to fit - up as
+   well as down. It used to only ever scale down, which left a 1120-wide rectangle marooned
+   in the middle of a 1920 screen. fit() sets --scale; the grid overview sets its own. */
+body:not(.grid) .slide{transform:scale(var(--scale,1));transform-origin:center}
 @media print{
   body{overflow:visible;background:#fff;height:auto}
   #stage{position:static;display:block}
@@ -106,93 +571,323 @@ body.grid #bar{display:none}
 :focus-visible{outline:2px solid var(--mark);outline-offset:3px}
 </style>
 </head>
-<body>
+<body class="dark big">
 <div id="stage">
-<section class="slide on">
-  <p class="byline">Qafza advanced course, Computer Vision chapter 1</p>
+<section class="slide on haspic">
+  <figure class="ph full"><img data-photo="1" src="photos/eye.jpg" alt=""></figure><small class="cr">Kookaaa, CC0</small>
+  <p class="byline">Qafza course · Computer Vision chapter 1</p>
   <h1>Introduction to Computer Vision</h1>
-  <p class="lead" style="margin-top:22px">What it means for a computer to see, how every project works, and how we got here.</p>
+  <p class="lead" data-click="1" style="margin-top:22px">How a computer gets from a photo to an answer.</p>
   <footer><span>press &rarr; to start, <b>d</b> to draw, <b>b</b> for a whiteboard</span><span>? for every key</span></footer>
+<style>
+/* CV 1-4 (2026-12): a GIF figure is a <video> inside the figure box, sized like an <img> there */
+body.dark .slide.fig .figbox video{width:100%;height:100%;object-fit:contain;display:block;border-radius:6px}
+body.dark .slide.fig .figbox{background:none}
+body.big.dark .slide.fig > p.say{font-size:19px}
+body.big.dark .slide.film .frames video{border-radius:6px}
+</style>
+<style>
+.t4{display:grid;grid-template-columns:1fr 1fr;gap:11px 14px;width:964px;margin:0 auto}
+.t4 div,.t6 div{position:relative;border-radius:10px;overflow:hidden;background:#fff}
+.t4 div{height:213px;color:#1F2A44}
+.t4 img{width:100%;height:173px;object-fit:cover;display:block;border-radius:0!important}
+.t4 b{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;white-space:nowrap;font:700 20px/1 Inter,sans-serif;color:#1F2A44}
+.t4 b i{font-style:normal;color:#B4541F}
+.t4 small{margin-left:auto;font:500 14px/1.1 Inter,sans-serif;color:#5B6478}
+.t6{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 34px}
+.t6 div{height:226px;overflow:visible}
+.t6 img{width:100%;height:158px;object-fit:cover;display:block;border-radius:10px 10px 0 0!important}
+.t6 .pic{height:158px;border-radius:10px 10px 0 0;background:#EFEAE0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#1F2A44}
+.t6 .pic span{font:700 23px/1.35 'Noto Sans Arabic',Inter,sans-serif}
+.t6 .pic em{font:700 18px/1.2 Inter,sans-serif;color:#256B34}
+.t6 b{display:block;font:700 21px/1.2 Inter,sans-serif;color:#1F2A44;padding:8px 12px 0}
+.t6 p{font:500 17px/1.25 Inter,sans-serif!important;color:#5B6478!important;margin:2px 0 0!important;padding:0 12px}
+.t6 .now{box-shadow:0 0 0 5px #DD6227}
+.t6 .now:after{content:"you are here";position:absolute;right:10px;top:10px;font:700 17px/1 Inter,sans-serif;color:#fff;background:#B4541F;padding:7px 10px;border-radius:6px}
+.t6 div:not(:nth-child(3n)):not(:last-child):before,.t6 div:nth-child(3n):not(:last-child):before{content:"\2192";position:absolute;right:-31px;top:62px;font:700 28px/1 Inter,sans-serif;color:#C9CED8}
+.t6 div:nth-child(3n):before{display:none}
+.t6 .cr{right:6px;top:126px;bottom:auto}
+.line{display:block;flex:none;width:964px;height:58px;max-height:none!important;margin:0 auto 2px}
+.line text{font:600 16px Inter,sans-serif;fill:#8B93A3;text-anchor:middle}.line .on{font-weight:700;fill:#fff}
+.t2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.t2 div{position:relative;height:440px;border-radius:12px;overflow:hidden;background:#fff}
+.t2 img{width:100%;height:366px;object-fit:cover;display:block;border-radius:0!important}
+.t2 b{display:block;font:700 22px/1.2 Inter,sans-serif;color:#1F2A44;padding:10px 16px 0}
+.t2 p{font:500 18px/1.25 Inter,sans-serif!important;color:#5B6478!important;margin:3px 0 0!important;padding:0 16px}
+.t2 .cr{top:10px;bottom:auto}
+.cr.low{bottom:8px;right:48px}
+</style>
+<aside class="notes" data-h="cc0e0fa7af61"><div class="notes-en"><p>This chapter is the map of the whole Computer Vision course. Its question is simple: a photo is only a grid of numbers for a computer, so how does it reach an answer such as "24 coins"?</p><p>We answer in five parts. What does the computer receive? How does a program get from the numbers to an answer? Which questions can it answer? Where is it used? And where did the ideas come from?</p><p>The eye on the slide is a good place to start. Your eye also receives only light, and your brain does the work of understanding it. Computer vision is that second job, done by a program. One photo of old coins stays with us from chapter 1 to chapter 4.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاد الفصل هو خريطة كورس الـ Computer Vision كله. السؤال بسيط: الصورة بالنسبة للكمبيوتر مجرد جدول أرقام، فكيف بيوصل لجواب زي "24 قطعة"؟</p><p>بنجاوب بخمس أجزاء. شو بيوصل للكمبيوتر؟ كيف البرنامج بيمشي من الأرقام للجواب؟ شو الأسئلة اللي بيقدر يجاوب عليها؟ وين بنستخدمه؟ ومن وين إجت الأفكار؟</p><p>العين اللي بالصورة بداية حلوة. عينك كمان ما بيوصلها إلا ضو، والدماغ هو اللي بيشتغل وبيفهم. الـ computer vision هي هاي الشغلة الثانية، بس بيعملها برنامج. وصورة وحدة لقطع نقدية قديمة رح تضل معنا من الفصل 1 للفصل 4.</p></div></aside>
+</section>
+
+<section class="slide fig">
+  <h2>You count these coins in seconds; the computer gets only numbers</h2>
+  <div class="figbox"><img src="images/c1_bridge.png" alt="You count these coins in seconds; the computer gets only numbers"></div>
+  <p class="say" data-click="1">Chapters 1 to 4 build the way from these numbers to the answer: 24.</p>
+<aside class="notes" data-h="ab85b2e059ed"><div class="notes-en"><p>Here is the gap that this chapter, and the next three, will close.</p><p>On the left is what you see: a photo of old coins. You can count them in a few seconds, 24 coins in four rows. On the right is a small part of what the computer gets from the same photo: brightness numbers from the edge of one coin. The dark table is near 25 and the coin is near 160.</p><p>The whole photo is 303 rows by 384 columns by 3 colour values. That is 349,056 numbers, and not one of them says "coin" or "24".</p><p>So the information is there, but the meaning is not. Chapters 1 to 4 build the way across, and at the end of chapter 4 our own program prints 24.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هون الفجوة اللي رح نسكرها بهالفصل وبالثلاث فصول اللي بعده.</p><p>على اليسار اللي إنت بتشوفه: صورة قطع نقدية قديمة، بتعدّها بكم ثانية، 24 قطعة بأربع صفوف. على اليمين جزء صغير من اللي بيوصل للكمبيوتر من نفس الصورة: أرقام إضاءة من طرف قطعة وحدة. الطاولة الغامقة حوالي 25، والقطعة حوالي 160.</p><p>الصورة كلها 303 صف ضرب 384 عمود ضرب 3 قيم لون، يعني 349,056 رقم، وولا واحد فيهم بيحكي "قطعة" ولا "24".</p><p>يعني المعلومات موجودة، بس المعنى مش موجود. من الفصل 1 للفصل 4 بنبني الطريق بين الثنتين، وبآخر الفصل 4 البرنامج تبعنا بيطبع 24.</p></div></aside>
+</section>
+
+<section class="slide fig">
+  <h2>One question runs through chapters 1-4: how many coins?</h2>
+  <div class="figbox"><img src="images/spine_1.png" alt="One question runs through chapters 1-4: how many coins?"></div>
+  <p class="say" data-click="1">The whole program: seven steps, three jobs.</p>
+<aside class="notes" data-h="c41347e01aa9"><div class="notes-en"><p>This is the whole program we will build in chapters 2 to 4, as seven pictures of the same photo.</p><p>Read turns the file into numbers. Gray keeps one number for each pixel. Blur makes the engraving on the coins soft. Threshold makes every pixel white for coin or black for table; a few small white specks stay at the top left. Opening removes those specks. Contours are the lines drawn around each white shape. Count counts the coins: 24.</p><p>The three bars under the pictures are what matters today. One step acquires, four steps process, and two steps understand. Nobody needs the function names yet. When you feel lost in a later chapter, come back to this map and find the step you are in.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاد البرنامج كله اللي رح نبنيه بالفصول من 2 لـ 4، بسبع صور لنفس الصورة.</p><p>read بتحوّل الملف لأرقام. gray بتخلّي رقم واحد لكل pixel. blur بتنعّم النقش اللي على القطع. الـ threshold بيخلّي كل pixel يا أبيض يعني قطعة، يا أسود يعني طاولة، وبيضل كم نقطة بيضا صغيرة فوق على اليسار. الـ opening بيمسح هالنقط. الـ contours هم الخطوط حوالين كل شكل أبيض. وcount بتعدّ القطع: 24.</p><p>اللي بيهمنا اليوم هو الثلاث خطوط اللي تحت الصور: خطوة وحدة acquire، أربع خطوات process، وخطوتين understand. ما حدا محتاج أسماء الـ functions هلأ. وإذا ضعت بفصل ثاني، ارجع لهالخريطة وشوف إنت بأي خطوة.</p></div></aside>
 </section>
 
 <section class="slide">
-  <h2>Five parts</h2>
+  <h2>Five questions, one part each</h2>
   <nav class="toc">
-    <a href="#3"><i>1</i><span><b>What computer vision is.</b> Numbers in, meaning out.</span></a>
-    <a href="#5"><i>2</i><span><b>How it works.</b> Acquire, process, understand.</span></a>
-    <a href="#7"><i>3</i><span><b>Sixty years, eight jumps.</b> From a cat's brain to AlexNet.</span></a>
-    <a href="#8"><i>4</i><span><b>Four branches.</b> Classify, detect, segment, track.</span></a>
-    <a href="#10"><i>5</i><span><b>Where it runs.</b> Four industries, and the rest of this course.</span></a>
+    <a href="#5" data-click="1"><i>1</i><span><b>What does the computer receive?</b> </span></a>
+    <a href="#10" data-click="2"><i>2</i><span><b>How does it get to an answer?</b> </span></a>
+    <a href="#14" data-click="3"><i>3</i><span><b>Which questions can it answer?</b> </span></a>
+    <a href="#19" data-click="4"><i>4</i><span><b>Where is it used?</b> </span></a>
+    <a href="#26" data-click="5"><i>5</i><span><b>Where did the ideas come from?</b> </span></a>
   </nav>
-  <p style="margin-top:18px">Press a number to jump to a part. <b>d</b> draws on any slide; <b>b</b> opens a blank whiteboard.</p>
+<aside class="notes" data-h="9abe0e3b5fef"><div class="notes-en"><p>The chapter has five parts, and each part answers one question.</p><p>Part 1 looks at what the computer really receives, and at the difference between changing a photo and understanding it. Part 2 follows a program from the numbers to the answer in three steps. Part 3 asks four different questions about the same coins. Part 4 runs real code on four real photographs: a street, an eye, olive leaves and shop codes. Part 5 tells where these ideas came from and what order this course follows.</p><p>Every part ends with a short check. The order follows the work itself: first what goes in, then the steps, then the kinds of answer, and only then the uses and the history.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الفصل خمس أجزاء، وكل جزء بيجاوب على سؤال واحد.</p><p>الجزء 1 بيشوف شو بيوصل للكمبيوتر فعلياً، وشو الفرق بين إنك تغيّر الصورة وإنك تفهمها. الجزء 2 بيمشي مع البرنامج من الأرقام للجواب بثلاث خطوات. الجزء 3 بيسأل أربع أسئلة مختلفة عن نفس القطع. الجزء 4 بيشغّل كود حقيقي على أربع صور حقيقية: شارع، عين، ورق زيتون، وأكواد محلات. والجزء 5 بيحكي من وين إجت الأفكار وشو ترتيب الكورس.</p><p>كل جزء بيخلص بـ check قصير. والترتيب ماشي مع الشغل نفسه: أول إشي شو بيفوت، بعدين الخطوات، بعدين أنواع الجواب، وبالآخر الاستخدامات والتاريخ.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="1">
-  <img src="images/sees.gif" alt="sees">
-  <p class="say">To a computer a photo is only numbers. <b>Computer vision</b> turns those numbers back into meaning &mdash; and then acts on it.</p>
+<section class="slide haspic divider" data-part="1">
+  <figure class="ph side"><img data-photo="1" src="photos/pixels.jpg" alt="the coloured dots of a screen seen very close" style="object-position:center"></figure><small class="cr">a screen, very close: Politelyinsulting, CC BY-SA 3.0</small>
+  <p class="n">PART 1</p>
+  <h2>Numbers in,<br>an answer out</h2>
+  <p class="lead" data-click="1">What does a computer receive? And what does &ldquo;seeing&rdquo; add?</p>
+  <div class="chips" data-click="2"><span>Pixels</span><span>Picture or answer</span></div>
+<aside class="notes" data-h="d6c7db26ae7b"><div class="notes-en"><p>Part 1 starts with a question that sounds easy: what does a computer see when we give it a photo?</p><p>The picture beside the title is a screen, seen very close. From far away you see a photo or a film. From close there are only small red, green and blue lights, in rows and columns. A digital photo is built in the same way: small squares in a grid, and each square is kept as numbers.</p><p>First we look at those numbers, on a camel and then on our coins. After that we separate two jobs that people often mix. Image processing changes a picture and gives back a picture. Computer vision looks at a picture and gives back an answer. The rest of the course uses this difference all the time.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الجزء 1 بيبلّش بسؤال بيبيّن سهل: شو بيشوف الكمبيوتر لما نعطيه صورة؟</p><p>الصورة اللي جنب العنوان هي شاشة من قريب كثير. من بعيد بتشوف صورة أو فيلم. من قريب ما في إلا أضوية صغيرة، أحمر وأخضر وأزرق، مرتبين صفوف وأعمدة. الصورة الرقمية مبنية بنفس الطريقة: مربعات صغيرة بجدول، وكل مربع محفوظ كأرقام.</p><p>بالأول بنشوف هالأرقام، على جمل وبعدين على القطع النقدية تبعتنا. بعدها بنفرّق بين شغلتين الناس بتخلط بينهم. الـ image processing بتغيّر الصورة وبترجّع صورة. الـ computer vision بتطّلع على الصورة وبترجّع جواب. وهالفرق رح نستخدمه بكل الكورس.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="1">
-  <img src="images/processing_vs_vision.gif" alt="processing vs vision">
-  <p class="say"><b>Image processing</b> hands back another image. <b>Computer vision</b> hands back an answer. Most projects need both.</p>
+<section class="slide fig" data-part="1">
+  <h2>A photo is a grid of numbers, one in each square</h2>
+  <div class="figbox" style="position:relative"><img src="images/c1_grid.png" alt="A photo is a grid of numbers, one in each square"></div>
+  <p class="say" data-click="1">Black is 0, white is 255. Look for the camel in the small numbers.</p>
+  <small class="cr low">photo: AMA BAYA, CC BY-SA 4.0; form after Golan Levin</small>
+<aside class="notes" data-h="9884e41b741d"><div class="notes-en"><p>This is the most famous picture in computer vision lessons. It is usually drawn with the face of Abraham Lincoln; here it is a camel.</p><p>On the left is the photo. In the middle we made it very small, only 12 squares wide and 10 high, and wrote the brightness of each square on it. 0 is black and 255 is white. The bright sky is around 200 to 245. The camel is near 20, and the dark sand is near 40.</p><p>On the right we took the picture away and kept only the numbers. This is all that the computer gets: 120 numbers in a grid. You can still find the camel if you follow the small numbers, but nobody told the computer that they are a camel.</p><p>A real photo works the same way, only with many more squares. One square is called a pixel.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي أشهر صورة بدروس الـ computer vision. عادةً بيرسموها بوجه Abraham Lincoln، وهون حطينا جمل.</p><p>على اليسار الصورة. بالنص صغّرناها كثير، 12 مربع بالعرض و 10 بالطول، وكتبنا على كل مربع قديش هو فاتح. الـ 0 أسود والـ 255 أبيض. السما الفاتحة تقريباً من 200 لـ 245، والجمل حوالي 20، والرمل الغامق حوالي 40.</p><p>على اليمين شلنا الصورة وخلّينا بس الأرقام. هاد كل اللي بيوصل للكمبيوتر: 120 رقم بجدول. إنت لسا بتقدر تلاقي الجمل إذا لحقت الأرقام الصغيرة، بس ما حدا حكى للكمبيوتر إنه هاد جمل.</p><p>الصورة الحقيقية نفس الإشي، بس مربعاتها أكثر بكثير. والمربع الواحد اسمه pixel.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="2">
-  <img src="images/three_steps.gif" alt="three steps">
-  <p class="say">Every project in this course walks the same three steps: <b>acquire</b> the image, <b>process</b> it, <b>understand</b> it.</p>
+<section class="slide sequence film" data-part="1">
+  <h2>Zoom in far enough and the coins become numbers</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv1_zoom.mp4" poster="images/anim_cv1_zoom.jpg" muted playsinline preload="auto" aria-label="Zoom in far enough and the coins become numbers"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="A photograph of a table with 24 old coins."><b>01</b>You see coins</li><li data-frame="1" data-t="3.100" title="We go to the edge of the largest coin."><b>02</b>Zoom in</li><li data-frame="2" data-t="4.800" title="The photo is made of squares. Each one is a pixel."><b>03</b>Small squares</li><li data-frame="3" data-t="6.500" title="0 is black, 255 is white. The dark table is near 25, the coin near 160."><b>04</b>Every square is a number</li><li data-frame="4" data-t="8.200" title="Blue, green and red. In a gray photo the three are equal."><b>05</b>One pixel, three numbers</li></ol><p class="filmcap" aria-live="polite">A photograph of a table with 24 old coins.</p>
+<aside class="notes" data-h="09711c87c62d"><div class="notes-en"><p>We go into the photo until only numbers are left.</p><p>First you see 24 coins. Then we zoom to the edge of the largest coin, and the smooth line breaks into steps. A little more and we see plain squares. Each square is one pixel, the smallest part of a digital photo. Now the numbers appear: 0 is black and 255 is white. The first two rows are the dark table, between 20 and 42. Under them the coin starts, near 160.</p><p>In the file each pixel has three numbers: blue, green and red. This photo is gray, so the three are equal, for example 161, 161, 161.</p><p>303 x 384 pixels x 3 gives 349,056 numbers. A bigger photo has more numbers, but the idea is the same.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بنضل نفوت جوا الصورة لحد ما يضل بس أرقام.</p><p>بالأول بتشوف 24 قطعة. بعدين بنعمل zoom على طرف أكبر قطعة، والخط الناعم بيصير درجات. كمان شوي وبنشوف مربعات عادية. كل مربع هو pixel، أصغر جزء بالصورة الرقمية. هلأ بتطلع الأرقام: الـ 0 أسود والـ 255 أبيض. أول صفين هم الطاولة الغامقة، بين 20 و 42. تحتهم بتبلش القطعة، حوالي 160.</p><p>بالملف كل pixel إله ثلاث أرقام: أزرق وأخضر وأحمر. هاي الصورة رمادية، عشان هيك الثلاثة متساويين، مثلاً 161، 161، 161.</p><p>303 x 384 pixel ضرب 3 بيطلع 349,056 رقم. الصورة الأكبر فيها أرقام أكثر، بس الفكرة نفسها.</p></div></aside>
 </section>
 
-<section class="slide" data-part="2">
-  <h2>The three steps</h2>
-  <table class="t">
-    <tr><th>step</th><th>what happens</th></tr>
-    <tr><td>1 acquire</td><td>a photo, a video frame or a 3D scan becomes an array of numbers &mdash; for training, often thousands of <b>labelled</b> images</td></tr>
-    <tr><td>2 process</td><td>clean it and pull out what matters: colour, blur, edges. A trained model does much of this for you</td></tr>
-    <tr><td>3 understand</td><td>decide what it is: a <b>label</b>, a <b>box</b>, a <b>mask</b> or a <b>count</b></td></tr>
-  </table>
+<section class="slide sequence film" data-part="1">
+  <h2>Image processing returns a picture; computer vision returns an answer</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv1_two.mp4" poster="images/anim_cv1_two.jpg" muted playsinline preload="auto" aria-label="Image processing returns a picture; computer vision returns an answer"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="The same photo goes to two different jobs."><b>01</b>One photo in</li><li data-frame="1" data-t="3.100" title="Image processing: a photo in, a softer photo out."><b>02</b>Blur it: a picture</li><li data-frame="2" data-t="4.800" title="Still a picture: white lines where the brightness jumps."><b>03</b>Find edges: a picture</li><li data-frame="3" data-t="6.500" title="Computer vision: a photo in, a fact out. 24 coins."><b>04</b>How many? An answer</li><li data-frame="4" data-t="8.200" title="How wide is the largest coin? How much of the photo is coin? Facts, not pictures."><b>05</b>More answers</li></ol><p class="filmcap" aria-live="polite">The same photo goes to two different jobs.</p>
+<aside class="notes" data-h="3e5d8b556582"><div class="notes-en"><p>The same photo can go to two different jobs, and what comes out tells you which job it was.</p><p>The upper path is image processing. We blur the coins and get a softer picture. We look for edges and get a picture of white lines. A picture goes in and a picture comes out.</p><p>The lower path is computer vision. We ask how many coins there are, and the result is 24, a number. We ask for the widest coin: 66 pixels. We ask how much of the photo is coin: 35%. A picture goes in and an answer comes out.</p><p>Most real programs use both. They process the picture first, because a clean picture makes the answer easier to find. A photo editor and a detective can hold the same photo, but only the detective tells you a fact.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>نفس الصورة بتقدر تروح لشغلتين مختلفات، واللي بيطلع هو اللي بيحكيلك أي شغلة كانت.</p><p>الطريق الفوقاني هو image processing. بنعمل blur للقطع وبتطلع صورة أنعم. بندوّر على الـ edges وبتطلع صورة خطوط بيضا. صورة بتفوت وصورة بتطلع.</p><p>الطريق التحتاني هو computer vision. بنسأل كم قطعة في، والنتيجة 24، رقم. بنسأل عن أعرض قطعة: 66 pixel. بنسأل قديش من الصورة قطع: 35%. صورة بتفوت وجواب بيطلع.</p><p>أغلب البرامج الحقيقية بتستخدم الثنتين. بتعالج الصورة أول، لأنه الصورة النظيفة بتسهّل الجواب. زي واحد بيعدّل صور ومحقّق ماسكين نفس الصورة، بس المحقّق هو اللي بيعطيك معلومة.</p></div></aside>
 </section>
 
-<section class="slide pic" data-part="3">
-  <img src="images/timeline.gif" alt="timeline">
-  <p class="say">Each jump is still in the code you will write: edges in chapter 4, convolutional layers in chapter 5, pretrained models in chapter 6.</p>
+<section class="slide check" data-part="1">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: picture or answer?</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>Blurring a photo: image processing or computer vision?</h3><p data-click="1">Image processing: a picture in, a picture out.</p></div></li>
+    <li><span class="n">?</span><div><h3>What does the computer get for coins.jpg?</h3><p data-click="2">303 × 384 pixels × 3 numbers = 349,056 numbers, 0 to 255.</p></div></li>
+  </ol>
+<aside class="notes" data-h="8025d3cf103e"><div class="notes-en"><p>Two checks on part 1.</p> <ol><li><b>Blurring a photo: image processing or computer vision?</b> Image processing. The output of a blur is still a picture, a softer one. The rule is simple: if the output is a picture, it is processing, however clever the filter; only when the output is a fact (a count, a size, a label) is it vision.</li> <li><b>What does the computer get for coins.jpg?</b> A grid of numbers: 303 x 384 pixels x 3 numbers = 349,056 numbers, each from 0 to 255. There are no coins in it, only brightness values. This is the last frame of the zoom film, and it is the starting point of every vision project.</li></ol></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سؤالين check على الجزء 1.</p> <ol><li><b>لما نعمل blur لصورة: هاد image processing ولا computer vision؟</b> image processing. اللي بيطلع من الـ blur لسّا صورة، بس أنعم. القاعدة بسيطة: إذا اللي طلع صورة، فهو processing مهما كان الفلتر ذكي؛ وبس لما يطلع معلومة (عدد، حجم، label) بنحكي vision.</li> <li><b>شو بيوصل للكمبيوتر من coins.jpg؟</b> جدول أرقام: 303 x 384 pixel x 3 أرقام = 349,056 رقم، كل واحد من 0 لـ 255. ما في فيه ولا قطعة، بس قيم إضاءة. هاد هو آخر frame بفيلم الـ zoom، وهو نقطة البداية لأي مشروع vision.</li></ol></div></aside>
 </section>
 
-<section class="slide pic" data-part="4">
-  <img src="images/branches.gif" alt="branches">
-  <p class="say">The same photo, four different questions &mdash; and four different kinds of answer.</p>
+<section class="slide haspic divider" data-part="2">
+  <figure class="ph side"><img data-photo="1" src="photos/lens.jpg" alt="the front of an old surveillance camera lens" style="object-position:center"></figure><small class="cr">a camera lens: Hakkasberra, CC BY-SA 4.0</small>
+  <p class="n">PART 2</p>
+  <h2>From numbers<br>to an answer</h2>
+  <p class="lead" data-click="1">The seven boxes of the counter are three steps.</p>
+  <div class="chips" data-click="2"><span>Acquire</span><span>Process</span><span>Understand</span></div>
+<aside class="notes" data-h="d9514914cac8"><div class="notes-en"><p>Part 2 answers: how does a program get from those numbers to a count? The answer is the seven boxes of the coin counter, grouped into three steps: <b>acquire</b> (get the numbers), <b>process</b> (make a cleaner picture), <b>understand</b> (turn the picture into an answer).</p> <p>First we see what goes in and what comes out of each step, then the real calls on the coins. Every vision project in this course walks the same three steps, from the coin counter to the price-tag reader of the final project. We meet every call again in chapters 2 to 4. Think of a recipe: gather, prepare, cook.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الجزء 2 بيجاوب: كيف البرنامج بيوصل من هالأرقام لعدد؟ الجواب هو السبع مربعات تبعون عدّاد القطع، مجمّعين بثلاث خطوات: <b>acquire</b> (نجيب الأرقام)، <b>process</b> (نطلّع صورة أنظف)، <b>understand</b> (نحوّل الصورة لجواب).</p> <p>أول إشي بنشوف شو بيفوت وشو بيطلع من كل خطوة، وبعدين الدوال الحقيقية على القطع. كل مشروع vision بهالكورس بيمشي نفس الثلاث خطوات، من عدّاد القطع لقارئ أسعار الـ price tags بالمشروع النهائي. وكل دالة رح نرجع نشوفها بالفصول من 2 لـ 4. زي الطبخة: بتجمع الأغراض، بتجهّزها، وبتطبخ.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="2">
+  <h2>Each step turns one thing into the next: file, numbers, picture, answer</h2>
+  <div class="figbox"><img src="images/c1_io.png" alt="Each step turns one thing into the next: file, numbers, picture, answer"></div>
+  <p class="say" data-click="1">Every vision program walks these three steps.</p>
+<aside class="notes" data-h="49986e483f27"><div class="notes-en"><p>Every vision program walks three steps, and each step changes one thing into another.</p><p>Step 1, acquire: the file coins.jpg becomes numbers, 303 x 384 x 3. Step 2, process: the numbers become a cleaner picture, where white means coin and black means table. Step 3, understand: that picture becomes an answer, 24 coins, with a box around each one.</p><p>You already know steps 2 and 3. Process is image processing: picture in, picture out. Understand is computer vision: picture in, answer out.</p><p>The split is useful when something goes wrong. If the count is wrong, look at the black and white picture first. If that picture is already bad, the problem is in step 2, not in the counting. A kitchen works the same way: bring the food, prepare it, cook it.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>أي برنامج vision بيمشي ثلاث خطوات، وكل خطوة بتحوّل إشي لإشي ثاني.</p><p>الخطوة 1، acquire: الملف coins.jpg بيصير أرقام، 303 x 384 x 3. الخطوة 2، process: الأرقام بتصير صورة أنظف، الأبيض قطعة والأسود طاولة. الخطوة 3، understand: هاي الصورة بتصير جواب، 24 قطعة، وحوالين كل وحدة box.</p><p>الخطوتين 2 و 3 صرتوا بتعرفوهم. الـ process هي image processing: صورة بتفوت وصورة بتطلع. والـ understand هي computer vision: صورة بتفوت وجواب بيطلع.</p><p>هالتقسيم بيفيدك لما إشي يخرب. إذا العدد غلط، اطّلع على الصورة الأبيض والأسود أول. إذا هي أصلاً خربانة، فالمشكلة بالخطوة 2 مش بالعدّ. زي المطبخ: بتجيب الأغراض، بتجهّزها، وبتطبخها.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="2">
+  <h2>Seven calls on the coins: one acquires, four process, two understand</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv1_calls.mp4" poster="images/anim_cv1_calls.jpg" muted playsinline preload="auto" aria-label="Seven calls on the coins: one acquires, four process, two understand"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="coins.jpg becomes 303 × 384 × 3 numbers."><b>01</b>Read the file</li><li data-frame="1" data-t="3.100" title="The photo is gray, so three equal numbers a pixel become one."><b>02</b>Grayscale: one number</li><li data-frame="2" data-t="4.800" title="The engraving on the coins goes soft, so it cannot fool the next step."><b>03</b>Blur</li><li data-frame="3" data-t="6.500" title="Brighter than the area around it: white. Everything else: black."><b>04</b>Threshold</li><li data-frame="4" data-t="8.200" title="Opening removes 4 small white specks. The coins stay."><b>05</b>Opening</li><li data-frame="5" data-t="9.900" title="A contour is the outline of a white shape. The small piece of table is ignored: 24 coins."><b>06</b>Contours, then count</li></ol><p class="filmcap" aria-live="polite">coins.jpg becomes 303 × 384 × 3 numbers.</p>
+<aside class="notes" data-h="e29d0a77f784"><div class="notes-en"><p>These are the same three steps as real code: seven calls on the coins photo. The small picture on the right shows one corner close up.</p><p>Acquire: imread reads the file. Process has four calls. cvtColor keeps one number for each pixel; the photo is already gray. GaussianBlur makes the engraving soft. adaptiveThreshold makes each pixel white if it is brighter than the area around it. morphologyEx removes 4 small white specks, a step called opening.</p><p>Understand has two calls. findContours finds each contour, the line around a white shape, and len counts them: 24. The small piece at the top right (white outline) is not a coin. It is table beside the photo's black corner: next to black, dark table looks bright. Too small for a coin, so ignored.</p><p>Do not learn the names today. Chapters 2 to 4 teach every call; today only the order matters.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي نفس الثلاث خطوات بس ككود حقيقي: سبع calls على صورة القطع. الصورة الصغيرة على اليمين بتفرجيك زاوية وحدة من قريب.</p><p>Acquire: الـ imread بتقرأ الملف. الـ process فيها أربع calls. cvtColor بتخلّي رقم واحد لكل pixel، والصورة أصلاً رمادية، فعينك ما بتشوف فرق. GaussianBlur بتنعّم النقش. adaptiveThreshold بتخلّي الـ pixel أبيض إذا كان أفتح من اللي حواليه. وmorphologyEx بتمسح 4 نقط بيضا صغيرة، وهالعملية اسمها opening.</p><p>الـ understand فيها calls ثنتين. findContours بتلاقي الـ contour لكل شكل أبيض، يعني الخط اللي حواليه، وlen بتعدّهم: 24. الحتّة الصغيرة فوق على اليمين (اللي حدودها بيضا) مش قطعة. هاي طاولة جنب الزاوية السودا تبعت الصورة: جنب الأسود، حتى الطاولة الغامقة بتبيّن فاتحة. وهي أصغر من أي قطعة، فالبرنامج بيتجاهلها.</p><p>ما تحفظوا الأسماء اليوم. الفصول من 2 لـ 4 بتعلّم كل call، واليوم بيهمنا بس الترتيب.</p></div></aside>
+</section>
+
+<section class="slide check" data-part="2">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: which step is which?</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>Read the file, blur it, count the contours: which step is each?</h3><p data-click="1">Acquire, process, understand: in that order.</p></div></li>
+    <li><span class="n">?</span><div><h3>Swap the file for a webcam: which step changes?</h3><p data-click="2">Only acquire: a camera picture is the same kind of grid.</p></div></li>
+  </ol>
+<aside class="notes" data-h="d658df04c44d"><div class="notes-en"><p>Two checks on the three steps.</p> <ol><li><b>Read the file, blur it, count the contours: which step is each?</b> Acquire, process, understand, in that order. Reading brings the numbers in; blurring returns a picture, so it is processing; counting returns a fact, so it is understanding.</li> <li><b>Swap the file for a webcam: which step changes?</b> Only acquire. A camera frame is the same kind of grid of numbers as a file, so process and understand stay exactly as they are. This is why splitting a program into the three steps is useful: changing where the numbers come from does not touch what we do with them. It is also the question of chapter 1 task 1.</li></ol></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سؤالين check على الثلاث خطوات.</p> <ol><li><b>نقرأ الملف، نعمله blur، نعدّ الـ contours: كل وحدة أي خطوة؟</b> acquire، process، understand، بهالترتيب. القراءة بتجيب الأرقام؛ الـ blur بيرجّع صورة، يعني processing؛ والعدّ بيرجّع معلومة، يعني understanding.</li> <li><b>لو بدّلنا الملف بـ webcam: أي خطوة بتتغيّر؟</b> بس الـ acquire. الـ frame من الكاميرا هو نفس نوع جدول الأرقام اللي بالملف، فالـ process والـ understand بضلّوا زي ما هم. وهون الفايدة من تقسيم البرنامج لثلاث خطوات: لما تغيّر من وين بتيجي الأرقام، ما بتلمس شو بتعمل فيها. وهاد هو كمان سؤال الـ task 1 بالفصل 1.</li></ol></div></aside>
+</section>
+
+<section class="slide haspic divider" data-part="3">
+  <figure class="ph side"><img data-photo="1" src="photos/dinar.jpg" alt="a gold Umayyad dinar" style="object-position:50% 40%"></figure><small class="cr">Umayyad dinar, about 695: Richard Mortel, CC BY 2.0</small>
+  <p class="n">PART 3</p>
+  <h2>Four questions,<br>the same coins</h2>
+  <p class="lead" data-click="1">Understand what, exactly? Each question has its own kind of answer.</p>
+  <div class="chips" data-click="2"><span>Classify</span><span>Detect</span><span>Segment</span><span>Track</span></div>
+<aside class="notes" data-h="995764b6f4b6"><div class="notes-en"><p>In part 2 the last step was called understand. Part 3 asks: understand what, exactly?</p><p>The coin beside the title is a gold dinar from the Umayyad time, more than 1,300 years old. Think of what you could ask about a photo of it. What is it? Where is it in the photo? Which pixels belong to it? And in a video, where did it go?</p><p>These are the four questions of this part: classify, detect, segment and track. Each one has its own kind of answer, and the kind of answer decides the tool and the data you need. We see them first on one photo of four pets, and then on our own coins.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بالجزء 2 آخر خطوة كان اسمها understand. الجزء 3 بيسأل: نفهم شو بالضبط؟</p><p>القطعة اللي جنب العنوان دينار ذهب أموي، عمره أكثر من 1,300 سنة. فكّر شو ممكن تسأل عن صورة إله. شو هاد؟ وين موجود بالصورة؟ أي pixels إله؟ وبالفيديو، وين راح؟</p><p>هدول الأربع أسئلة تبعون هالجزء: classify و detect و segment و track. كل سؤال إله نوع جواب، ونوع الجواب هو اللي بيحدد الأداة والبيانات اللي بدك ياها. بنشوفهم بالأول على صورة وحدة فيها أربع حيوانات، وبعدين على القطع النقدية تبعتنا.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="3">
+  <h2>One photo, four answers: from one label to every animal</h2>
+  <div class="figbox" style="position:relative"><img src="images/c1_pets.png" alt="One photo, four answers: from one label to every animal"></div>
+  <p class="say" data-click="1">A trained network drew the boxes and the colours. You use one like it in chapter 6.</p>
+  <small class="cr low">photo: Mike McBey, CC BY 2.0; form after Stanford CS231n</small>
+<aside class="notes" data-h="92cf4d33a478"><div class="notes-en"><p>Every vision course shows this picture: one photo, and the different answers a program can give about it.</p><p>Classify gives a label for the whole photo: cats and dogs. It does not say where, and it does not say how many. Detect draws a box around each animal, so now we have 2 cats and 2 dogs, and their places. Segment colours the pixels themselves. In the first way there is one colour per kind, blue-green for cats and orange for dogs, so two animals of one kind are not told apart. In the second way every animal has its own colour, so we can count 4.</p><p>The boxes and the colours come from a trained network, Mask R-CNN. We wrote the label of the first picture ourselves.</p><p>Tracking is not here, because it needs a second photo. The coins show it.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي الصورة موجودة بكل كورس vision: صورة وحدة، والأجوبة المختلفة اللي ممكن برنامج يعطيها عنها.</p><p>الـ classify بتعطي label للصورة كلها: cats and dogs. ما بتحكي وين، ولا كم واحد. الـ detect بترسم box حوالين كل حيوان، فصار عنا 2 قطط و 2 كلاب، ومعهم أماكنهم. الـ segment بتلوّن الـ pixels نفسهم. بالطريقة الأولى لون واحد لكل نوع: تركوازي للقطط وبرتقالي للكلاب، فما بتفرّق بين قطة وقطة. وبالطريقة الثانية كل حيوان إله لونه، فبنقدر نعدّ 4.</p><p>الـ boxes والألوان طلعوا من network مدرّبة، اسمها Mask R-CNN. والـ label تبع أول صورة كتبناه إحنا.</p><p>الـ tracking مش موجود هون، لأنه بده صورة ثانية. القطع النقدية بتفرجينا إياه.</p></div></aside>
+</section>
+
+<section class="slide sequence film" data-part="3">
+  <h2>A label, 24 boxes, a mask, 24 arrows: four kinds of answer</h2>
+<div class="frames"><div class="slot3d" style="--ar:1920/1080;--arn:1.77778"><video src="images/anim_cv1_branches.mp4" poster="images/anim_cv1_branches.jpg" muted playsinline preload="auto" aria-label="A label, 24 boxes, a mask, 24 arrows: four kinds of answer"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.400" title="One label for the whole photo: coins."><b>01</b>Classify</li><li data-frame="1" data-t="3.100" title="A box around each coin: 24 boxes."><b>02</b>Detect</li><li data-frame="2" data-t="4.800" title="Every pixel gets a class: coin or not. 35% of them are coin."><b>03</b>Segment</li><li data-frame="3" data-t="6.500" title="The camera moved. Each arrow follows one coin to the next frame: 15 left, 10 up."><b>04</b>Track</li><li data-frame="4" data-t="8.200" title="The same photo. The question decides the shape of the answer."><b>05</b>Four answers</li></ol><p class="filmcap" aria-live="polite">One label for the whole photo: coins.</p>
+<aside class="notes" data-h="abce1017e0b3"><div class="notes-en"><p>"Understand" is not one task. We ask four questions about the same photo, and each answer has its own shape.</p><p>What is it? Classification gives one label for the whole photo: coins. Where is each one? Detection gives a box around each coin: 24 boxes. Which pixels? Segmentation sorts every pixel into coin or not coin, and 35% of them are coin. Where did it go? Tracking follows each coin from one video picture, called a frame, to the next. Here the camera moved, and every coin moved 15 pixels to the left and 10 up.</p><p>Choose the question before you choose the tool. To count coins you need one thing for each coin, so boxes work and one label does not.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ understand مش شغلة وحدة. بنسأل أربع أسئلة عن نفس الصورة، وكل جواب إله شكله.</p><p>شو هاد؟ الـ classification بتعطي label واحد للصورة كلها: coins. وين كل وحدة؟ الـ detection بتعطي box حوالين كل قطعة: 24 box. أي pixels؟ الـ segmentation بتفرز كل pixel، قطعة أو مش قطعة، و 35% منهم قطع. وين راحت؟ الـ tracking بيلحق كل قطعة من صورة وحدة بالفيديو، اسمها frame، للي بعدها. هون الكاميرا تحرّكت، وكل القطع تحرّكت 15 pixel لليسار و 10 لفوق.</p><p>اختار السؤال قبل ما تختار الأداة. عشان تعدّ القطع بدك إشي واحد لكل قطعة، فالـ boxes بتزبط، وlabel واحد ما بيزبط.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="3">
+  <h2>Touching coins merge in a semantic mask; an instance mask keeps all 24</h2>
+  <div class="figbox"><img src="images/c1_touch.png" alt="Touching coins merge in a semantic mask; an instance mask keeps all 24"></div>
+  <p class="say" data-click="1">Semantic: one mask for the whole class. Instance: one mask for each coin.</p>
+<aside class="notes" data-h="7bde9cd8d685"><div class="notes-en"><p>On our photo no two coins touch, so counting is easy. Here we pushed two coins of the last row together, inside the orange ring, to see what breaks.</p><p>On the left all coins have one colour. This is a semantic mask: it knows which pixels are coin. But the two touching coins became one shape, so counting gives 23, and one coin is lost.</p><p>On the right each coin has its own colour. This is an instance mask: it also knows which coin each pixel belongs to. The two coins stay two, and the count is 24.</p><p>So the left mask is not wrong. It answers a different question. The coin counter of chapter 4 has this same weakness, and chapter 6 trains a network that gives one mask for each object.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بصورتنا ما في قطعتين لازقات ببعض، عشان هيك العدّ سهل. هون لزّقنا قطعتين من آخر صف ببعض، جوا الدائرة البرتقالية، عشان نشوف شو بيخرب.</p><p>على اليسار كل القطع بلون واحد. هاد semantic mask: بيعرف أي pixels هي قطعة. بس القطعتين اللازقات صاروا شكل واحد، فالعدّ بيطلع 23، وضاعت علينا قطعة.</p><p>على اليمين كل قطعة إلها لونها. هاد instance mask: بيعرف كمان كل pixel لأي قطعة. القطعتين ضلوا ثنتين، والعدد 24.</p><p>يعني الـ mask اللي على اليسار مش غلط، هو بيجاوب على سؤال ثاني. عدّاد القطع بالفصل 4 عنده نفس نقطة الضعف، والفصل 6 بيدرّب network بتعطي mask لكل غرض لحاله.</p></div></aside>
+</section>
+
+<section class="slide check" data-part="3">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: what gives one thing per coin?</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>Counting coins: what must the answer give you?</h3><p data-click="1">One thing per coin: a box, its own mask, or its own contour. Then count.</p></div></li>
+    <li><span class="n">?</span><div><h3>Two coins touch. What does a semantic mask give?</h3><p data-click="2">One shape for both: it cannot count them.</p></div></li>
+  </ol>
+<aside class="notes" data-h="3862c7eed0df"><div class="notes-en"><p>Two checks that tie the four questions to the counter.</p> <ol><li><b>Counting coins: what must the answer give you?</b> One thing per coin, then you count them. A box per coin (detection), a colour per coin (an instance mask) or a contour per coin all work; chapter 4's counter uses contours. A single label for the whole photo cannot be counted.</li> <li><b>Two coins touch. What does a semantic mask give?</b> One blob for both, so it cannot count them. The mask is still right about which pixels are coin; it simply has no way to tell where one coin ends and the next begins. This problem comes back at the end of chapter 4 and again in chapter 6.</li></ol></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سؤالين check بيربطوا الأربع أسئلة بالعدّاد.</p> <ol><li><b>عشان نعدّ قطع: شو لازم يعطينا الجواب؟</b> إشي واحد لكل قطعة، وبعدين بنعدّهم. box لكل قطعة (detection)، أو لون لكل قطعة (instance mask)، أو contour لكل قطعة، كلهم بيزبطوا؛ وعدّاد الفصل 4 بيستخدم الـ contours. أما label واحد للصورة كلها فما بينعدّ.</li> <li><b>قطعتين لازقين. شو بيعطي الـ semantic mask؟</b> blob واحد للثنتين، فما بيقدر يعدّهم. الـ mask لسّا صح بأي pixels هي قطعة؛ بس ما عنده طريقة يحكي وين بتخلص قطعة ووين بتبلّش الثانية. هالمشكلة بترجع بآخر الفصل 4 ومرة ثانية بالفصل 6.</li></ol></div></aside>
+</section>
+
+<section class="slide haspic divider" data-part="4">
+  <figure class="ph side"><img data-photo="1" src="photos/amman_street.jpg" alt="a street in Amman with a box on each car and person" style="object-position:42% center"></figure><small class="cr">Amman: Jean Housen, CC BY-SA 3.0, boxes added</small>
+  <p class="n">PART 4</p>
+  <h2>Where it runs:<br>four real photos</h2>
+  <p class="lead" data-click="1">Real photographs, real code, real numbers.</p>
+  <div class="chips" data-click="2"><span>A street</span><span>An eye</span><span>Olive leaves</span><span>Shop codes</span></div>
+<aside class="notes" data-h="1a3f670ca39d"><div class="notes-en"><p>Part 4 asks who uses these four questions in real life.</p><p>The photo beside the title is a street in Amman. A program found the cars and the people, and drew a box around each one. That is detection, on a street you may know.</p><p>We start with two famous machines that move by what their cameras see. Then come four photos from four kinds of work: a street, a human eye, olive leaves and shop signs. On each of the four we ran real code, and the number on the slide is what the code gave. Some of the answers are wrong, and we say so.</p><p>For each example ask yourself two things: which of the four questions is this, and what kind of answer comes out?</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الجزء 4 بيسأل مين بيستخدم هالأربع أسئلة بالحياة.</p><p>الصورة اللي جنب العنوان شارع بعمّان. برنامج لقى السيارات والناس، ورسم box حوالين كل واحد. هاي detection، على شارع يمكن بتعرفه.</p><p>بنبلّش بآلتين مشهورات بيتحركوا حسب اللي بتشوفه الكاميرات تبعتهم. بعدين أربع صور من أربع أنواع شغل: شارع، وعين إنسان، وورق زيتون، ولافتات محلات. على كل وحدة من الأربعة شغّلنا كود حقيقي، والرقم اللي على الـ slide هو اللي طلّعه الكود. في أجوبة غلط، وبنحكي عنها.</p><p>مع كل مثال اسأل حالك سؤالين: أي سؤال من الأربعة هاد، وشو نوع الجواب اللي بيطلع؟</p></div></aside>
 </section>
 
 <section class="slide" data-part="4">
-  <h2>Four branches</h2>
-  <table class="t">
-    <tr><th>branch</th><th>answers the question</th></tr>
-    <tr><td>classification</td><td><b>what</b> is in the picture? one label for the whole image</td></tr>
-    <tr><td>detection</td><td><b>where</b> is each object? a box and a class for each one</td></tr>
-    <tr><td>segmentation</td><td><b>which pixels</b> belong to each class? a mask</td></tr>
-    <tr><td>tracking</td><td><b>where did it go</b>? the same object followed from frame to frame</td></tr>
-  </table>
+  <h2>The same questions drive a car, even on Mars</h2>
+  <div class="t2"><div data-click="1"><img data-photo="1" src="photos/waymo.jpg" alt="A car with no driver" style="object-position:50% 55%"><small class="cr">Grendelkhan, CC BY-SA 4.0</small><b>A car with no driver</b><p>Where is each car, each person?</p></div><div data-click="2"><img data-photo="1" src="photos/rover.jpg" alt="Curiosity, a rover on Mars" style="object-position:50% 30%"><small class="cr">NASA/JPL-Caltech/MSSS</small><b>Curiosity, a rover on Mars</b><p>Which ground is safe to drive on?</p></div></div>
+<aside class="notes" data-h="754b80b2fa59"><div class="notes-en"><p>Two machines that everybody has seen in the news use the same questions as our coins.</p><p>On the left is a car that drives without a driver. Its cameras, together with lasers and radar, look at the road all the time. It asks where each car and each person is, which is detection. Then it follows them from one moment to the next, which is tracking.</p><p>On the right is Curiosity, a rover that NASA landed on Mars in 2012. It took this picture of itself. The two dark squares on its head are cameras, like two eyes. A signal from Earth needs several minutes to arrive, so nobody can steer it like a toy car. For some drives it takes photos, decides which ground is safe, and chooses its own way.</p><p>Different places, same idea: numbers in, an answer out.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>آلتين كلنا شفناهم بالأخبار بيستخدموا نفس الأسئلة اللي سألناها عن القطع النقدية.</p><p>على اليسار سيارة بتمشي بدون سائق. الكاميرات تبعتها، مع laser و radar، بيضلوا يطّلعوا على الشارع. بتسأل وين كل سيارة وكل شخص، وهاي detection. وبعدين بتلحقهم من لحظة للحظة، وهاي tracking.</p><p>على اليمين Curiosity، مركبة نزّلتها NASA على المريخ بـ 2012. هي أخذت هالصورة لحالها. المربعين الغامقين اللي براسها كاميرات، زي عينين. الإشارة من الأرض بدها كم دقيقة لتوصل، فما حدا بيقدر يسوقها زي سيارة لعبة. ببعض المشاوير بتاخد صور، وبتقرر أي أرض آمنة، وبتختار طريقها لحالها.</p><p>أماكن مختلفة ونفس الفكرة: أرقام بتفوت، وجواب بيطلع.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>Transport uses detection: people found on a street</h2>
+  <div class="figbox" style="position:relative"><img src="images/c1_transport.png" alt="Transport uses detection: people found on a street"></div>
+  <p class="say" data-click="1">A detector from 2005. It knows a shape, so a doll fools it.</p>
+  <small class="cr low">Tokyo: rawpixel, CC0</small>
+<aside class="notes" data-h="331b60707020"><div class="notes-en"><p>Transport asks the second question: where is each person? This is detection on a real street in Tokyo.</p><p>The program is OpenCV's classic people detector, called HOG, from 2005. It looks for the shape of a standing person. It drew 15 boxes. We checked them by eye: 12 boxes are on people, in teal. The 3 boxes in dark red are mistakes: two are on dolls in a shop window and one is on a post.</p><p>So 15 boxes do not mean 15 people. The detector knows only a shape, and a doll has the shape of a person. Newer detectors learn from many labelled photos and make fewer mistakes; chapter 6 uses one and shows how to measure its mistakes.</p><p>Crossing lights, parking and self-driving cars all start with this step.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>النقل بيسأل السؤال الثاني: وين كل شخص؟ هاي detection على شارع حقيقي بطوكيو.</p><p>البرنامج هو الـ people detector القديم المعروف بـ OpenCV، اسمه HOG، من 2005. بيدوّر على شكل إنسان واقف. رسم 15 box. راجعناهم بعيننا: 12 منهم على ناس، بلون الـ teal. والـ 3 اللي بالأحمر الغامق غلط: ثنتين على دمى بواجهة محل، ووحدة على عمود.</p><p>يعني 15 box مش معناها 15 شخص. الـ detector بيعرف شكل بس، والدمية إلها شكل إنسان. الـ detectors الأحدث بتتعلّم من صور كثير عليها labels وبتغلط أقل، والفصل 6 بيستخدم واحد منهم وبيفرجيك كيف تقيس غلطاته.</p><p>إشارات المشاة ومواقف السيارات والسيارات الذاتية القيادة، كلها بتبلش من هالخطوة.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>Healthcare uses segmentation: the vessels of an eye</h2>
+  <div class="figbox" style="position:relative"><img src="images/c1_health.png" alt="Healthcare uses segmentation: the vessels of an eye"></div>
+  <p class="say" data-click="1">Every pixel gets a class: vessel or not. You write both tools in chapter 4.</p>
+  <small class="cr low">H&auml;ggstr&ouml;m, CC0</small>
+<aside class="notes" data-h="5d885d61ce18"><div class="notes-en"><p>Healthcare often asks the third question: which pixels? This is segmentation on a photo of the back of a real eye.</p><p>On the left is the photo from an eye doctor's camera. The thin dark red lines are blood vessels. On the right the program kept only those lines. It used two tools from chapter 4: one finds thin lines that are darker than the area around them, and the other makes each pixel vessel or not vessel.</p><p>About 8% of the eye came out as vessel. A few dots are noise, and the thinnest vessels are missing, so this is a first draft, not a medical result.</p><p>Doctors look at these vessels for signs of diabetes and high blood pressure. A mask lets them compare two visits with numbers, not only by eye.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الصحة كثير بتسأل السؤال الثالث: أي pixels؟ هاي segmentation على صورة لقاع عين حقيقية.</p><p>على اليسار الصورة من كاميرا دكتور العيون. الخطوط الحمرا الغامقة الرفيعة هي أوعية دم. على اليمين البرنامج خلّى بس هالخطوط. استخدم أداتين من الفصل 4: وحدة بتلاقي الخطوط الرفيعة اللي أغمق من اللي حواليها، والثانية بتقرر كل pixel، وعاء أو لأ.</p><p>طلع حوالي 8% من العين أوعية. في كم نقطة noise، وأرفع الأوعية ناقصة، يعني هاي مسودة أولى مش نتيجة طبية.</p><p>الدكاترة بيطّلعوا على هالأوعية عشان علامات السكري والضغط. والـ mask بتخليهم يقارنوا زيارتين بالأرقام، مش بس بالعين.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>Agriculture classifies each leaf: spots or no spots</h2>
+  <div class="figbox" style="position:relative"><img src="images/c1_agri.png" alt="Agriculture classifies each leaf: spots or no spots"></div>
+  <p class="say" data-click="1">A hand-written rule: more than 5% dark spots, look at the tree.</p>
+  <small class="cr low">Eric Coffinet, public domain</small>
+<aside class="notes" data-h="288f023d687f"><div class="notes-en"><p>Agriculture often asks the first question: what is it? Here each olive leaf gets one label, spots or no spots. Olive trees grow all over Jordan, and this disease, peacock spot, is known wherever olives grow.</p><p>On the left are five real leaves. On the right the program found each leaf, then painted the places that are darker than the leaf around them. The number is the spotted part of the leaf: 22, 24, 0, 35 and 32 percent.</p><p>This is a hand-written rule, and it is simple: more than 5% means spots. Four leaves get the label spots and one gets no spots. That leaf shows its pale back side, so the rule only says what this photo shows.</p><p>We chose the 5% ourselves. Later, a network learns such a rule from many labelled leaves.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الزراعة كثير بتسأل السؤال الأول: شو هاد؟ هون كل ورقة زيتون بتاخد label واحد، فيها بقع أو ما فيها. الزيتون موجود بكل الأردن، وهالمرض، عين الطاووس، معروف وين ما في زيتون.</p><p>على اليسار خمس ورقات حقيقية. على اليمين البرنامج لقى كل ورقة، وبعدين لوّن الأماكن اللي أغمق من الورقة حواليها. الرقم هو قديش من الورقة بقع: 22 و 24 و 0 و 35 و 32 بالمية.</p><p>القاعدة تبعتنا بسيطة: أكثر من 5% يعني في بقع. أربع ورقات أخدوا label بقع، ووحدة بدون بقع. هاي الورقة مبيّن ظهرها الفاتح، فالقاعدة بتحكي بس عن اللي مبيّن بالصورة.</p><p>الـ 5% إحنا اخترناها. بعدين الـ network بتتعلّم قاعدة زي هاي من ورقات كثير عليها labels.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>Retail detects each code, then reads it: the answer can be text</h2>
+  <div class="figbox" style="position:relative"><img src="images/c1_retail.png" alt="Retail detects each code, then reads it: the answer can be text"></div>
+  <p class="say" data-click="1">One call finds both codes and reads them.</p>
+  <small class="cr low">Fukuoka: Khronos-dolls, CC0</small>
+<aside class="notes" data-h="6e1ec4f3bc89"><div class="notes-en"><p>In shops the answer is often text. These are two real shop signs in Fukuoka, Japan, each with a QR code.</p><p>One call to OpenCV's QR detector does two jobs. First it finds where each code is, and we draw that as the teal frame. This is detection, the second question. Then it reads the black and white squares inside the frame and returns the text. The first code holds the site garter-tokyo.com, and the second a page on instagram.com.</p><p>Find it, then read it: this pair of steps is everywhere in shops and factories, on parcels, tickets and bills. The final project of this course does the same with a price tag: first find the tag in the photo, then read the price on it.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بالمحلات الجواب كثير بيكون نص. هدول لافتتين حقيقيات لمحلات بفوكوكا باليابان، وعلى كل وحدة QR code.</p><p>call وحدة للـ QR detector تبع OpenCV بتعمل شغلتين. أول إشي بتلاقي وين كل code، وهاد اللي رسمناه بالإطار الـ teal. هاي detection، السؤال الثاني. بعدين بتقرأ المربعات الأبيض والأسود اللي جوا الإطار وبترجّع النص. الأول فيه موقع garter-tokyo.com، والثاني صفحة على instagram.com.</p><p>لاقيه وبعدين اقرأه: هالخطوتين موجودات بكل محل ومصنع، على الطرود والتذاكر والفواتير. والمشروع النهائي بالكورس بيعمل نفس الإشي مع بطاقة السعر: أول بيلاقي البطاقة بالصورة، وبعدين بيقرأ السعر اللي عليها.</p></div></aside>
+</section>
+
+<section class="slide check" data-part="4">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: which question does each photo answer?</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>The vessels of the eye: which question, and what kind of answer?</h3><p data-click="1">Segmentation: a mask, which pixels are vessel.</p></div></li>
+    <li><span class="n">?</span><div><h3>The street gave 15 boxes. Are they 15 people?</h3><p data-click="2">No: 12 people, two dolls and a post. Detectors make mistakes.</p></div></li>
+  </ol>
+<aside class="notes" data-h="febccdb545d0"><div class="notes-en"><p>Two questions connect the photos to part 3.</p><p>The blood vessels of the eye: this is segmentation. The answer is a mask, because every pixel is marked as vessel or not vessel. It is not detection, since there is no box around anything.</p><p>The street gave 15 boxes, but there are not 15 people in them. Twelve boxes are on people. Two are on dolls in a shop window and one is on a post. A detector makes mistakes, so its count is a guess, not the truth. Chapter 6 shows how to measure how good that guess is.</p><p>Keep this habit for any new application you hear about. First ask which of the four questions it answers, then ask how often it is wrong.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سؤالين بيربطوا الصور بالجزء 3.</p><p>أوعية الدم بالعين: هاي segmentation. الجواب mask، لأنه كل pixel عليه علامة، وعاء أو مش وعاء. مش detection، لأنه ما في box حوالين إشي.</p><p>الشارع أعطانا 15 box، بس مش 15 شخص. 12 منهم على ناس، وثنتين على دمى بواجهة محل، ووحدة على عمود. الـ detector بيغلط، فالعدد تبعه تخمين مش الحقيقة. الفصل 6 بيفرجينا كيف نقيس قديش هالتخمين منيح.</p><p>خلّوا هالعادة معكم مع أي تطبيق جديد بتسمعوا عنه. أول اسأل أي سؤال من الأربعة بيجاوب، وبعدين اسأل قديش بيغلط.</p></div></aside>
+</section>
+
+<section class="slide haspic divider" data-part="5">
+  <figure class="ph side"><img data-photo="1" src="photos/optics.jpg" alt="two eyes and their nerves, drawn in a manuscript of the Book of Optics" style="object-position:center 45%"></figure><small class="cr">Ibn al-Haytham, Kitab al-Manazir, 11th-century copy: public domain</small>
+  <p class="n">PART 5</p>
+  <h2>Where it began,<br>where we go</h2>
+  <p class="lead" data-click="1">Eight dates, then this course in the same order.</p>
+  <div class="chips" data-click="2"><span>Hand-written rules</span><span>Learned rules</span><span>This course</span></div>
+<aside class="notes" data-h="2019dbdab52b"><div class="notes-en"><p>Part 5 answers two questions: where did these ideas come from, and what order does this course follow?</p><p>The drawing beside the title is about a thousand years old. It comes from a copy of Kitab al-Manazir, the Book of Optics, by Ibn al-Haytham. It shows two eyes and the nerves that join behind them. He explained that we see because light travels from things into the eye, and he tested his ideas with experiments.</p><p>Computers joined the story much later, in the 1950s. We follow eight dates in two groups. First people wrote every rule by hand. Then machines began to learn the rules from examples. The course goes in the same order, so the history is also our plan.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الجزء 5 بيجاوب على سؤالين: من وين إجت هالأفكار، وشو الترتيب اللي ماشي عليه الكورس؟</p><p>الرسمة اللي جنب العنوان عمرها حوالي ألف سنة. هي من نسخة من كتاب المناظر لابن الهيثم. فيها عينين والأعصاب اللي بتلتقي وراهم. ابن الهيثم شرح إنه إحنا بنشوف لأنه الضو بيجي من الأشياء وبيفوت على العين، وكان يجرّب أفكاره بتجارب.</p><p>الكمبيوتر دخل القصة متأخر كثير، بالخمسينات. رح نمشي مع ثمان تواريخ بمجموعتين. بالأول الناس كتبوا كل قاعدة بإيدهم. بعدين الآلات صارت تتعلّم القواعد من أمثلة. والكورس ماشي بنفس الترتيب، يعني التاريخ هو كمان الخطة تبعتنا.</p></div></aside>
 </section>
 
 <section class="slide" data-part="5">
-  <h2>Where it already runs</h2>
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:10px"><div><b style="font-size:24px;display:block;margin-bottom:10px">Transportation</b><p style="font-size:18px;line-height:1.7">self-driving cars<br>pedestrian detection<br>parking occupancy<br>traffic flow analysis<br>road condition monitoring</p></div><div><b style="font-size:24px;display:block;margin-bottom:10px">Healthcare</b><p style="font-size:18px;line-height:1.7">X-ray analysis<br>CT and MRI<br>cancer detection</p></div><div><b style="font-size:24px;display:block;margin-bottom:10px">Manufacturing</b><p style="font-size:18px;line-height:1.7">defect inspection<br>reading text and barcodes</p></div><div><b style="font-size:24px;display:block;margin-bottom:10px">Agriculture</b><p style="font-size:18px;line-height:1.7">crop and yield monitoring<br>insect detection<br>livestock health<br>plant disease detection</p></div></div>
+  <h2>First, people wrote the rules by hand</h2>
+  <svg class="line" viewBox="0 0 930 56" role="img" aria-label="a line of years from 1957 to 2012"><line x1="6" y1="28" x2="924" y2="28" stroke="#5B6478" stroke-width="3"/><circle cx="24" cy="28" r="7" fill="#DD6227"/><text class="on" x="24" y="15">1957</text><circle cx="56" cy="28" r="7" fill="#DD6227"/><text class="on" x="56" y="52">1959</text><circle cx="120" cy="28" r="7" fill="#DD6227"/><text class="on" x="120" y="15">1963</text><circle cx="297" cy="28" r="7" fill="#DD6227"/><text class="on" x="297" y="52">1974</text><circle cx="393" cy="28" r="5" fill="#8B93A3"/><text class="" x="393" y="15">1980</text><circle cx="730" cy="28" r="5" fill="#8B93A3"/><text class="" x="730" y="52">2001</text><circle cx="874" cy="28" r="5" fill="#8B93A3"/><text class="" x="874" y="15">2010</text><circle cx="906" cy="28" r="5" fill="#8B93A3"/><text class="" x="906" y="52">2012</text></svg>
+  <div class="t4"><div data-click="1"><img data-photo="1" src="images/t_1957.png" alt="first scanned photo"><b><i>1957</i>first scanned photo</b></div><div data-click="2"><img data-photo="1" src="images/t_1959.png" alt="the brain finds edges"><b><i>1959</i>the brain finds edges</b></div><div data-click="3"><img data-photo="1" src="images/t_1963.png" alt="from flat to 3D"><b><i>1963</i>from flat to 3D<small>Bobjgalindo, CC BY 4.0</small></b></div><div data-click="4"><img data-photo="1" src="images/t_1974.png" alt="reading print"><b><i>1974</i>reading print<small>Jean Housen, CC BY-SA 3.0</small></b></div></div>
+<aside class="notes" data-h="4a69ec165795"><div class="notes-en"><p>In the first years, starting when AI began in 1956, people wrote every rule themselves. The line shows all eight dates; the orange ones are here.</p><p>1957: Russell Kirsch's team scanned the first photo into a computer, a picture of his baby son. It was 176 x 176 pixels, each black or white. The card shows our own coins scanned the same way. 1959: Hubel and Wiesel found brain cells in a cat that answer to edges. Beside our cat you see its edges. 1963: Larry Roberts wrote a program that turned a flat photo of blocks into 3D shapes. 1974: machines could read print in almost any font; on this sign from Petra every piece of print has a box.</p><p>Acquire, process and understand were already there. In chapter 4 we work the same way, with rules we choose.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بأول السنين الناس كانوا يكتبوا كل قاعدة بحالهم. الخط اللي فوق عليه الثمان تواريخ، والبرتقالي هو اللي على هالـ slide. الـ AI بلّش كمجال بـ 1956، والرؤية كانت من أول مشاكله.</p><p>1957: فريق Russell Kirsch دخّل أول صورة على كمبيوتر بالـ scanner، صورة ابنه البيبي. كانت 176 x 176 pixel، كل واحد أسود أو أبيض. واللي بالكرت هي قطعنا إحنا، بنفس الطريقة. 1959: Hubel و Wiesel لقوا خلايا بدماغ القطة بترد على الـ edges، وجنب القطة هون الـ edges تبعتها. 1963: Larry Roberts كتب برنامج بيحوّل صورة مكعبات مسطّحة لأشكال 3D. 1974: صار في آلات بتقرأ المطبوع تقريباً بأي خط، وبلافتة البتراء هاي كل قطعة كتابة إلها box.</p><p>يعني acquire و process و understand كانوا موجودين من زمان. وبالفصل 4 بنشتغل بنفس الطريقة، بقواعد إحنا بنختارها.</p></div></aside>
 </section>
 
 <section class="slide" data-part="5">
-  <h2>What the rest of the course builds</h2>
-  <table class="t">
-    <tr><th>chapter</th><th>you will build</th></tr>
-    <tr><td>2 fundamentals</td><td>pixels, channels and colour spaces; what OpenCV is</td></tr>
-    <tr><td>3 the toolbox</td><td>read, draw, move, resize and mask images with OpenCV</td></tr>
-    <tr><td>4 image processing</td><td>blur, threshold, find edges and count objects</td></tr>
-    <tr><td>5 CNNs</td><td>networks that learn their own filters, and classify</td></tr>
-    <tr><td>6 three tasks</td><td>classification, detection and segmentation, served behind an API</td></tr>
-  </table>
+  <h2>Then machines learned the rules from examples</h2>
+  <svg class="line" viewBox="0 0 930 56" role="img" aria-label="a line of years from 1957 to 2012"><line x1="6" y1="28" x2="924" y2="28" stroke="#5B6478" stroke-width="3"/><circle cx="24" cy="28" r="5" fill="#8B93A3"/><text class="" x="24" y="15">1957</text><circle cx="56" cy="28" r="5" fill="#8B93A3"/><text class="" x="56" y="52">1959</text><circle cx="120" cy="28" r="5" fill="#8B93A3"/><text class="" x="120" y="15">1963</text><circle cx="297" cy="28" r="5" fill="#8B93A3"/><text class="" x="297" y="52">1974</text><circle cx="393" cy="28" r="7" fill="#DD6227"/><text class="on" x="393" y="15">1980</text><circle cx="730" cy="28" r="7" fill="#DD6227"/><text class="on" x="730" y="52">2001</text><circle cx="874" cy="28" r="7" fill="#DD6227"/><text class="on" x="874" y="15">2010</text><circle cx="906" cy="28" r="7" fill="#DD6227"/><text class="on" x="906" y="52">2012</text></svg>
+  <div class="t4"><div data-click="1"><img data-photo="1" src="images/t_1980.png" alt="a network in layers"><b><i>1980</i>a network in layers</b></div><div data-click="2"><img data-photo="1" src="images/t_2001.png" alt="faces in real time"><b><i>2001</i>faces in real time<small>ALFGRN, CC BY-SA 2.0</small></b></div><div data-click="3"><img data-photo="1" src="images/t_2010.png" alt="a million labels"><b><i>2010</i>a million labels<small>Dickelbers, Dosseman, CC BY-SA</small></b></div><div data-click="4"><img data-photo="1" src="images/t_2012.png" alt="a deep network wins"><b><i>2012</i>a deep network wins</b></div></div>
+<aside class="notes" data-h="c1727f180826"><div class="notes-en"><p>Then machines began to learn from examples. The line shows how late: mostly after 2000.</p><p>1980: the Neocognitron, by Kunihiko Fukushima, was a network built in layers. First layers find edges, later ones shapes, the last one the object. 2001: Viola and Jones trained a detector on thousands of faces, and it found faces in real time on a normal computer. Here it finds the face of an old plaster statue from Ain Ghazal in Amman.</p><p>2010: the ImageNet competition began, with more than a million photos, each with a label such as cat or espresso, in 1,000 classes. 2012: AlexNet, a deep network trained on those photos, was wrong on 16% of the test photos. The chart shows each year's winner: 26% wrong in 2011, 16% in 2012, and only 2% in 2017. Wrong here means that the right label was not in its first five guesses.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بعدين الآلات صارت تتعلّم من أمثلة. على الخط اللي فوق بتشوف قديش هاد إجى متأخر: أغلبه بعد الـ 2000.</p><p>1980: الـ Neocognitron، تبع Kunihiko Fukushima، كانت network مبنية طبقات. أول layers بتلاقي edges، واللي بعدها بتلاقي أشكال، والأخيرة بتلاقي الغرض. 2001: Viola و Jones درّبوا detector على آلاف الوجوه، وصار يلاقي الوجوه real time على كمبيوتر عادي. وهون لقى وجه تمثال قديم من عين غزال بعمّان.</p><p>2010: بلّشت مسابقة ImageNet، أكثر من مليون صورة، وكل صورة عليها label زي cat أو espresso، بـ 1,000 class. 2012: AlexNet، network عميقة تدرّبت على هالصور، غلطت بـ 16% من صور الاختبار. الرسم بيفرجينا الفايز بكل سنة: 26% غلط بـ 2011، و 16% بـ 2012، وبس 2% بـ 2017. وغلط هون يعني إنه الـ label الصح ما كان من أول خمس تخمينات إلها.</p></div></aside>
+</section>
+
+<section class="slide" data-part="5">
+  <h2>This course: rules first, then learning</h2>
+  <div class="t6"><div class="now"><img data-photo="1" src="images/c1_count.png" alt=""><b>CV 1-4</b><p>count coins with hand-written rules</p></div><div class=""><img data-photo="1" src="images/c1_letters.png" alt=""><b>Deep learning</b><p>a network learns the rules</p></div><div class=""><img data-photo="1" src="photos/amman_street.jpg" alt=""><small class="cr">Jean Housen, CC BY-SA 3.0</small><b>CV 5-6</b><p>networks that see</p></div><div class=""><span class="pic"><span dir="auto">الخدمة ممتازة والمكان حلو</span><em>positive ✓</em></span><b>NLP</b><p>read Arabic text (example)</p></div><div class=""><span class="pic"><span dir="auto">Do you have it in blue?</span><em>Yes, sizes M and L.</em></span><b>GenAI</b><p>write an answer (example)</p></div><div class=""><img data-photo="1" src="photos/souq_market.jpg" alt=""><small class="cr">Dosseman, CC BY-SA 4.0</small><b>Your project</b><p>Souq Amman: all of it together</p></div></div>
+<aside class="notes" data-h="279ad2e65006"><div class="notes-en"><p>The course follows the history you just saw.</p><p>First come CV chapters 1 to 4, and we are at the start of them. We build the coin counter by hand, and we choose every setting: how much blur, where to cut black from white, how small a speck is. Then deep learning: a network learns its settings from examples, on handwritten letters. CV 5 and 6 use such networks on photos, to name things, find them and mark their pixels.</p><p>NLP does the same with text; our examples are Arabic tweets. GenAI uses large language models that write answers. The last box is your project, Souq Amman: one assistant that reads a price tag, understands a question and answers it.</p><p>Each stage uses the one before it, so do not skip the first.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الكورس ماشي مع التاريخ اللي شفتوه قبل شوي.</p><p>أول إشي فصول الـ CV من 1 لـ 4، وإحنا ببدايتهم. بنبني عدّاد القطع بإيدنا، وبنختار كل setting: قديش blur، وين بنفصل الأسود عن الأبيض، وقديش النقطة الصغيرة صغيرة. بعدين deep learning: الـ network بتتعلّم الـ settings من أمثلة، على حروف مكتوبة بخط الإيد. الـ CV 5 و 6 بيستخدموا هالـ networks على الصور، عشان تسمّي الأشياء وتلاقيها وتعلّم على الـ pixels تبعتها.</p><p>الـ NLP بتعمل نفس الإشي مع النص، وأمثلتنا تويتات بالعربي. الـ GenAI بتستخدم language models كبيرة بتكتب جواب. وآخر مربع مشروعكم، سوق عمّان: مساعد واحد بيقرأ بطاقة السعر، وبيفهم السؤال، وبيجاوب عليه.</p><p>كل مرحلة مبنية على اللي قبلها، فما تنطّوا عن الأولى.</p></div></aside>
+</section>
+
+<section class="slide check" data-part="5">
+  <p class="badge">YOUR TURN</p>
+  <h2>Check: why this order?</h2>
+  <p class="sub">Say your answer before the arrow.</p>
+  <ol class="steps">
+    <li><span class="n">?</span><div><h3>Why does the course teach edges before networks that learn?</h3><p data-click="1">Edges came first and you can watch them work; learned layers build on the same idea.</p></div></li>
+    <li><span class="n">?</span><div><h3>What did ImageNet give AlexNet?</h3><p data-click="2">A million labelled photos: enough examples to learn from.</p></div></li>
+  </ol>
+<aside class="notes" data-h="b394b2d8c349"><div class="notes-en"><p>Two checks about order, not dates.</p> <ol><li><b>Why does the course teach edges before networks that learn?</b> Edges came first in history, and they are simple and visible: we can watch an edge filter work and see why it gives what it gives. Learned layers build on the same idea, since their first layers also respond to edges, so knowing edges makes networks easier to understand.</li> <li><b>What did ImageNet give AlexNet?</b> A million labelled photos: enough examples for a network to learn its own settings. Without that much labelled data, a network with millions of settings cannot learn them well.</li></ol> <p>Nobody needs the dates by heart. What matters is being able to place a new idea on the line, hand-made or learned, and so know which chapter it belongs to.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سؤالين check عن الترتيب، مش عن التواريخ.</p> <ol><li><b>ليش الكورس بيعلّم الـ edges قبل الشبكات اللي بتتعلّم؟</b> الـ edges إجت أول بالتاريخ، وهي بسيطة وبتنشاف: فينا نشوف الـ edge filter وهو شغّال ونفهم ليش طلّع اللي طلّعه. والطبقات اللي بتتعلّم مبنية على نفس الفكرة، لأنه أول طبقاتها كمان بتستجيب للـ edges، فلما تفهم الـ edges بتصير الشبكات أسهل.</li> <li><b>شو أعطت ImageNet لـ AlexNet؟</b> مليون صورة عليها labels: أمثلة كفاية عشان الشبكة تتعلّم الـ settings تبعتها لحالها. بدون هالكمية من الداتا اللي عليها labels، شبكة فيها ملايين settings ما بتقدر تتعلّمهم منيح.</li></ol> <p>مش لازم حدا يحفظ التواريخ. المهم تقدر تحط أي فكرة جديدة على الخط، معمولة بالإيد ولا متعلّمة، وهيك بتعرف لأي فصل بتنتمي.</p></div></aside>
+</section>
+
+<section class="slide" data-part="5">
+  <h2>What we can do now, and what is next</h2>
+  <ol class="steps key">
+    <li data-click="1"><span class="n">1</span><div><h3>Today: numbers in, an answer out</h3><p>Three steps, four questions, 24 coins.</p></div></li>
+    <li data-click="2"><span class="n">2</span><div><h3>Still missing: what a pixel means</h3><p>One coin pixel is [161, 161, 161]. Which number is red, and why three?</p></div></li>
+    <li data-click="3"><span class="n">3</span><div><h3>Next: chapter 2</h3><p>Open one pixel: B, G, R, colours, NumPy arrays.</p></div></li>
+    <li data-click="4"><span class="n">4</span><div><h3>Practise</h3><p>Chapter 1, tasks 1-3: run the steps, change one setting.</p></div></li>
+  </ol>
+<aside class="notes" data-h="f42f686d540a"><div class="notes-en"><p>We close with what we can do and what is still missing.</p><p>We can now say what computer vision does: numbers go in and an answer comes out. We know the three steps, acquire, process and understand. We know the four questions, and we saw a program count 24 coins.</p><p>But we used the numbers without reading them. One pixel of the coins is 161, 161, 161. Which of the three is red? Why are there three at all? And what order does OpenCV keep them in? We cannot answer yet.</p><p>Chapter 2 opens one pixel and answers that: blue, green and red, other ways to write a colour, and the NumPy array that holds the photo. To practise today, do the three tasks of chapter 1. They run the same steps on the same coins, and you change one setting.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بنخلص بشو صرنا نعرف نعمل وشو لسا ناقص.</p><p>هلأ بنقدر نحكي شو بتعمل الـ computer vision: أرقام بتفوت وجواب بيطلع. بنعرف الثلاث خطوات، acquire و process و understand. وبنعرف الأربع أسئلة، وشفنا برنامج عدّ 24 قطعة.</p><p>بس استخدمنا الأرقام بدون ما نقرأها. pixel واحد من القطع هو 161، 161، 161. أي واحد من الثلاثة هو الأحمر؟ وليش أصلاً ثلاثة؟ وشو الترتيب اللي OpenCV بتحفظهم فيه؟ لسا ما بنعرف.</p><p>الفصل 2 بيفتح pixel واحد وبيجاوب: أزرق وأخضر وأحمر، وطرق ثانية نكتب فيها اللون، والـ NumPy array اللي ماسكة الصورة. عشان تتدرّبوا اليوم، اعملوا الثلاث tasks تبعون الفصل 1. بيشغّلوا نفس الخطوات على نفس القطع، وإنتوا بتغيّروا setting وحدة.</p></div></aside>
+</section>
+
+<section class="slide cheatsheet" data-part="5">
+<style>.cheatsheet .cs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px}.cheatsheet .cs figure{margin:0;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:#fff}body.dark .cheatsheet .cs figure{background:var(--panel)}.cheatsheet .cs img{display:block;background:#fff}.cheatsheet .cs figcaption{padding:5px 8px 7px;font-size:14px;line-height:1.28}.cheatsheet .cs b{display:block;font-size:15px;color:var(--ink)}.cheatsheet .cs span{display:block;color:var(--ink)}.cheatsheet .cs em{display:block;color:var(--accent-t);font-style:normal}</style>  <h2>Chapter 1 on one page</h2>
+
+  <div class="cs">
+    <figure><img src="images/c1_grid.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>A photo is numbers</b><span>0 is black, 255 is white</span><em>Use: the start of every project</em></figcaption></figure>
+    <figure><img src="images/c1_io.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>Three steps</b><span>acquire, process, understand</span><em>Use: to plan any vision program</em></figcaption></figure>
+    <figure><img src="images/anim_cv1_two.jpg" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>Processing or vision</b><span>a picture out, or an answer out</span><em>Use: to name what a step returns</em></figcaption></figure>
+    <figure><img src="images/c1_pets.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>Four questions</b><span>classify, detect, segment, track</span><em>Use: to choose the tool</em></figcaption></figure>
+    <figure><img src="images/c1_touch.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>Instance mask</b><span>one mask per coin, not one for all</span><em>Use: when things touch</em></figcaption></figure>
+    <figure><img src="images/c1_agri.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>Real uses</b><span>streets, eyes, leaves, codes</span><em>Use: to find the question first</em></figcaption></figure>
+    <figure><img src="images/spine_1.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>The coin counter</b><span>seven calls, from file to 24</span><em>Use: chapters 2-4 build it</em></figcaption></figure>
+    <figure><img src="images/t_1974.png" alt="" style="height:100px;width:100%;max-height:none;object-fit:contain"><figcaption><b>Hand-written rules</b><span>edges, shapes, letters</span><em>Use: before networks learn</em></figcaption></figure>
+  </div>
+<aside class="notes" data-h="6a642194f92a"><div class="notes-en"><p>This page holds the whole chapter. Each tile repeats the picture where we met the idea.</p><p>Top row: a photo is a grid of numbers. Every program walks three steps. Image processing returns a picture, and computer vision returns an answer. Understanding means one of four questions: what is it, where is each one, which pixels, where did it go.</p><p>Bottom row: when coins touch, one colour for all of them loses a coin, and one colour for each coin keeps the count. The four questions already work in streets, clinics, farms and shops. The coin counter is seven calls, and chapters 2 to 4 teach them. The last tile is the first half of the history: rules written by hand.</p><p>Keep this page open while you do the tasks. If a step is not clear, find its tile here first, then go back to its slide.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هالصفحة فيها الفصل كله. كل مربع بيعيد الصورة اللي شفنا فيها الفكرة.</p><p>الصف الفوقاني: الصورة جدول أرقام. كل برنامج بيمشي ثلاث خطوات. الـ image processing بترجّع صورة، والـ computer vision بترجّع جواب. والفهم يعني سؤال من أربعة: شو هاد، وين كل وحدة، أي pixels، ووين راحت.</p><p>الصف التحتاني: لما القطع تلزق ببعض، لون واحد للكل بيضيّع قطعة، ولون لكل قطعة بيحافظ على العدد. الأربع أسئلة شغّالة اليوم بالشوارع والعيادات والمزارع والمحلات. عدّاد القطع سبع calls، والفصول من 2 لـ 4 بتعلّمهم. وآخر مربع هو النص الأول من التاريخ: قواعد مكتوبة بالإيد.</p><p>خلّوا هالصفحة مفتوحة وإنتوا بتحلّوا الـ tasks. إذا في خطوة مش واضحة، لاقوا المربع تبعها هون أول، وبعدين ارجعوا للسلايد تبعتها.</p></div></aside>
 </section>
 </div>
 
 <div id="bar"></div>
-<div id="hint">&rarr; next &middot; d draw &middot; b board &middot; g grid &middot; ? all keys</div>
+<div id="hint">&rarr; next &middot; a all &middot; d draw &middot; b board &middot; g grid &middot; ? all keys</div>
 <canvas id="wb"></canvas>
 <div id="wbar">
   <button data-c="#e5484d" style="--c:#e5484d" title="red (1)"></button>
@@ -207,12 +902,17 @@ body.grid #bar{display:none}
   <button data-a="close" title="stop drawing (Esc)">done</button>
 </div>
 <div id="help"><table>
-<tr><td>&rarr; space</td><td>next slide</td></tr>
+<tr><td>&rarr; space</td><td>next step, then the next slide</td></tr>
+<tr><td>a</td><td>reveal the whole slide at once</td></tr>
+<tr><td>k</td><td>film: play / pause (or click it); the arrows move step by step, a step number jumps</td></tr>
+<tr><td>z</td><td>film: zoom it to the whole screen (or double-click it, or its zoom button); z or Esc comes back</td></tr>
 <tr><td>&larr;</td><td>previous</td></tr>
 <tr><td>1 &ndash; 5</td><td>jump to that part</td></tr>
 <tr><td>g</td><td>see every slide at once</td></tr>
 <tr><td>f</td><td>fullscreen</td></tr>
 <tr><td>p</td><td>print, one slide per page</td></tr>
+<tr class="gap"><td>m</td><td>stop / start the motion (or the button, bottom left)</td></tr>
+<tr><td>r</td><td>replay this slide's animation</td></tr>
 <tr class="gap"><td>d</td><td>draw on the slide (again, or Esc, to stop)</td></tr>
 <tr><td>b</td><td>blank whiteboard over this slide</td></tr>
 <tr><td>1 &ndash; 5</td><td>while drawing: pick a colour</td></tr>
@@ -240,12 +940,74 @@ const firstOfPart = {};
 slides.forEach((sl, k) => { const p = sl.dataset.part; if (p && !(p in firstOfPart)) firstOfPart[p] = k; });
 
 let i = 0;
+/* how many reveals a slide has, and where each one is up to. A slide with none behaves
+   exactly as it did before: one arrow press moves on. */
+const REVEAL = document.body.classList.contains('dark');   // the NLP decks; the CV decks land whole
+const steps = slides.map(s => REVEAL ? Math.max(0, ...[...s.querySelectorAll('[data-click],[data-play],[data-frame]')]
+                                                    .map(e => +(e.dataset.click || e.dataset.play || e.dataset.frame) || 0)) : 0);
+const at = slides.map(() => 0);
+
+function reveal() {
+  const s = slides[i], k = at[i];
+  s.querySelectorAll('[data-click]').forEach(e => {
+    const n = +e.dataset.click || 0;
+    e.classList.toggle('shown', n <= k);
+    e.classList.toggle('now', n === k && k < steps[i]);   // mark the newest, until the slide is whole
+  });
+  const frames = [...s.querySelectorAll('[data-frame]')];
+  frames.forEach((frame, n) => {
+    const current = n === Math.min(k, frames.length - 1);
+    frame.classList.toggle('current', current);
+    // display:none also hides inactive frames from the accessibility tree.
+  });
+  // a film with steps: one step forward plays on to that step and holds; any other move jumps there
+  s.querySelectorAll('.film video').forEach(v => {
+    const chips = [...s.querySelectorAll('.filmsteps [data-frame]')];
+    if (!chips.length) return;
+    const j = Math.min(k, chips.length - 1), t = +chips[j].dataset.t;
+    const cap = s.querySelector('.filmcap'); if (cap) cap.textContent = chips[j].title;
+    if (v._step === j) return;
+    const forward = v._step !== undefined && j === v._step + 1;
+    if (forward && v._stop != null && !v.paused) v.currentTime = v._stop;   // pressed again mid-step: finish it at once
+    v._step = j; v._stop = t;
+    if (forward) { const p = v.play(); if (p) p.catch(() => {}); }
+    else { v._stop = null; v.pause(); try { v.currentTime = t; } catch (e) {} }
+  });
+  // a figure is already on screen; the arrow starts it, and going back rewinds it
+  s.querySelectorAll('video[data-play]').forEach(v => {
+    if ((+v.dataset.play || 1) <= k) { const p = v.play(); if (p) p.catch(() => {}); }
+    else { v.pause(); try { v.currentTime = 0; } catch (e) {} }
+  });
+}
+
+function step(d) {                              // right/left: through a slide's reveals, then on
+  if (d > 0 && at[i] < steps[i]) { at[i]++; reveal(); return; }
+  if (d < 0 && at[i] > 0) { at[i]--; reveal(); return; }
+  show(i + d);
+}
+
+// a film can be zoomed: its whole slide fills the screen; z, a double-click or the corner button; z or Esc comes back
+document.querySelectorAll('.film .frames').forEach(f => (f.querySelector('.slot3d') || f).insertAdjacentHTML('beforeend',
+  '<button class="filmzoom" type="button" title="zoom the film to the whole screen (z or double-click; z or Esc to come back)">&#x2922; zoom</button>'));
+function zoom() {
+  if (document.fullscreenElement) { document.exitFullscreen?.(); return; }
+  if (slides[i].classList.contains('film')) slides[i].requestFullscreen?.();
+}
+document.addEventListener('fullscreenchange', () => {   // the corner button says which way it goes
+  const zoomed = document.fullscreenElement && document.fullscreenElement.classList.contains('film');
+  document.querySelectorAll('.filmzoom').forEach(b => { b.innerHTML = zoomed ? '&#x2921; back' : '&#x2922; zoom'; });
+});
+
 function show(n, keepGrid) {
+  const fs = document.fullscreenElement;            // leaving a zoomed film: back to the deck first
+  if (fs && fs.classList.contains('slide') && fs !== slides[Math.max(0, Math.min(slides.length - 1, n))]) document.exitFullscreen?.();
   i = Math.max(0, Math.min(slides.length - 1, n));
   slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  at[i] = steps[i] && at[i] === 0 ? 0 : at[i];
   document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
   if (!keepGrid) document.body.classList.remove('grid');
   history.replaceState(null, '', i ? '#' + (i + 1) : location.pathname);
+  reveal();
   paint();
 }
 
@@ -348,8 +1110,11 @@ addEventListener('keydown', e => {
     return;
   }
   if (firstOfPart[k] !== undefined) { show(firstOfPart[k]); return; }
-  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { show(i + 1); e.preventDefault(); }
-  else if (k === 'ArrowLeft' || k === 'PageUp') show(i - 1);
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { step(1); e.preventDefault(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') step(-1);
+  else if (k === 'a') { at[i] = steps[i]; reveal(); }        // show the whole slide at once
+  else if (k === 'k') slides[i].querySelectorAll('.film video').forEach(pause);
+  else if (k === 'z') zoom();                                 // outside drawing; while drawing, z is undo
   else if (k === 'Home') show(0);
   else if (k === 'End') show(slides.length - 1);
   else if (k === 'f') document.documentElement.requestFullscreen?.();
@@ -359,8 +1124,29 @@ addEventListener('keydown', e => {
 /* ---- clicks: never turn the page. The keyboard is the only way to change slides,
    so drawing on a slide or pointing at it cannot skip it. Clicks still follow a
    link and pick a slide in the grid. ------------------------------------------ */
+// a film: a click on it, or k, pauses and resumes; it plays where it stopped, or from the start once ended
+function pause(v) { v._stop = null; if (v.paused) { const p = v.play(); if (p) p.catch(() => {}); } else v.pause(); }
+// while a film plays: hold at the step it is heading for, and light the chip of the step it is in
+(function watch() {
+  document.querySelectorAll('.slide.on.film video').forEach(v => {
+    if (v.paused) return;
+    if (v._stop != null && v.currentTime >= v._stop) { v.pause(); v.currentTime = v._stop; v._stop = null; return; }
+    if (v._stop != null) return;
+    const s = v.closest('.slide'), chips = [...s.querySelectorAll('.filmsteps [data-frame]')];
+    let j = 0; chips.forEach((c, n) => { if (v.currentTime >= +c.dataset.t) j = n; });
+    if (chips.length && j !== v._step) { v._step = j; at[i] = j; reveal(); }
+  });
+  requestAnimationFrame(watch);
+})();
+
 addEventListener('click', e => {
   if (drawing || e.target.closest('#wbar')) return;
+  const grid = document.body.classList.contains('grid');
+  const chip = !grid && e.target.closest('.filmsteps [data-frame]');
+  if (chip) { at[i] = +chip.dataset.frame; reveal(); return; }
+  if (!grid && e.target.closest('.filmzoom')) { zoom(); return; }
+  const film = !grid && e.target.closest('.film video');
+  if (film) { pause(film); return; }
   if (help.classList.contains('on')) { help.classList.remove('on'); return; }
   if (document.body.classList.contains('grid')) {
     const sl = e.target.closest('.slide');
@@ -369,14 +1155,249 @@ addEventListener('click', e => {
   }
   const link = e.target.closest('a');
   if (link) {
-    if (link.hash && link.hash.length > 1) { show(parseInt(link.hash.slice(1)) - 1); e.preventDefault(); }
+    const localSlide = /^#([1-9]\d*)$/.exec(link.getAttribute('href') || '');
+    if (localSlide) { show(Number(localSlide[1]) - 1); e.preventDefault(); }
     return;
   }
 });
 
+addEventListener('dblclick', e => {                  // the two clicks play and pause again, so only the zoom stays
+  if (!drawing && !document.body.classList.contains('grid') && e.target.closest('.film video')) zoom();
+});
+
 addEventListener('resize', size);
 size();
+/* the slide fills the window, whatever the window is, keeping 1120:630 */
+function fit() {
+  const pad = innerWidth < 700 ? 0 : 24;          // a little air, except on a phone
+  const s = Math.min((innerWidth - pad) / 1120, (innerHeight - pad) / 630);
+  document.documentElement.style.setProperty('--scale', s.toFixed(4));
+}
+addEventListener('resize', fit);
+fit();
+
 show(parseInt(location.hash.slice(1)) - 1 || 0);
 </script>
+<!-- deck_extras.html: added by deck.build() only to decks that use speaker notes or big type (the GenAI decks).
+     n: the notes drawer. s: the speaker window (this slide's notes, the next slide, a timer; arrows there turn the
+     deck's pages too). body.big: the larger type, so nothing reads under ~32 px on a 1920 screen. -->
+<style>
+.slide aside.notes{display:none}
+#notesbox{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:42vh;overflow:auto;display:none;
+  background:#16242e;color:#f4efe6;font:400 20px/1.5 Inter,'Noto Sans Arabic',system-ui,sans-serif;padding:16px 26px 20px}
+body.notes-on #notesbox{display:block}
+#notesbox strong{color:#f6b26b}
+/* bilingual notes: English left, Arabic right, so both fit the drawer without scrolling */
+body.notes-on #notesbox:has(.notes-ar){display:flex;gap:30px;align-items:flex-start}
+#notesbox .notes-en,#notesbox .notes-ar{flex:1 1 0;min-width:0}
+#notesbox .notes-ar{border-left:1px solid rgba(244,239,230,.22);padding-left:28px;line-height:1.7}
+
+/* a 3D still with HTML labels (deck.scene3d) */
+.slide.scene3d.on{display:flex;flex-direction:column}
+.scene3d .sc{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:24px}
+.scene3d .slot{position:relative;height:100%;max-height:410px;aspect-ratio:var(--ar);max-width:100%}
+.scene3d .sc.withside .slot{max-width:66%}
+.scene3d .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.slot3d .lbl,.scene3d .lbl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;z-index:2;
+  font:600 19px/1.2 Inter,'Noto Sans Arabic',system-ui,sans-serif;color:var(--ink,#16242e);
+  background:rgba(251,248,242,.9);padding:1px 6px;border-radius:4px}
+.slot3d .lbl.l,.scene3d .lbl.l{transform:translate(-100%,-50%)} .slot3d .lbl.r,.scene3d .lbl.r{transform:translate(0,-50%)}
+.slot3d .lbl.up,.scene3d .lbl.up{transform:translate(-50%,-100%)} .slot3d .lbl.dn,.scene3d .lbl.dn{transform:translate(-50%,0)}
+.slot3d .lbl.big,.scene3d .lbl.big{font-size:22px}
+.slot3d .lbl .hi,.scene3d .lbl .hi{background:#f6d58a;padding:0 4px;border-radius:3px}
+.slot3d .lbl .ar,.scene3d .lbl .ar,.scene3d .ar{font-family:'Noto Sans Arabic',Inter,sans-serif;direction:rtl;unicode-bidi:isolate}
+.scene3d .scside{flex:0 0 30%;display:flex;flex-direction:column;gap:12px;font-size:19px;line-height:1.45}
+.scene3d .scside b{color:var(--accent)}
+
+/* a 3D animation with HTML labels (courses/genai/stills.anim): the film runtime plays it step by step and holds;
+   a label shows once its part has arrived (data-t0) and until it is replaced (data-t1) */
+.film .frames:has(.slot3d){container-type:size;overflow:visible}   /* a label near the edge may spill, never be cut */
+.film .frames:has(.slot3d) .filmzoom{top:auto;bottom:3px;right:3px}   /* clips start their Arabic at the top right */
+.slot3d{position:absolute;inset:0;margin:auto;aspect-ratio:var(--ar);width:min(100cqw,calc(100cqh * var(--arn)));height:auto}
+.slot3d .lbl{opacity:0;transition:opacity .35s}
+.slot3d .lbl.on{opacity:1}
+body.grid .slot3d .lbl.fin{opacity:1}
+@media print{.slot3d .lbl.fin{opacity:1}}
+body.big .slide.film:has(.slot3d) p.filmcap{font-size:19px;line-height:1.4}
+body.big .slide.film:has(.slot3d) .filmsteps li{font-size:18px}
+
+/* big type: canvas px (the 1120-wide slide is shown about 1.7x on a 1920 screen). Narrow margins: the picture gets the
+   room, and every slide starts at the same left edge */
+body.big .slide{padding:56px 48px 34px}
+body.big .axis,body.big footer{left:48px;right:48px}
+body.big .axis{top:14px}
+body.big.dark h2{font-size:36px;line-height:1.15;margin-bottom:14px}
+body.big.dark h2:has(+ .sub){margin-bottom:9px}
+/* a clip draws its own white panel: the border goes on it, not on the box around it */
+body.big .film .frames:has(.slot3d){background:none;border:0}
+body.big .film .slot3d,body.big .film .slot3d video{border-radius:8px}
+body.big .film .slot3d{box-shadow:0 0 0 1px var(--rule)}
+body.big.dark .divider h2{font-size:50px;margin-bottom:16px}
+body.big.dark .divider .lead,body.big.dark .divider p.lead{font-size:24px;line-height:1.4}
+body.big.dark .glossary .gl b{font-size:20px} body.big.dark .glossary .gl p{font-size:17px}
+body.big.dark .slide.film .filmsteps li b{font-size:15px}
+body.big.dark .worked p,body.big.dark .col > p:not(.fx),body.big.dark .aside > div > p:not(.fx){font-size:19px;margin-bottom:6px}
+/* a card's picture is seen whole, and its credit stands under it instead of covering it */
+body.big .cards .card .cpic{height:auto;overflow:visible;background:none;margin-bottom:8px}
+body.big .cards .card .cpic img{height:228px;border-radius:6px;background:#fff}
+body.big .cards:has(.card:nth-child(4)) .cpic img{height:168px}
+body.big .cards .card .cpic figcaption{position:static;background:none;color:var(--quiet);padding:3px 0 0;white-space:normal}
+/* the questions are the slide: big enough to answer from the back row */
+body.big.dark .check .steps li{padding-bottom:20px}
+body.big.dark .check .steps li h3{font-size:26px;line-height:1.3}
+body.big.dark .check .steps li p{font-size:22px;color:var(--teal-t)}
+body.big.dark .check .steps li .n{font-size:22px}
+body.big.dark .slide > p.sub,body.big.dark p,body.big.dark .tag{font-size:20px}
+body.big.dark .define{font-size:20px}
+body.big.dark .slide:not(.pic) > .say{font-size:20px}
+body.big.dark table.t td,body.big.dark table.t th{font-size:19px}
+body.big.dark .cards .card h3,body.big.dark .compare .cmp h3,body.big.dark .steps li h3{font-size:22px}
+body.big.dark .cards .card p,body.big.dark .compare .cmp p,body.big.dark .steps li p{font-size:19px}
+body.big.dark .fx{font-size:26px}
+body.big.dark code,body.big.dark pre{font-size:16px}
+body.big .slide.film .filmsteps li,body.big .slide.film .filmsteps:has(li:nth-child(6)) li{font-size:17px;line-height:1.3}
+body.big .slide.film p.filmcap{font-size:17px}
+body.big .slide.film p.say{font-size:20px}
+@media print{#notesbox{display:none!important}}
+/* the black page (theme="dark", the owner's choice of 2026-12-22): film frames, clips and .panel stay white, so the words
+   inside them use the ink colours of the light theme; Inter, like the words in the pictures */
+body.dark.big:not(.paper){--serif:Inter,'Noto Sans Arabic',Carlito,"Segoe UI",system-ui,sans-serif}
+body.dark:not(.paper) .slot3d,body.dark:not(.paper) .scene3d,body.dark:not(.paper) .panel,.engine .t,.lv .p,.sym>div{
+  --field:#FBF8F2;--panel:#FFFFFF;--panel2:#F5F0E6;--cell:#EFEAE0;--rule:#E2DACB;--ink:#2B3550;--white:#1F2A44;--quiet:#5B6478;
+  --dim:#667085;--teal:#008E8C;--amber:#DD6227;--green:#3F8F4E;--red:#8E2148;--purple:#6F4BA8;--rose:#8E2148;--teal-t:#0B6E70;
+  --amber-t:#B4541F;--green-t:#2F7A3E;--purple-t:#6F4BA8;--rose-t:#8E2148;color:var(--ink)}
+body.dark.big:not(.paper) .slide img{border-radius:10px}
+body.dark:not(.paper) .filmsteps li.current{color:#101010;font-weight:600}   /* the bright chip: dark words, 6:1 or more */
+/* photographs behind or beside the words (photo.py) */
+.ph{position:absolute;z-index:0;overflow:hidden;margin:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;border-radius:0!important}
+.ph.full{inset:0}.ph.full:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,8,8,.93) 0%,rgba(8,8,8,.72) 48%,rgba(8,8,8,.12) 100%)}
+.ph.side{top:0;right:0;bottom:0;width:50%}.ph.side:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#121212 0%,rgba(18,18,18,0) 22%)}
+.cr{position:absolute;right:12px;bottom:10px;z-index:3;font:500 14px/1.2 Inter,sans-serif;color:#fff;background:rgba(0,0,0,.68);padding:4px 8px;border-radius:5px}
+.haspic>*:not(.ph):not(.cr):not(.notes):not(style):not(footer):not(.axis){position:relative;z-index:1}
+.haspic>footer,.haspic>.axis{z-index:1}
+.haspic>footer span{background:rgba(0,0,0,.6);color:#e8e8e8;padding:3px 9px;border-radius:5px}
+.divider.haspic>p,.divider.haspic>h2,.divider.haspic>.chips{max-width:470px}
+.ph.full~.cr{bottom:auto;top:12px}
+</style>
+<div id="notesbox" aria-live="polite"></div>
+<script>
+(() => {
+  const box = document.getElementById('notesbox');
+  const notesOf = s => { const a = s && s.querySelector('aside.notes'); return a ? a.innerHTML : ''; };
+  const titleOf = s => s ? ((s.querySelector('h1,h2') || {}).textContent || '').trim() : '';
+  window.__deck = {                          // what the speaker window reads (it is opened from here, so file:// works)
+    get i() { return i; }, n: slides.length, step: d => step(d),
+    notes: k => notesOf(slides[k]), title: k => titleOf(slides[k]),
+  };
+  (function labels3d() {                     // an animation's labels follow its video's time
+    document.querySelectorAll('.slide.on .slot3d').forEach(s => {
+      const t = s.querySelector('video').currentTime + 0.04;
+      s.querySelectorAll('.lbl').forEach(l => l.classList.toggle('on', t >= +l.dataset.t0 && t < +(l.dataset.t1 || 1e9)));
+    });
+    requestAnimationFrame(labels3d);
+  })();
+  let last = -1;
+  setInterval(() => { if (i !== last) { last = i; box.innerHTML = notesOf(slides[i]) || '<em>no notes for this slide</em>'; } }, 150);
+  const PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Speaker notes</title><style>
+    body{margin:0;background:#16242e;color:#f4efe6;font:400 24px/1.55 Inter,'Noto Sans Arabic',system-ui,sans-serif}
+    header{display:flex;gap:24px;align-items:baseline;padding:14px 26px;background:#0f1a22;font-size:18px;color:#c9c2b5}
+    header b{color:#f4efe6;font-size:22px} #t{margin-left:auto;font-variant-numeric:tabular-nums;font-size:26px;color:#f6b26b}
+    main{padding:18px 30px 90px} main strong{color:#f6b26b}
+    #m:has(.notes-ar){display:flex;gap:32px;align-items:flex-start} #m .notes-en,#m .notes-ar{flex:1 1 0;min-width:0}
+    #m .notes-ar{border-left:1px solid rgba(244,239,230,.22);padding-left:30px;line-height:1.7} #next{position:fixed;bottom:0;left:0;right:0;padding:12px 26px;
+    background:#0f1a22;font-size:18px;color:#c9c2b5} #next b{color:#f4efe6} button{font:inherit;font-size:16px;margin-left:8px}
+    </style></head><body><header><b id="c"></b><span id="h"></span><span id="t">0:00</span>
+    <button id="p">&larr;</button><button id="n">&rarr;</button><button id="r">reset timer</button></header>
+    <main id="m"></main><div id="next"></div><script>
+    const d = () => opener && opener.__deck; let t0 = Date.now(), seen = -1;
+    function tick() { const D = d(); if (!D) return;
+      if (D.i !== seen) { seen = D.i; document.getElementById('c').textContent = (D.i + 1) + ' / ' + D.n;
+        document.getElementById('h').textContent = D.title(D.i); document.getElementById('m').innerHTML = D.notes(D.i) || '<em>no notes</em>';
+        document.getElementById('next').innerHTML = 'Next: <b>' + (D.i + 1 < D.n ? D.title(D.i + 1) : '(the end)') + '</b>'; }
+      const s = Math.floor((Date.now() - t0) / 1000); document.getElementById('t').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+    setInterval(tick, 200);
+    document.getElementById('p').onclick = () => d() && d().step(-1); document.getElementById('n').onclick = () => d() && d().step(1);
+    document.getElementById('r').onclick = () => t0 = Date.now();
+    addEventListener('keydown', e => { if (!d()) return; if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { d().step(1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') d().step(-1); });
+    <\/script></body></html>`;
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'n') document.body.classList.toggle('notes-on');
+    else if (e.key === 's') { const w = open('', 'qafza-speaker', 'width=980,height=680');
+      if (w) { w.document.open(); w.document.write(PAGE); w.document.close(); } }
+  });
+  const help = document.querySelector('#help table');      // list the two keys in the ? help
+  if (help) help.insertAdjacentHTML('afterbegin', '<tr><td>n</td><td>speaker notes for this slide</td></tr>' +
+                                                  '<tr><td>s</td><td>speaker window: notes, next slide, timer</td></tr>');
+})();
+</script>
+<!-- deck-runtime -->
+<!-- written by slides_kit/motion.py: re-run it instead of editing this block -->
+<style>
+@media screen { html body:not(.grid) .slide { transform: scale(var(--fit, 1)); transform-origin: center } }
+#motion { position: fixed; left: 14px; bottom: 8px; z-index: 25; font: 12px/1 "DejaVu Sans Mono", ui-monospace, monospace;
+  color: #c9d4da; background: rgba(13, 21, 25, .8); border: 1px solid #3a4a53; border-radius: 14px;
+  padding: 6px 12px; cursor: pointer }
+#motion:hover, #motion:focus-visible { color: #fff; border-color: #6d8795; outline: none }
+body.grid #motion { display: none }
+@media print { #motion { display: none } }
+</style>
+<button id="motion" type="button"></button>
+<script>
+(() => {
+  // the slide is laid out at 1120 x 630 and scaled to fill the screen, up as well as down
+  const fit = () => document.documentElement.style.setProperty('--fit', Math.min(innerWidth / 1120, innerHeight / 630) * .96);
+  addEventListener('resize', fit); fit();
+
+  const btn = document.getElementById('motion');
+  let on = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try { const saved = localStorage.getItem('deck-motion'); if (saved) on = saved === 'on'; } catch (e) {}
+  const here = () => document.querySelector('.slide.on');
+  const vids = s => s ? [...s.querySelectorAll('video')] : [];
+  const play = v => { const p = v.play(); if (p) p.catch(() => {}); };
+
+  // arriving: an animation starts from its first step; with motion stopped, show the finished picture
+  function arrive(slide) {
+    document.querySelectorAll('video').forEach(v => { if (!slide.contains(v)) v.pause(); });
+    // a figure with data-play belongs to the deck's own arrow. Touching it here would undo
+    // what reveal() just did, because this observer fires after show() has already run.
+    vids(slide).forEach(v => {
+      if (v.dataset.play) return;
+      if (on) { v.currentTime = 0; play(v); } else { v.pause(); v.load(); }
+    });
+  }
+  function label() {
+    btn.textContent = on ? '\u275a\u275a  stop motion  (m)' : '\u25b6  start motion  (m)';
+    btn.setAttribute('aria-pressed', String(!on));
+  }
+  function toggle() {                       // stops where it is, and starts again from there
+    on = !on;
+    try { localStorage.setItem('deck-motion', on ? 'on' : 'off'); } catch (e) {}
+    vids(here()).forEach(v => on ? play(v) : v.pause());
+    label();
+  }
+  function replay() { vids(here()).forEach(v => { v.currentTime = 0; play(v); }); }
+
+  new MutationObserver(list => list.forEach(m => {
+    const t = m.target;
+    if (t.classList.contains('slide') && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) arrive(t);
+  })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(input|textarea)$/i.test(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (k !== 'm' && k !== 'r') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    k === 'm' ? toggle() : replay();
+  }, true);
+  btn.addEventListener('click', e => { e.stopPropagation(); toggle(); btn.blur(); });
+
+  label();
+  if (here()) arrive(here());
+})();
+</script>
+<!-- /deck-runtime -->
 </body>
 </html>
