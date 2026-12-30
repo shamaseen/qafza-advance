@@ -525,6 +525,8 @@ body .slide.film p.say{grid-column:1 / -1;grid-row:7;margin-top:10px;font-size:1
 .slide.film:fullscreen .filmsteps li{font-size:15px}
 body .slide.film:fullscreen p.filmcap{font-size:16px}
 body.grid .film .frames .filmzoom{display:none}
+/* it covered labels in some films, so it shows only while the mouse is over the film; z and a double-click always work */
+.film .frames .filmzoom{opacity:0;transition:opacity .15s} .film .frames:hover .filmzoom,.filmzoom:focus-visible{opacity:1}
 @media print{.film .frames .filmzoom{display:none}}
 body.grid .sequence .frames img{display:none}
 body.grid .sequence .frames img:last-child{display:block}
@@ -561,11 +563,17 @@ body.grid #bar{display:none}
    well as down. It used to only ever scale down, which left a 1120-wide rectangle marooned
    in the middle of a 1920 screen. fit() sets --scale; the grid overview sets its own. */
 body:not(.grid) .slide{transform:scale(var(--scale,1));transform-origin:center}
+/* print (p), or save as PDF: every slide as it stands on the screen, one on each page. The layouts are written for
+   .slide.on, so beforeprint (at the end of the script) marks every slide .on; a film prints its last picture. */
+@page{size:1120px 630px;margin:0}
+.film .frames img.still{display:none}
 @media print{
-  body{overflow:visible;background:#fff;height:auto}
+  body{overflow:visible;background:var(--field);height:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #stage{position:static;display:block}
   #bar,#hint,#help,#wb,#wbar{display:none}
-  .slide{display:flex!important;page-break-after:always;box-shadow:none;transform:none!important}
+  body .slide.on{break-after:page;break-inside:avoid;box-shadow:none;transform:none!important}
+  .film .frames video{display:none!important}
+  .film .frames img.still{display:block!important}
 }
 @media (prefers-reduced-motion:reduce){#bar{transition:none}}
 :focus-visible{outline:2px solid var(--mark);outline-offset:3px}
@@ -586,10 +594,10 @@ body.dark .slide.fig .figbox{background:none}
 body.big.dark .slide.fig > p.say{font-size:19px}
 body.big.dark .slide.film .frames video{border-radius:6px}
 </style>
-<aside class="notes" data-h="07c2cfca5a42"><div class="notes-en"><p>Chapter 2 taught us to read the numbers of a photo. In this chapter we change them on purpose. OpenCV gives us one call for each change, and together these calls are the toolbox that every later program is built from.</p>
-<p>There are six groups: read, show and save a photo; find a pixel and cut a piece out; draw on the photo; flip and resize it; shift and turn it; add numbers to it, and keep one part with a mask.</p>
+<aside class="notes" data-h="f1a1b7541143"><div class="notes-en"><p>Chapter 2 taught us to read the numbers of a photo. In this chapter we change them on purpose. OpenCV gives us one call for each change, and together these calls are the toolbox that every later program is built from.</p>
+<p>There are six groups: read, show and save a photo; find a pixel and cut a piece out; draw on the photo; flip and resize it; translate it (move it) and rotate it (turn it); add numbers to it, and keep one part with a mask.</p>
 <p>We try almost every call on one real photo, a camel in Wadi Rum, so you see exactly what each call does. A carpenter learns the saw and the drill before building a chair. In chapter 4 we build the coin counter from these tools.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بالفصل 2 تعلّمنا نقرأ أرقام الصورة. بهالفصل بنغيّرها وإحنا قاصدين. الـ OpenCV بيعطينا دالة لكل تغيير، وكلهم مع بعض هم صندوق الأدوات اللي بنبني منه كل برنامج بعدين.</p>
-<p>في ست مجموعات: نقرأ الصورة ونعرضها ونحفظها؛ نلاقي pixel ونقصّ قطعة؛ نرسم على الصورة؛ نقلبها ونغيّر حجمها؛ نزيحها ونلفّها؛ ونجمع عليها أرقام، ونخلّي جزء منها بـ mask.</p>
+<p>في ست مجموعات: نقرأ الصورة ونعرضها ونحفظها؛ نلاقي pixel ونقصّ قطعة؛ نرسم على الصورة؛ نقلبها ونغيّر حجمها؛ نزيحها (translate) ونلفّها (rotate)؛ ونجمع عليها أرقام، ونخلّي جزء منها بـ mask.</p>
 <p>بنجرّب تقريباً كل دالة على صورة حقيقية وحدة، جمل بوادي رم، عشان تشوفوا بالزبط شو بتعمل. النجّار بيتعلّم المنشار والدريل قبل ما يعمل كرسي. وبالفصل 4 بنبني عدّاد القطع من هالأدوات.</p></div></aside>
 </section>
 
@@ -602,8 +610,8 @@ body.big.dark .slide.film .frames video{border-radius:6px}
   </div>
 <aside class="notes" data-h="a7c7c5c84957"><div class="notes-en"><p>Three pictures show where we stand. On the left is what we can do: read any pixel. image[160, 210] is one pixel on the camel's cheek, and it holds [29, 58, 125]: a little blue, some green, more red, so a brown.</p>
 <p>In the middle is what still fails. Chapter 1 showed a box around each of the 24 coins. We cannot draw even one of them yet, because so far we only read.</p>
-<p>On the right is what today adds. We draw a box around the camel with one line of code. We also learn to cut a part out, to move the photo, and to hide everything except one region. A vision program needs these jobs around its answer: prepare the photo first, then show what it found.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>ثلاث صور بتورجينا وين واصلين. عاليسار اللي بنقدر عليه: نقرأ أي pixel. image[160, 210] هو pixel على خدّ الجمل، وفيه [29, 58, 125]: شوية أزرق، شوي أكثر أخضر، وأحمر أكثر، يعني بنّي.</p>
-<p>بالنص اللي لسا ما بيزبط. الفصل 1 ورجانا box حوالين كل قطعة من الـ 24. وإحنا لسا ما بنقدر نرسم ولا واحد منهم، لأنه لحد هلأ بس بنقرأ.</p>
+<p>On the right is what today adds. We draw a box around the camel with one line of code. We also learn to cut a part out, to move the photo, and to hide everything except one region. A vision program needs these jobs around its answer: prepare the photo first, then show what it found.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>ثلاث صور بتورجينا وين واصلين. عاليسار اللي بنقدر عليه: نقرأ أي pixel. <bdi dir="ltr">image[160, 210]</bdi> هو pixel على خدّ الجمل، وفيه <bdi dir="ltr">[29, 58, 125]</bdi>: شوية أزرق، شوي أكثر أخضر، وأحمر أكثر، يعني بنّي.</p>
+<p>بالنص اللي لسا ما بيزبط. الفصل 1 ورجانا box حوالين كل قطعة من الـ 24. وإحنا لسا ما بنقدر نرسم ولا واحد منهم، لأنه لحد هسا بس بنقرأ.</p>
 <p>وعاليمين اللي بيضيفه اليوم. بنرسم box حوالين الجمل بسطر كود واحد. وكمان بنتعلّم نقصّ جزء، ونحرّك الصورة، ونخبّي كل إشي إلا منطقة وحدة. أي برنامج vision بيحتاج هالشغلات حوالين جوابه: يجهّز الصورة بالأول، وبعدين يورجي شو لقى.</p></div></aside>
 </section>
 
@@ -622,8 +630,8 @@ body.big.dark .slide.film .frames video{border-radius:6px}
   <h2>The learning path: six parts, one picture each</h2>
   <div class="figbox"><img src="images/path.png" alt="The learning path: six parts, one picture each"></div>
   <p class="say" data-click="1">Part 1 is session 1, parts 2-5 session 2, part 6 session 3.</p>
-<aside class="notes" data-h="d6cfb2cd934b"><div class="notes-en"><p>Six parts, and the same camel photo shows the idea of each one. Part 1 is session 1, parts 2 to 5 are session 2, and part 6 is session 3.</p>
-<p>Part 1: read a photo, show it and save it, the start of every script. Part 2: say where a pixel is, and cut a piece out. Part 3: draw the answer on the photo. Part 4: flip it and change its size, and ask where the new pixels come from. Part 5: shift it and turn it with one small matrix. Part 6: add numbers to it, and keep only one part with a mask.</p>
+<aside class="notes" data-h="c28de00c6691"><div class="notes-en"><p>Six parts, and the same camel photo shows the idea of each one. Part 1 is session 1, parts 2 to 5 are session 2, and part 6 is session 3.</p>
+<p>Part 1: read a photo, show it and save it, the start of every script. Part 2: say where a pixel is, and cut a piece out. Part 3: draw the answer on the photo. Part 4: flip it and change its size, and ask where the new pixels come from. Part 5: translate it and rotate it with one small matrix. Part 6: add numbers to it, and keep only one part with a mask.</p>
 <p>The order matters. You need places before you can draw, and you need drawing before you can make a mask, because we draw the mask too.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>ست أجزاء، ونفس صورة الجمل بتورجي فكرة كل واحد. الجزء 1 هو session 1، والأجزاء من 2 لـ 5 هم session 2، والجزء 6 هو session 3.</p>
 <p>الجزء 1: نقرأ صورة ونعرضها ونحفظها، وهاي بداية كل سكربت. الجزء 2: نحكي وين مكان الـ pixel ونقصّ قطعة. الجزء 3: نرسم الجواب على الصورة. الجزء 4: نقلبها ونغيّر حجمها، ونسأل من وين بتيجي الـ pixels الجديدة. الجزء 5: نزيحها ونلفّها بـ matrix صغيرة وحدة. الجزء 6: نجمع عليها أرقام، ونخلّي جزء واحد منها بـ mask.</p>
 <p>الترتيب مهم. لازم تعرف الأماكن قبل ما ترسم، ولازم تعرف ترسم قبل ما تعمل mask، لأنه الـ mask كمان بنرسمه.</p></div></aside>
@@ -633,12 +641,12 @@ body.big.dark .slide.film .frames video{border-radius:6px}
   <figure class="ph side"><img data-photo="1" src="photos/projector.jpg" alt="an old slide projector with its lamp on" style="object-position:72% center"></figure><small class="cr">Berthold Werner, CC BY-SA 4.0</small>
   <p class="n">PART 1</p>
   <h2>A notebook prints; a script must show and save</h2>
-  <p class="lead" data-click="1">Session 1: a .py file, run in a terminal.</p>
+  <p class="lead" data-click="1">Session 1. A script is a .py file. We run it in a terminal, the window where you type commands.</p>
   <div class="chips" data-click="2"><span>Read and show</span><span>Wait and save</span><span>Any photo</span></div>
-<aside class="notes" data-h="ff9e4a211523"><div class="notes-en"><p>This is a slide projector, a machine that schools used before computers. Somebody puts a photo in, the machine shows it on the wall, and it waits until you press the button for the next one.</p>
-<p>A computer vision script does the same work. In chapter 2 we used a notebook, and the notebook showed every result for us. The session scripts are normal .py files that run in a terminal, and a terminal shows no pictures. So the script must read the photo, open a window, wait for a key, and save the result.</p>
+<aside class="notes" data-h="c3d95e8376a9"><div class="notes-en"><p>This is a slide projector, a machine that schools used before computers. Somebody puts a photo in, the machine shows it on the wall, and it waits until you press the button for the next one.</p>
+<p>A computer vision script does the same work. In a notebook every result appears under the code. The session scripts are normal .py files that run in a terminal, a window where you type commands, and it shows no pictures. So the script must read the photo, open a window, wait for a key, and save the result.</p>
 <p>There is one more question in this part. How does the same script run on any photo, without somebody changing the code each time? The answer is argparse.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاد projector للشرائح، ماكينة كانت المدارس تستخدمها قبل الكمبيوتر. بنحط فيها صورة، بتعرضها على الحيط، وبتستنّى لحد ما نكبس الزر للي بعدها.</p>
-<p>سكربت الـ computer vision بيعمل نفس الشغل. بالفصل 2 استخدمنا notebook، والـ notebook كان بيعرض كل نتيجة عنا. أما سكربتات الـ sessions فهي ملفات .py عادية بتشتغل من الـ terminal، والـ terminal ما بيعرض صور. عشان هيك السكربت لازم يقرأ الصورة، يفتح نافذة، يستنّى كبسة، ويحفظ النتيجة.</p>
+<p>سكربت الـ computer vision بيعمل نفس الشغل. بالـ notebook كل نتيجة بتطلع لحالها تحت الكود. أما سكربتات الـ sessions فهي ملفات .py عادية بتشتغل من الـ terminal، يعني نافذة بتكتب فيها أوامر، وما بتعرض صور. عشان هيك السكربت لازم يقرأ الصورة، يفتح نافذة، يستنّى كبسة، ويحفظ النتيجة.</p>
 <p>وفي سؤال كمان بهالجزء. كيف نفس السكربت بيشتغل على أي صورة، بدون ما حدا يغيّر الكود كل مرة؟ الجواب هو argparse.</p></div></aside>
 </section>
 
@@ -646,33 +654,58 @@ body.big.dark .slide.film .frames video{border-radius:6px}
   <h2>Every script reads, shows, waits and saves</h2>
 <div class="frames"><div class="slot3d" style="--ar:700/376;--arn:1.86170"><video src="images/script.mp4" poster="images/script_poster.png" muted playsinline preload="auto" aria-label="Every script reads, shows, waits and saves"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.100" title="The file becomes a NumPy array: here, some of the red numbers of the camel&#x27;s head."><b>01</b>imread: an array</li><li data-frame="1" data-t="3.100" title="shape gives rows, then columns, then colours: height comes first."><b>02</b>shape: rows first</li><li data-frame="2" data-t="5.100" title="imshow opens a window and draws the array as a picture."><b>03</b>imshow: a window</li><li data-frame="3" data-t="7.100" title="waitKey(0) keeps the window open until you press a key."><b>04</b>waitKey(0): wait</li><li data-frame="4" data-t="9.100" title="imwrite saves the array. PNG keeps every number; saving as JPG changed 24% of them."><b>05</b>imwrite: a new file</li></ol><p class="filmcap" aria-live="polite">The file becomes a NumPy array: here, some of the red numbers of the camel's head.</p>
   <p class="say">PNG keeps every number. JPG changed 24% of them.</p>
-<aside class="notes" data-h="4749187e7c83"><div class="notes-en"><p>Every session script has the same skeleton. Here it runs on our camel photo, one line at a time.</p>
-<p>imread turns the file into an array; the grid shows some red values from the camel's head. shape tells us its size: 600 rows, 900 columns, 3 colours, height first as in chapter 2. imshow opens a window and draws the array. waitKey(0) keeps that window open until you press a key; without it the program ends and the window closes at once.</p>
-<p>imwrite saves the array as a new file. We read the file back, and all 1,620,000 numbers were the same, because PNG keeps every number. JPG does not: when we saved the photo as JPG, 24% of the numbers changed a little. So save masks and results as PNG.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>كل سكربت بالـ sessions إله نفس الهيكل. هون بيشتغل على صورة الجمل، سطر سطر.</p>
-<p>الـ imread بيحوّل الملف لـ array؛ والجدول بيورجي شوية أرقام أحمر من راس الجمل. الـ shape بيحكيلنا الحجم: 600 صف، 900 عمود، 3 ألوان، والطول أول زي الفصل 2. الـ imshow بيفتح نافذة وبيرسم الـ array. و waitKey(0) بيخلّي النافذة مفتوحة لحد ما تكبس زر؛ وبدونه البرنامج بيخلص والنافذة بتسكّر فوراً.</p>
-<p>الـ imwrite بيحفظ الـ array بملف جديد. رجعنا قرأنا الملف، والـ 1,620,000 رقم طلعوا نفسهم، لأنه PNG بيحافظ على كل رقم. الـ JPG لأ: لما حفظنا الصورة JPG، تغيّر 24% من الأرقام شوي. عشان هيك احفظوا الـ masks والنتائج PNG.</p></div></aside>
+<aside class="notes" data-h="16e4d964a8b4"><div class="notes-en"><p>A notebook shows every picture by itself. A script does not, so we must tell it each step. Here are the five lines of 01_read_display_images.py, in the folder session 2. The other scripts start in the same way.</p>
+<p>Follow the orange bar. imread turns the file into an array of numbers. shape gives its size: 600 rows, 900 columns, 3 colours. imshow opens a window and shows the photo.</p>
+<p>Why do we need waitKey(0)? Because without it the script ends at once, and the window closes before you see it. waitKey(0) waits until you press a key.</p>
+<p>The last line, imwrite, saves the photo as a new file. We saved it as PNG and read it back: all 1,620,000 numbers were the same. With JPG, 24% of them changed a little, because JPG makes the file small by changing small details.</p>
+<p>So remember the order: read, show, wait, save. And when the numbers must stay exact, save as PNG.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ notebook بيعرض كل صورة لحاله. السكربت لأ، فلازم نحكيله كل خطوة. هاي الخمس سطور تبعات 01_read_display_images.py، بمجلد session 2. وباقي السكربتات بيبلّشوا بنفس الطريقة.</p>
+<p>امشوا مع الشريط البرتقالي. الـ imread بيحوّل الملف لـ array أرقام. الـ shape بيعطي الحجم: 600 صف، 900 عمود، 3 ألوان. الـ imshow بيفتح شباك وبيعرض الصورة.</p>
+<p>ليش بنحتاج <bdi dir="ltr">waitKey(0)</bdi>؟ لأنه بدونه السكربت بيخلص على طول، والشباك بيسكّر قبل ما تشوفوه. الـ <bdi dir="ltr">waitKey(0)</bdi> بيستنّى لحد ما تكبسوا زر.</p>
+<p>آخر سطر، imwrite، بيحفظ الصورة بملف جديد. حفظناها PNG ورجعنا قرأناها: الـ 1,620,000 رقم طلعوا كلهم نفسهم. مع JPG، تغيّر 24% منهم شوي، لأنه الـ JPG بيصغّر الملف عن طريق إنه بيغيّر تفاصيل صغيرة.</p>
+<p>يعني احفظوا الترتيب: اقرأ، اعرض، استنّى، احفظ. ولما الأرقام لازم تضل بالزبط زي ما هي، احفظوا PNG.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="1">
+  <h2>PNG gives every pixel back; JPG makes a small file and changes the pixels</h2>
+  <div class="figbox"><img src="images/side_png_jpg.png" alt="PNG gives every pixel back; JPG makes a small file and changes the pixels"></div>
+  <p class="say" data-click="1">KB: the size of the file. JPG here has quality 10, to make the change easy to see; OpenCV's default is 95.<br>Sign: Dickelbers, CC BY-SA 3.0, changed by us</p>
+<aside class="notes" data-h="a4de411c6981"><div class="notes-en"><p>imwrite can save the same photo in two ways, and the end of the file name decides: .png or .jpg. What is the difference?</p>
+<p>Look inside the two circles, at the edge of the sign. On the left, PNG gives every pixel back exactly as it was. On the right, JPG made flat squares and wrong colours.</p>
+<p>Why would anyone use JPG then? Look at the sizes. The PNG file has 827 KB and the JPG only 16 KB, about 52 times smaller. JPG throws away small details that we do not notice easily.</p>
+<p>One thing to know: we chose quality 10 so that you can see it. OpenCV normally uses 95, and there the change is very hard to see.</p>
+<p>So for a photo you send to a friend, JPG is fine. For a mask, or numbers that must stay exact, save as PNG.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ imwrite بيقدر يحفظ نفس الصورة بطريقتين، ونهاية اسم الملف بتقرّر: .png أو .jpg. شو الفرق؟</p>
+<p>شوفوا جوّا الدائرتين، عند حافة الإشارة. على اليسار، الـ PNG بيرجّع كل pixel بالزبط زي ما كان. على اليمين، الـ JPG عمل مربعات سادة وألوان غلط.</p>
+<p>طيب ليش حدا بيستخدم JPG؟ شوفوا الأحجام. ملف الـ PNG 827 KB والـ JPG بس 16 KB، يعني أصغر حوالي 52 مرة. الـ JPG بيرمي تفاصيل صغيرة إحنا ما بننتبه إلها بسهولة.</p>
+<p>إشي لازم تعرفوه: اخترنا quality 10 عشان تشوفوا الفرق. الـ OpenCV عادةً بيستخدم 95، وهناك التغيير صعب كثير ينشاف.</p>
+<p>يعني لصورة بتبعثوها لصاحبكم، JPG منيح. ولـ mask، أو أرقام لازم تضل بالزبط، احفظوا PNG.</p></div></aside>
 </section>
 
 <section class="slide sequence film" data-part="1">
   <h2>argparse lets one script run on any photo</h2>
   <p class="define"><b>argparse</b>: reads the values typed after the script's name.</p>
-<div class="frames"><div class="slot3d" style="--ar:700/376;--arn:1.86170"><video src="images/terminal.mp4" poster="images/terminal_poster.png" muted playsinline preload="auto" aria-label="argparse lets one script run on any photo"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.100" title="01_arg.py reads two values from the command line. They arrive as text, so it calls int()."><b>01</b>Two typed values</li><li data-frame="1" data-t="3.100" title="Leave a required value out and argparse stops before your code runs, and names it."><b>02</b>One is missing</li><li data-frame="2" data-t="5.100" title="The image script opens the photo whose name you type."><b>03</b>A photo's name</li><li data-frame="3" data-t="7.100" title="Type another name and the same script opens another photo. Nobody edited the code."><b>04</b>Another photo</li></ol><p class="filmcap" aria-live="polite">01_arg.py reads two values from the command line. They arrive as text, so it calls int().</p>
-<aside class="notes" data-h="e4ce5981a32b"><div class="notes-en"><p>If the photo's name is written inside the code, every new photo means editing the code. argparse solves this: it reads the values you type after the script's name.</p>
-<p>The first script, 01_arg.py, takes two numbers. argparse hands them over as text, '10' and '34', so the script calls int() before adding, and prints 44. In the second run one value is missing. argparse stops before the program starts, and it says exactly which value it needs.</p>
-<p>Then the image script. We type --images camel.jpg and it opens the camel: width 900, height 600. We type --images coins.jpg and the same script opens the coins: width 384, height 303. Nobody opened the code. It is like a form at a counter: the form stays the same, and each person fills in the blanks.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>إذا اسم الصورة مكتوب جوّا الكود، كل صورة جديدة يعني لازم نعدّل الكود. الـ argparse بيحلّ هالمشكلة: بيقرأ القيم اللي بتكتبها بعد اسم السكربت.</p>
-<p>أول سكربت، 01_arg.py، بياخذ رقمين. الـ argparse بيسلّمهم كنص، '10' و '34'، عشان هيك السكربت بيستدعي int() قبل الجمع، وبيطبع 44. بالمرة الثانية في قيمة ناقصة. الـ argparse بيوقف قبل ما يبلّش البرنامج، وبيحكي بالزبط أي قيمة ناقصة.</p>
-<p>وبعدين سكربت الصور. بنكتب --images camel.jpg وبيفتح الجمل: العرض 900 والطول 600. وبنكتب --images coins.jpg ونفس السكربت بيفتح القطع: العرض 384 والطول 303. ما حدا فتح الكود. زي طلب على شبّاك دائرة: الورقة نفسها، وكل واحد بيعبّي الفراغات.</p></div></aside>
+<div class="frames"><div class="slot3d" style="--ar:700/376;--arn:1.86170"><video src="images/terminal.mp4" poster="images/terminal_poster.png" muted playsinline preload="auto" aria-label="argparse lets one script run on any photo"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.100" title="01_arg.py reads two values from the command line. They arrive as text, so int() turns them into numbers."><b>01</b>Two typed values</li><li data-frame="1" data-t="3.100" title="Leave a required value out and argparse stops before your code runs, and names it."><b>02</b>One is missing</li><li data-frame="2" data-t="5.100" title="The image script opens the photo whose name you type."><b>03</b>A photo's name</li><li data-frame="3" data-t="7.100" title="Type another name and the same script opens another photo. Nobody edited the code."><b>04</b>Another photo</li></ol><p class="filmcap" aria-live="polite">01_arg.py reads two values from the command line. They arrive as text, so int() turns them into numbers.</p>
+<aside class="notes" data-h="17c357015b4f"><div class="notes-en"><p>Our script opens camel.jpg, because the name is written in the code. What if we want another photo? We do not want to change the code each time. We want to type the name when we run it, and argparse reads what we type.</p>
+<p>Start with the first run. We type 10 and 34, and the script prints 44. In the second run we forget the 34. argparse stops, and tells us which value is missing.</p>
+<p>Now the photos. Type --images camel.jpg, and the camel opens. Type --images coins.jpg, and the same script opens the coins. Nobody changed the code.</p>
+<p>Why did the first script need int()? Because what we type arrives as text, '10' and '34'. int() makes a number from the text.</p>
+<p>So keep in the code what stays the same, and type what changes.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>السكربت تبعنا بيفتح camel.jpg، لأنه الاسم مكتوب بالكود. طيب وإذا بدنا صورة ثانية؟ ما بدنا نغيّر الكود كل مرة. بدنا نكتب الاسم لما نشغّله، والـ argparse بيقرأ اللي بنكتبه.</p>
+<p>ابدؤوا بأول تشغيل. كتبنا 10 و 34، والسكربت طبع 44. بالمرة الثانية نسينا الـ 34. الـ argparse وقف، وحكالنا أي قيمة ناقصة.</p>
+<p>هسا الصور. اكتبوا --images camel.jpg وبيفتح الجمل. اكتبوا --images coins.jpg ونفس السكربت بيفتح القطع. وما حدا غيّر الكود.</p>
+<p>ليش أول سكربت احتاج <bdi dir="ltr">int()</bdi>؟ لأنه اللي بنكتبه بيوصل كنص، '10' و '34'. والـ <bdi dir="ltr">int()</bdi> بيعمل من النص رقم.</p>
+<p>يعني خلّوا بالكود الإشي الثابت، واكتبوا برّا الإشي اللي بيتغيّر.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="1">
   <h2>add_argument names a value, demands it and converts it</h2>
   <div class="figbox"><img src="images/argument.png" alt="add_argument names a value, demands it and converts it"></div>
   <p class="say" data-click="1"><code>help=</code> is the text that <code>-h</code> shows.</p>
-<aside class="notes" data-h="e9c1cd11c061"><div class="notes-en"><p>Two real lines from the session scripts show the parts you will use most.</p>
-<p>The first line is from the image scripts. "-i" and "--images" are two names for the same value: a short one for fast typing and a long one that explains itself. required=True means the value must be there; leave it out and argparse stops with an error. help is the sentence people see when they run the script with -h.</p>
-<p>The second line is from 02_home.py. type=float turns the text into a number for us, so typing 3 gives 3.0 and we do not call float() ourselves. It also checks the value: when we typed abc, argparse stopped and said invalid float value: 'abc'. After this, vars(ap.parse_args()) gives a normal dictionary, and args["images"] is the photo's name.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سطرين حقيقيين من سكربتات الـ sessions بيورجونا الأجزاء اللي رح نستخدمها كثير.</p>
-<p>السطر الأول من سكربتات الصور. "-i" و "--images" اسمين لنفس القيمة: القصير للكتابة السريعة، والطويل بيشرح حاله. required=True يعني القيمة لازم تكون موجودة؛ إذا نسيتها، الـ argparse بيوقف وبيعطي error. والـ help هي الجملة اللي بتطلع لما تشغّل السكربت مع -h.</p>
-<p>السطر الثاني من 02_home.py. الـ type=float بيحوّل النص لرقم عنا، يعني لما نكتب 3 بيصير 3.0 وما بنحتاج نستدعي float() بإيدنا. وكمان بيفحص القيمة: لما كتبنا abc، الـ argparse وقف وحكى invalid float value: 'abc'. وبعدها vars(ap.parse_args()) بيعطينا dictionary عادي، و args["images"] هو اسم الصورة.</p></div></aside>
+<aside class="notes" data-h="1ea46a93d128"><div class="notes-en"><p>We saw argparse work. Now, how do we tell it which values we want? With one line for each value: add_argument.</p>
+<p>Look at the first line, for the photo. It gives the value two names, a short one, -i, and a long one, --images. You can type either of them. required=True means that the script will not run without this value. help is a short text for the person who runs the script; it appears when they type -h.</p>
+<p>Now the second line. It has something new: type=float. Why? Because what we type arrives as text, and here we want a number. Type 3, and you get 3.0. Type abc, and argparse stops with an error, because abc is not a number.</p>
+<p>So for each value ask three questions. What is its name? Must it be there? Is it text or a number?</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>شفنا الـ argparse شغّال. طيب، كيف بنحكيله أي قيم بدنا؟ بسطر واحد لكل قيمة: add_argument.</p>
+<p>شوفوا أول سطر، تبع الصورة. بيعطي القيمة اسمين، قصير، -i، وطويل، --images. بتقدروا تكتبوا أي واحد منهم. required=True يعني السكربت ما بيشتغل بدون هالقيمة. والـ help جملة قصيرة للي بيشغّل السكربت؛ بتطلع لما يكتب -h.</p>
+<p>هسا السطر الثاني. فيه إشي جديد: type=float. ليش؟ لأنه اللي بنكتبه بيوصل كنص، وهون بدنا رقم. اكتبوا 3 وبيطلع 3.0. اكتبوا abc والـ argparse بيوقف وبيعطي error، لأنه abc مش رقم.</p>
+<p>يعني لكل قيمة اسألوا ثلاث أسئلة. شو اسمها؟ لازم تكون موجودة؟ هي نص ولا رقم؟</p></div></aside>
 </section>
 
 <section class="slide check" data-part="1">
@@ -680,10 +713,16 @@ body.big.dark .slide.film .frames video{border-radius:6px}
   <h2>Check: what does a script need?</h2>
   <p class="sub">Say your answer before the arrow.</p>
   <ol class="steps">
-    <li><span class="n">?</span><div><h3>You forget cv2.waitKey(0). What happens?</h3><p data-click="1">The window opens and closes at once; you see nothing.</p></div></li>
-    <li><span class="n">?</span><div><h3>Without int(), what would "10" + "34" give?</h3><p data-click="2">"1034": text joined to text.</p></div></li>
+    <li><span class="n">?</span><div><h3>Your script calls cv2.imshow but not cv2.waitKey(0). What do you see?</h3><p data-click="1">Nothing: the window opens and closes at once, because the script ends.</p></div></li>
+    <li><span class="n">?</span><div><h3>You type 10 and 34 after the script's name. The script adds them without int(). What comes out?</h3><p data-click="2">"1034". What we type arrives as text, and + joins two texts.</p></div></li>
   </ol>
-<aside class="notes" data-h="e846bf790875"><div class="notes-en"><p>Two checks on the skeleton of a script.</p> <ol><li><b>You forget cv2.waitKey(0). What happens?</b> The window opens and closes at once, and you see nothing. The script runs to its last line and ends, because nothing told it to wait. This is the most common first-day surprise.</li> <li><b>Without int(), what would "10" + "34" give?</b> "1034": text joined to text is still text. Values from the command line always arrive as strings, which is why 01_arg.py calls int() and printed 44 only after it. argparse's type= does the same conversion for you.</li></ol> <p>With both right, the opening lines of every script in this course are in hand.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سؤالين check على هيكل السكربت.</p> <ol><li><b>نسيت cv2.waitKey(0). شو بيصير؟</b> النافذة بتنفتح وبتسكّر فوراً، وما بتشوف إشي. السكربت بيكمّل لآخر سطر وبيخلص، لأنه ما حدا حكاله يستنّى. وهاي أشهر مفاجأة بأول يوم.</li> <li><b>بدون int()، شو بيطلع "10" + "34"؟</b> "1034": نص ملزوق بنص بضل نص. القيم من الـ command line دايماً بتوصل strings، وعشان هيك 01_arg.py بيستدعي int() وما طبع 44 إلا بعدها. والـ type= تبع argparse بيعمل نفس التحويل عنك.</li></ol> <p>إذا الجوابين صح، فأول سطور أي سكربت بهالكورس صارت بإيدك.</p></div></aside>
+<aside class="notes" data-h="ac7304ec622d"><div class="notes-en"><p>We wrote our first scripts. Now two small mistakes that almost everybody makes in the first week.</p>
+<p>In the first one the script calls cv2.imshow, but not cv2.waitKey(0). What do you see? Nothing. Why? The window opens, the script reaches its last line and ends, and the window closes with it. It is so fast that you miss it. waitKey(0) means: wait until I press a key.</p>
+<p>In the second one you type 10 and 34 in the terminal. What we type there is always text. So the script joins the two texts, and you get 1034. Now put int() around each one. They become numbers, and the sum is 44.</p>
+<p>So remember two things: after imshow comes waitKey, and typed values must be turned into numbers.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>كتبنا أول scripts إلنا. هسا غلطتين صغار تقريباً الكل بيعملهم بأول أسبوع.</p>
+<p>بالأولى الـ script بينادي cv2.imshow، بس بدون <bdi dir="ltr">cv2.waitKey(0)</bdi>. شو بتشوفوا؟ ولا إشي. ليش؟ الشباك بيفتح، والـ script بيوصل لآخر سطر وبيخلص، والشباك بيسكّر معه. بسرعة لدرجة إنكم ما بتلحقوا تشوفوه. والـ <bdi dir="ltr">waitKey(0)</bdi> معناها: استنّى لحد ما أكبس زر.</p>
+<p>بالثانية بتكتبوا 10 و 34 بالـ terminal. اللي بنكتبه هناك دايماً نص. فالـ script بيلزّق النصّين ببعض، وبيطلع 1034. هسا حطّوا <bdi dir="ltr">int()</bdi> على كل واحد. بيصيروا أرقام، والمجموع 44.</p>
+<p>يعني تذكّروا شغلتين: بعد imshow بتيجي waitKey، والقيم اللي بنكتبها لازم نحوّلها لأرقام.</p></div></aside>
 </section>
 
 <section class="slide haspic divider" data-part="2">
@@ -703,44 +742,52 @@ body.big.dark .slide.film .frames video{border-radius:6px}
   <h2>In a school graph y goes up; in a picture y goes down</h2>
   <div class="figbox"><img src="images/axes.png" alt="In a school graph y goes up; in a picture y goes down"></div>
   <p class="say" data-click="1">The first pixel, (0, 0), is the top-left one.</p>
-<aside class="notes" data-h="b5f3204a36ba"><div class="notes-en"><p>Here are two ways to count places. On the left is the graph from school: (0, 0) is at the bottom and y grows when you go up. The point (3, 2) is 3 to the right and 2 up.</p>
+<aside class="notes" data-h="5af38e28f5ac"><div class="notes-en"><p>Chapter 2 showed that y goes down in a picture. Every drawing needs it, so we look again. On the left is the graph from school: (0, 0) is at the bottom and y grows when you go up. The point (3, 2) is 3 to the right and 2 up.</p>
 <p>On the right is a tiny picture of 6 columns and 4 rows. Every square is one pixel, and its two numbers are x, then y. Now (0, 0) is the first pixel at the top-left, and y grows when you go down. So the orange pixel (3, 2) is 3 to the right and 2 down.</p>
-<p>Why down? A page is read from the top, and a photo is stored in the same way, the top row first. Rows are the first index of the array, so this pixel is image[2, 3]: row 2, then column 3. If your drawing appears at the top when you wanted the bottom, this is almost always the reason.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هون طريقتين نعدّ فيهم الأماكن. عاليسار رسمة المدرسة: الـ (0, 0) تحت، والـ y بيكبر لما نطلع لفوق. النقطة (3, 2) يعني 3 لليمين و 2 لفوق.</p>
-<p>وعاليمين صورة صغيرة كثير، 6 أعمدة و 4 صفوف. كل مربع هو pixel واحد، والرقمين اللي جوّاه هم الـ x وبعدين الـ y. هلأ الـ (0, 0) هو أول pixel فوق عاليسار، والـ y بيكبر لما ننزل لتحت. يعني الـ pixel البرتقالي (3, 2) هو 3 لليمين و 2 لتحت.</p>
-<p>ليش لتحت؟ لأنه الصفحة بنقراها من فوق، والصورة بتنحفظ بنفس الطريقة، الصف اللي فوق أول. والصف هو أول رقم بالـ array، فهاد الـ pixel هو image[2, 3]: صف 2 وبعدين عمود 3. إذا رسمتوا إشي وطلع فوق وإنتو بدكم إياه تحت، غالباً هاد هو السبب.</p></div></aside>
+<p>Why down? A page is read from the top, and a photo is stored in the same way, the top row first. Rows are the first index of the array, so this pixel is image[2, 3]: row 2, then column 3. If your drawing appears at the top when you wanted the bottom, this is almost always the reason.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الفصل 2 ورجانا إنه الـ y بالصورة بينزل لتحت. كل رسمة بدها هالإشي، فبنشوفه كمان مرة. عاليسار رسمة المدرسة: الـ <bdi dir="ltr">(0, 0)</bdi> تحت، والـ y بيكبر لما نطلع لفوق. النقطة <bdi dir="ltr">(3, 2)</bdi> يعني 3 لليمين و 2 لفوق.</p>
+<p>وعاليمين صورة صغيرة كثير، 6 أعمدة و 4 صفوف. كل مربع هو pixel واحد، والرقمين اللي جوّاه هم الـ x وبعدين الـ y. هسا الـ <bdi dir="ltr">(0, 0)</bdi> هو أول pixel فوق عاليسار، والـ y بيكبر لما ننزل لتحت. يعني الـ pixel البرتقالي <bdi dir="ltr">(3, 2)</bdi> هو 3 لليمين و 2 لتحت.</p>
+<p>ليش لتحت؟ لأنه الصفحة بنقراها من فوق، والصورة بتنحفظ بنفس الطريقة، الصف اللي فوق أول. والصف هو أول رقم بالـ array، فهاد الـ pixel هو <bdi dir="ltr">image[2, 3]</bdi>: صف 2 وبعدين عمود 3. إذا رسمتوا إشي وطلع فوق وإنتو بدكم إياه تحت، غالباً هاد هو السبب.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="2">
   <h2>(0, 0) is top-left: drawing takes (x, y), reading takes [y, x]</h2>
   <div class="figbox"><img src="images/coords.png" alt="(0, 0) is top-left: drawing takes (x, y), reading takes [y, x]"></div>
   <p class="say" data-click="1">Same place, two orders. Counting starts at 0.</p>
-<aside class="notes" data-h="bacc427a5bb8"><div class="notes-en"><p>Every place in a picture has two numbers. Counting starts at (0, 0), in the top-left corner. x grows to the right and counts columns. y grows down and counts rows; in school graphs y goes up, so this needs practice.</p>
-<p>The orange dot marks the grass pixel from chapter 2, at x = 350 and y = 120. When we draw, OpenCV wants x first: cv2.circle(image, (350, 120), ...). When we read the array, NumPy wants the row first, and that is y: image[120, 350]. It gives [32, 117, 85], a dark green. The place is the same; only the order changes.</p>
-<p>This is the most common mistake in the course, and Python usually gives no error. One more detail: the photo has 640 columns, but we count from 0, so the last column is 639.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>كل مكان بالصورة إله رقمين. العدّ بيبلّش من (0, 0)، من الزاوية فوق عاليسار. الـ x بيكبر لليمين وبيعدّ الأعمدة. والـ y بيكبر لتحت وبيعدّ الصفوف؛ برسومات المدرسة الـ y بيطلع لفوق، عشان هيك بدها تعوّد.</p>
-<p>النقطة البرتقالية بتعلّم pixel العشب من الفصل 2، عند x = 350 و y = 120. لما نرسم، OpenCV بدّه الـ x أول: cv2.circle(image, (350, 120), ...). ولما نقرأ من الـ array، NumPy بدّه الصف أول، والصف هو الـ y: image[120, 350]. وبيعطينا [32, 117, 85]، أخضر غامق. المكان نفسه، بس الترتيب بيتغيّر.</p>
-<p>هاي أكثر غلطة بتصير بالكورس، وعادة Python ما بيعطي error. وفي تفصيل صغير: الصورة فيها 640 عمود، بس إحنا بنعدّ من 0، فآخر عمود هو 639.</p></div></aside>
+<aside class="notes" data-h="04fd58bbe1ec"><div class="notes-en"><p>We know that y grows downwards in a picture. Now we use x and y in code, and there is one trap: the two numbers do not always come in the same order.</p>
+<p>Look at the orange dot on the grass. It is 350 to the right and 120 down. To draw a circle there, OpenCV wants the point (350, 120), x first. To read the pixel, we write image[120, 350], y first. The place is the same, and we get [32, 117, 85], a dark green.</p>
+<p>Why two orders? Drawing uses points, as in school, and there x comes first. Reading uses the array, a table, and there we name the row first. The row is y.</p>
+<p>Python usually gives no error if you mix them up. So say it to yourself each time: round brackets, x first; square brackets, row first.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بنعرف إنه الـ y بالصورة بيكبر لتحت. هسا بنستخدم الـ x والـ y بالكود، وفي فخ واحد: الرقمين مش دايماً بنفس الترتيب.</p>
+<p>شوفوا النقطة البرتقالية على العشب. هي 350 لليمين و 120 لتحت. عشان نرسم دائرة هناك، OpenCV بدّه النقطة <bdi dir="ltr">(350, 120)</bdi>، الـ x أول. وعشان نقرأ الـ pixel بنكتب <bdi dir="ltr">image[120, 350]</bdi>، الـ y أول. المكان نفسه، وبيطلع <bdi dir="ltr">[32, 117, 85]</bdi>، أخضر غامق.</p>
+<p>ليش ترتيبين؟ الرسم بيستخدم نقط، زي المدرسة، وهناك الـ x أول. والقراءة بتستخدم الـ array، يعني جدول، وبالجدول بنحكي الصف أول. والصف هو الـ y.</p>
+<p>وعادةً الـ Python ما بيعطي error إذا خربطتوا بينهم. فكل مرة احكوا لحالكم: أقواس مدوّرة، الـ x أول؛ أقواس مربّعة، الصف أول.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="2">
   <h2>A slice names the rows, then the columns</h2>
   <div class="figbox"><img src="images/numpy_slices.png" alt="A slice names the rows, then the columns"></div>
-  <p class="say" data-click="1">Picture: Scientific Python Lectures, CC BY 4.0.</p>
-<aside class="notes" data-h="7ac4a211c5cf"><div class="notes-en"><p>This picture comes from the Scientific Python Lectures, and many people learn slicing from it. The array has 6 rows and 6 columns. The numbers help you: the tens are the row and the ones are the column, so 34 is in row 3, column 4.</p>
-<p>Each colour is one slice. Orange, a[0, 3:5], is row 0, columns 3 and 4; the end, 5, is not included. Blue-green, a[4:, 4:], starts at row 4 and column 4 and goes to the edge. Red, a[:, 2], is a colon alone, which means every row, and then column 2. Light green has a third number, the step: start at row 2 and take every second row and every second column.</p>
-<p>A photo is the same table, only larger. The next film uses the orange and the blue-green kinds to cut a camel out of a photo.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي الصورة من الـ Scientific Python Lectures، وناس كثير بتتعلّم منها الـ slicing. الـ array فيها 6 صفوف و 6 أعمدة. والأرقام بتساعدكم: العشرات هي الصف والآحاد هي العمود، يعني 34 موجود بصف 3 وعمود 4.</p>
-<p>كل لون هو slice. البرتقالي a[0, 3:5] هو صف 0 والأعمدة 3 و 4؛ النهاية، الـ 5، ما بتنحسب. الأخضر المزرقّ a[4:, 4:] بيبلّش من صف 4 وعمود 4 وبيكمّل للآخر. الأحمر a[:, 2] فيه نقطتين لحالهم، يعني كل الصفوف، وبعدين عمود 2. والأخضر الفاتح فيه رقم ثالث، الخطوة: بنبلّش من صف 2 وبناخذ صف وبنترك صف، ونفس الإشي بالأعمدة.</p>
-<p>الصورة هي نفس الجدول، بس أكبر. والفيلم الجاي بيستخدم النوع البرتقالي والأخضر المزرقّ عشان يقصّ جمل من صورة.</p></div></aside>
+  <p class="say" data-click="1"><b>Slice</b> (<span dir='rtl'>شريحة</span>): a part of an array, named by its rows and its columns.<br>Picture: Scientific Python Lectures, CC BY 4.0.</p>
+<aside class="notes" data-h="836b19d23cc3"><div class="notes-en"><p>We can read one pixel. Now we want many at once, a whole block. This is called a slice. We practise on a small table of 6 rows and 6 columns.</p>
+<p>The numbers help us. In 34, the 3 is the row and the 4 is the column. Start with orange: a[0, 3:5]. Before the comma are the rows, here only row 0. After it are the columns, from 3 to 5. But we get only 3 and 4. Why? Because the end, 5, is not included.</p>
+<p>Now blue-green: a[4:, 4:]. There is no end, so it goes on to the edge. Red: a[:, 2]. A colon alone means all, so all rows of column 2. And green: the last 2 in 2::2 means take every second one.</p>
+<p>So read every slice in the same way: first the rows, then the columns, and stop one before the end.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بنعرف نقرأ pixel واحد. هسا بدنا كثير مرة وحدة، مثلاً مربع كامل. هاد اسمه slice، يعني شريحة. بنتدرّب على جدول صغير، 6 صفوف و 6 أعمدة.</p>
+<p>الأرقام بالجدول بتساعدنا. بالـ 34، الـ 3 هي الصف والـ 4 هي العمود. ابدؤوا بالبرتقالي: <bdi dir="ltr">a[0, 3:5]</bdi>. قبل الفاصلة الصفوف، هون بس الصف 0. وبعدها الأعمدة، من 3 لـ 5. بس بيطلع معنا 3 و 4. ليش؟ لأنه النهاية، الـ 5، ما بتنحسب.</p>
+<p>هسا الأخضر المزرقّ: <bdi dir="ltr">a[4:, 4:]</bdi>. ما في نهاية، فبيكمّل للحافة. الأحمر: <bdi dir="ltr">a[:, 2]</bdi>. نقطتين لحالهم يعني الكل، يعني كل صفوف العمود 2. والأخضر: آخر 2 بـ 2::2 معناها خذ واحد واترك واحد.</p>
+<p>يعني اقرؤوا كل slice بنفس الطريقة: أول الصفوف، بعدين الأعمدة، ووقّفوا قبل النهاية بواحد.</p></div></aside>
 </section>
 
 <section class="slide sequence film" data-part="2">
   <h2>A crop is a slice, rows first: image[y0:y1, x0:x1]</h2>
-<div class="frames"><div class="slot3d" style="--ar:700/376;--arn:1.86170"><video src="images/slicing.mp4" poster="images/slicing_poster.png" muted playsinline preload="auto" aria-label="A crop is a slice, rows first: image[y0:y1, x0:x1]"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.100" title="Half the width is a column, half the height is a row: 450 and 300."><b>01</b>Find the centre</li><li data-frame="1" data-t="3.100" title="Rows first, then columns: from 0 up to the centre."><b>02</b>Top-left quarter</li><li data-frame="2" data-t="5.100" title="Nothing after the colon means: go on to the edge."><b>03</b>Top-right quarter</li><li data-frame="3" data-t="7.100" title="The same idea for the bottom. The four quarters cover the photo exactly."><b>04</b>The bottom two</li><li data-frame="4" data-t="9.100" title="x and y swapped: Python gives no error, only the wrong piece."><b>05</b>The swapped mistake</li><li data-frame="5" data-t="11.100" title="Rows 100 to 280, columns 140 to 310: the camel&#x27;s head."><b>06</b>Crop the head</li></ol><p class="filmcap" aria-live="polite">Half the width is a column, half the height is a row: 450 and 300.</p>
+<div class="frames"><div class="slot3d" style="--ar:700/376;--arn:1.86170"><video src="images/slicing.mp4" poster="images/slicing_poster.png" muted playsinline preload="auto" aria-label="A crop is a slice, rows first: image[y0:y1, x0:x1]"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.100" title="Half the width is a column, half the height is a row: 450 and 300."><b>01</b>Find the centre</li><li data-frame="1" data-t="3.100" title="Rows first, then columns: from 0 up to the centre."><b>02</b>Top-left quarter</li><li data-frame="2" data-t="5.100" title="Nothing after the colon means: go on to the edge."><b>03</b>Top-right quarter</li><li data-frame="3" data-t="7.100" title="The same idea for the bottom. The four quarters cover the photo exactly."><b>04</b>The bottom two</li><li data-frame="4" data-t="9.100" title="x and y swapped: Python gives no error, only the wrong piece."><b>05</b>The swapped mistake</li><li data-frame="5" data-t="11.100" title="Rows 100 to 279, columns 140 to 309: the camel&#x27;s head."><b>06</b>Crop the head</li></ol><p class="filmcap" aria-live="polite">Half the width is a column, half the height is a row: 450 and 300.</p>
   <p class="say">The end is not included: rows 100 to 279 are 180 rows.</p>
-<aside class="notes" data-h="f2aee8b29575"><div class="notes-en"><p>To crop a photo we do not need a special function. We take a slice of the array: rows first, then columns.</p>
-<p>Our photo is 600 rows by 900 columns, so the centre is row 300 and column 450. image[0:cY, 0:cX] takes the top-left quarter. When nothing comes after the colon, as in cX:, the slice goes on to the edge. The four quarters together cover the photo exactly once.</p>
-<p>Then we make the famous mistake on purpose: image[0:cX, 0:cY], with x and y swapped. Python does not complain. We only get another piece, 450 rows by 300 columns, and that is why this bug lives so long. In the last step we cut out the camel's head: image[100:280, 140:310]. The end is not included, so rows 100 to 279 make 180 rows.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>عشان نقصّ صورة ما بنحتاج دالة خاصة. بناخذ slice من الـ array: الصفوف أول، وبعدين الأعمدة.</p>
-<p>صورتنا 600 صف و 900 عمود، فالنص هو الصف 300 والعمود 450. image[0:cY, 0:cX] بياخذ الربع اللي فوق عاليسار. ولما ما يكون في إشي بعد النقطتين، زي cX:، الـ slice بيكمّل للحافة. والأربع أرباع مع بعض بيغطّوا الصورة مرة وحدة بالزبط.</p>
-<p>بعدين بنعمل الغلطة المشهورة وإحنا قاصدين: image[0:cX, 0:cY]، الـ x والـ y مقلوبين. Python ما بيعترض. بس بنوخذ قطعة ثانية، 450 صف و 300 عمود، وعشان هيك هالـ bug بيعيش كثير. وبآخر خطوة بنقصّ راس الجمل: image[100:280, 140:310]. النهاية ما بتنحسب، فالصفوف من 100 لـ 279 يعني 180 صف.</p></div></aside>
+<aside class="notes" data-h="efe595d48f9f"><div class="notes-en"><p>A photo is a table too, only much larger. So to cut out a piece we need no new call. A slice is enough: rows first, then columns.</p>
+<p>The camel photo has 600 rows and 900 columns. Its middle is row 300 and column 450. Watch the first steps: image[0:300, 450:] takes the top-right quarter, 300 rows and 450 columns.</p>
+<p>What happens if we put x and y in the wrong order? The red frame shows it: we wanted the top-left quarter, and we got a tall piece of 450 rows and 300 columns. Python gives no error, because this piece also exists.</p>
+<p>Now the last step, the head: image[100:280, 140:310]. The end is not included, so we count 280 minus 100, and that is 180 rows. In the same way we get 170 columns.</p>
+<p>So after every crop, look at the piece. Your eyes find this mistake, not Python.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الصورة كمان جدول، بس أكبر بكثير. يعني عشان نقصّ قطعة ما بنحتاج دالة جديدة. الـ slice بيكفّي: الصفوف أول، وبعدين الأعمدة.</p>
+<p>صورة الجمل فيها 600 صف و 900 عمود. نصّها عند الصف 300 والعمود 450. راقبوا أول الخطوات: <bdi dir="ltr">image[0:300, 450:]</bdi> بياخذ الربع اللي فوق عاليمين، 300 صف و 450 عمود.</p>
+<p>شو بيصير إذا حطّينا الـ x والـ y بالترتيب الغلط؟ الإطار الأحمر بيورجينا: كان بدنا الربع اللي فوق عاليسار، وطلعت قطعة طويلة، 450 صف و 300 عمود. الـ Python ما بيعطي error، لأنه هالقطعة كمان موجودة.</p>
+<p>هسا آخر خطوة، الراس: <bdi dir="ltr">image[100:280, 140:310]</bdi>. النهاية ما بتنحسب، فبنحسب 280 ناقص 100، وبيطلع 180 صف. وبنفس الطريقة 170 عمود.</p>
+<p>يعني بعد كل قصّة، شوفوا القطعة. عيونكم بتلاقي هالغلطة، مش الـ Python.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="2">
@@ -749,9 +796,9 @@ body.big.dark .slide.film .frames video{border-radius:6px}
   <p class="say" data-click="1">30,600 pixels turn blue. To keep the original, use image.copy() first.</p>
 <aside class="notes" data-h="744df11ed59e"><div class="notes-en"><p>On the left we use the slice to read: image[100:280, 140:310] is the camel's head. On the right we put the same slice on the left side of an equals sign, and now it writes. Every pixel in that block becomes (255, 0, 0).</p>
 <p>The colour is blue, not red, because OpenCV keeps blue first. The block is 180 rows by 170 columns, so one short line changed 30,600 pixels, and nothing outside the block moved. The session script does the same with a white block in the corner.</p>
-<p>Programs use this to hide a part of a photo, for example a face or a car's number plate. Be careful: a slice is not a copy. If you paint on it, you paint on the photo itself. So we call image.copy() first when we want to keep the original.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>عاليسار بنستخدم الـ slice للقراءة: image[100:280, 140:310] هو راس الجمل. وعاليمين حطّينا نفس الـ slice على يسار إشارة اليساوي، وهلأ صار يكتب. كل pixel بهالمربع بيصير (255, 0, 0).</p>
+<p>Programs use this to hide a part of a photo, for example a face or a car's number plate. Be careful: a slice is not a copy. If you paint on it, you paint on the photo itself. So we call image.copy() first when we want to keep the original.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>عاليسار بنستخدم الـ slice للقراءة: <bdi dir="ltr">image[100:280, 140:310]</bdi> هو راس الجمل. وعاليمين حطّينا نفس الـ slice على يسار إشارة اليساوي، وهسا صار يكتب. كل pixel بهالمربع بيصير <bdi dir="ltr">(255, 0, 0)</bdi>.</p>
 <p>اللون أزرق مش أحمر، لأنه OpenCV بيحط الأزرق أول. المربع 180 صف و 170 عمود، يعني سطر قصير واحد غيّر 30,600 pixel، وبرّا المربع ما تغيّر إشي. وسكربت الـ session بيعمل نفس الإشي بمربع أبيض بالزاوية.</p>
-<p>البرامج بتستخدم هالحركة عشان تخبّي جزء من الصورة، مثلاً وجه أو نمرة سيارة. وانتبهوا: الـ slice مش نسخة. إذا دهنت عليه، إنت بتدهن على الصورة نفسها. عشان هيك بنستدعي image.copy() بالأول إذا بدنا نحتفظ بالأصل.</p></div></aside>
+<p>البرامج بتستخدم هالحركة عشان تخبّي جزء من الصورة، مثلاً وجه أو نمرة سيارة. وانتبهوا: الـ slice مش نسخة. إذا دهنت عليه، إنت بتدهن على الصورة نفسها. عشان هيك بنستدعي <bdi dir="ltr">image.copy()</bdi> بالأول إذا بدنا نحتفظ بالأصل.</p></div></aside>
 </section>
 
 <section class="slide check" data-part="2">
@@ -759,15 +806,15 @@ body.big.dark .slide.film .frames video{border-radius:6px}
   <h2>Check: which slice, which point?</h2>
   <p class="sub">Say your answer before the arrow.</p>
   <ol class="steps">
-    <li><span class="n">?</span><div><h3>The photo is 600 rows by 900 columns. Which slice is its top-right quarter?</h3><p data-click="1">image[0:300, 450:]</p></div></li>
-    <li><span class="n">?</span><div><h3>cv2.circle needs the pixel image[200, 80]. Which point?</h3><p data-click="2">(80, 200): drawing takes x first.</p></div></li>
+    <li><span class="n">?</span><div><h3>A photo has 600 rows and 900 columns. Which slice cuts out its top-right quarter?</h3><p data-click="1">image[0:300, 450:]: rows 0 to 299, and the columns from 450 to the edge.</p></div></li>
+    <li><span class="n">?</span><div><h3>You read a pixel with image[200, 80]. Which point do you give cv2.circle to draw there?</h3><p data-click="2">(80, 200). Reading takes the row y first; drawing takes x first.</p></div></li>
   </ol>
-<aside class="notes" data-h="f289ac9fa2d5"><div class="notes-en"><p>Two short questions about places in a picture.</p>
-<p>The first one asks for a quarter of our photo, 600 rows by 900 columns. The top half is rows 0 to 300, and the right half starts at column 450. So the slice is image[0:300, 450:]. Rows come first, and an empty end means: go on to the edge.</p>
+<aside class="notes" data-h="8984ca8a8377"><div class="notes-en"><p>Two short questions about places in a picture.</p>
+<p>The first one asks for a quarter of our photo, 600 rows by 900 columns. The top half is rows 0 to 299, and the right half starts at column 450. So the slice is image[0:300, 450:]. Rows come first, the end 300 is not included, and an empty end means: go on to the edge.</p>
 <p>The second one goes from reading to drawing. image[200, 80] says row 200, column 80. Drawing wants x first, so the point is (80, 200). The place is the same and the two numbers change seats.</p>
 <p>If you had to stop and think, that is normal. Every later slide and all four tasks use both orders, so it becomes a habit quickly.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سؤالين قصار عن الأماكن بالصورة.</p>
-<p>الأول بدّه ربع من صورتنا، 600 صف و 900 عمود. النص الفوقاني هو الصفوف من 0 لـ 300، والنص اليمين بيبلّش من العمود 450. يعني الـ slice هو image[0:300, 450:]. الصفوف بتيجي أول، والنهاية الفاضية معناها: كمّل للحافة.</p>
-<p>الثاني بينقلنا من القراءة للرسم. image[200, 80] يعني الصف 200 والعمود 80. الرسم بدّه الـ x أول، فالنقطة هي (80, 200). المكان نفسه، بس الرقمين بيبدّلوا كراسيهم.</p>
+<p>الأول بدّه ربع من صورتنا، 600 صف و 900 عمود. النص الفوقاني هو الصفوف من 0 لـ 299، والنص اليمين بيبلّش من العمود 450. يعني الـ slice هو <bdi dir="ltr">image[0:300, 450:]</bdi>. الصفوف بتيجي أول، والنهاية 300 ما بتنحسب، والنهاية الفاضية معناها: كمّل للحافة.</p>
+<p>الثاني بينقلنا من القراءة للرسم. <bdi dir="ltr">image[200, 80]</bdi> يعني الصف 200 والعمود 80. الرسم بدّه الـ x أول، فالنقطة هي <bdi dir="ltr">(80, 200)</bdi>. المكان نفسه، بس الرقمين بيبدّلوا كراسيهم.</p>
 <p>إذا احتجت توقف وتفكّر، هاد عادي. كل السلايدات اللي بعد هيك والأربع tasks بيستخدموا الترتيبين، فبسرعة بيصير عادة.</p></div></aside>
 </section>
 
@@ -788,11 +835,13 @@ body.big.dark .slide.film .frames video{border-radius:6px}
   <h2>Every drawing call takes points as (x, y) and colours as B, G, R</h2>
 <div class="frames"><div class="slot3d" style="--ar:700/376;--arn:1.86170"><video src="images/drawing.mp4" poster="images/drawing_poster.png" muted playsinline preload="auto" aria-label="Every drawing call takes points as (x, y) and colours as B, G, R"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.100" title="Two opposite corners. The colour is B, G, R, so (255, 0, 0) is blue."><b>01</b>rectangle: two corners</li><li data-frame="1" data-t="3.100" title="The centre as (x, y), then the radius in pixels."><b>02</b>circle: centre and radius</li><li data-frame="2" data-t="5.100" title="From one point to another. (0, 0, 255) is red."><b>03</b>line: start and end</li><li data-frame="3" data-t="7.100" title="The point is the bottom-left corner of the text, not the top-left."><b>04</b>putText: bottom-left</li></ol><p class="filmcap" aria-live="polite">Two opposite corners. The colour is B, G, R, so (255, 0, 0) is blue.</p>
   <p class="say">The last number is the thickness; -1 fills a shape.</p>
-<aside class="notes" data-h="72eb0152ced8"><div class="notes-en"><p>Four calls turn a photo into an answer: here is the camel, here is its head. Two rules hold for all of them. A point is (x, y), and a colour is blue, green, red.</p>
-<p>cv2.rectangle takes two opposite corners; (255, 0, 0) is blue. The last number is the thickness of the line in pixels, and -1 fills the shape. cv2.circle takes the centre and the radius. cv2.line takes a start and an end; (0, 0, 255) is red. cv2.putText takes the words, a point, a font and a size. Its point is the bottom-left corner of the text.</p>
-<p>Each call changes the array itself, so the drawings collect on the same photo. The session script 03_draw.py makes the same four calls on another photo, a portrait in the session folder. If your red box comes out blue, you wrote the colour in red, green, blue order.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>أربع دوال بيحوّلوا الصورة لجواب: هون الجمل، وهون راسه. في قاعدتين بيمشوا عليهم كلهم. النقطة هي (x, y)، واللون هو أزرق، أخضر، أحمر.</p>
-<p>الـ cv2.rectangle بياخذ زاويتين متقابلتين؛ و (255, 0, 0) أزرق. الرقم الأخير هو سماكة الخط بالـ pixels، و -1 بيعبّي الشكل. الـ cv2.circle بياخذ المركز ونص القطر. الـ cv2.line بياخذ بداية ونهاية؛ و (0, 0, 255) أحمر. والـ cv2.putText بياخذ الكلام، ونقطة، وخط، وحجم. ونقطته هي الزاوية تحت عاليسار للنص.</p>
-<p>كل دالة بتغيّر الـ array نفسه، فالرسمات بتتجمّع على نفس الصورة. وسكربت الـ session، 03_draw.py، بيعمل نفس الأربع دوال على صورة ثانية، صورة شخصية موجودة بمجلد الـ session. وإذا الـ box الأحمر طلع معك أزرق، يعني كتبت اللون بترتيب أحمر، أخضر، أزرق.</p></div></aside>
+<aside class="notes" data-h="847019c8534a"><div class="notes-en"><p>The program found the camel. Now it must show us where. We draw on the photo with four calls, and all four follow the same two rules: a point is (x, y), and a colour is blue, green, red.</p>
+<p>Start with cv2.rectangle. We give it two corners: (150, 95) at the top left and (660, 500) at the bottom right. The colour is (255, 0, 0). Is that red? No, blue, because blue comes first in OpenCV. The last number, 6, is the thickness of the line. If you write -1 there, the shape is filled.</p>
+<p>The other calls are similar. A circle needs its centre and its radius, and a line needs a start and an end. A text needs its words, a point, a font and a size.</p>
+<p>Each call writes on the photo itself. So to keep the original, make a copy before you draw.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>البرنامج لقى الجمل. هسا لازم يورجينا وين. بنرسم على الصورة بأربع دوال، وكلهم بيمشوا على نفس القاعدتين: النقطة هي (x, y)، واللون هو أزرق، أخضر، أحمر.</p>
+<p>ابدؤوا بـ cv2.rectangle. بنعطيه زاويتين: <bdi dir="ltr">(150, 95)</bdi> فوق عاليسار، و <bdi dir="ltr">(660, 500)</bdi> تحت عاليمين. اللون <bdi dir="ltr">(255, 0, 0)</bdi>. هاد أحمر؟ لأ، أزرق، لأنه الأزرق أول بـ OpenCV. الرقم الأخير، 6، هو سماكة الخط. وإذا كتبتوا مكانه -1، الشكل بيتعبّى.</p>
+<p>الباقيين بيشبهوه. الدائرة بدها المركز ونص القطر. الخط بدّه بداية ونهاية. والنص بدّه الكلام، ونقطة، ونوع خط، وحجم.</p>
+<p>كل دالة بتكتب على الصورة نفسها. يعني إذا بدكم الأصل، اعملوا نسخة قبل ما ترسموا.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="3">
@@ -801,7 +850,7 @@ body.big.dark .slide.film .frames video{border-radius:6px}
   <p class="say" data-click="1">Chapter 4 finds the numbers; this same call draws them.</p>
 <aside class="notes" data-h="e9f241a61e2f"><div class="notes-en"><p>Now we can keep the promise from the start of the chapter: a box around a coin. The line is cv2.rectangle with the corners (21, 35) and (67, 74), and the word coin is putText.</p>
 <p>It works, but look at how we did it. A person looked at the photo and typed four numbers for one coin. For all 24 coins that would be 96 numbers. Tomorrow the coins lie in other places, and all 96 are wrong.</p>
-<p>So drawing is not the hard part of a vision program. The hard part is finding the four numbers from the picture. Chapter 4 does that: it finds every coin by itself and gives us the box, and then this same cv2.rectangle call draws it 24 times in a loop.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هلأ بنقدر نوفي بالوعد من أول الفصل: box حوالين قطعة. السطر هو cv2.rectangle بالزوايا (21, 35) و (67, 74)، وكلمة coin هي putText.</p>
+<p>So drawing is not the hard part of a vision program. The hard part is finding the four numbers from the picture. Chapter 4 does that: it finds every coin by itself and gives us the box, and then this same cv2.rectangle call draws it 24 times in a loop.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هسا بنقدر نوفي بالوعد من أول الفصل: box حوالين قطعة. السطر هو cv2.rectangle بالزوايا <bdi dir="ltr">(21, 35)</bdi> و <bdi dir="ltr">(67, 74)</bdi>، وكلمة coin هي putText.</p>
 <p>بيزبط، بس شوفوا كيف عملناها. إنسان تطلّع على الصورة وكتب أربع أرقام لقطعة وحدة. للـ 24 قطعة بيصيروا 96 رقم. وبكرا القطع بتكون بأماكن ثانية، والـ 96 رقم كلهم بيصيروا غلط.</p>
 <p>يعني الرسم مش الجزء الصعب ببرنامج الـ vision. الجزء الصعب إنه نلاقي الأربع أرقام من الصورة نفسها. الفصل 4 بيعمل هالإشي: بيلاقي كل قطعة لحاله وبيعطينا الـ box، وبعدين نفس cv2.rectangle بيرسمه 24 مرة بـ loop.</p></div></aside>
 </section>
@@ -819,12 +868,15 @@ body.big.dark .slide.film .frames video{border-radius:6px}
 
 <section class="slide sequence film" data-part="3">
   <h2>Eight built-in fonts, three settings, and no Arabic</h2>
-<div class="frames"><div class="slot3d" style="--ar:700/376;--arn:1.86170"><video src="images/fonts.mp4" poster="images/fonts_poster.png" muted playsinline preload="auto" aria-label="Eight built-in fonts, three settings, and no Arabic"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.100" title="Their names start with cv2.FONT_HERSHEY_, then the word under each sample."><b>01</b>Eight fonts</li><li data-frame="1" data-t="3.100" title="fontScale is the size, thickness the stroke; LINE_AA smooths the jagged edge."><b>02</b>Three settings</li><li data-frame="2" data-t="5.100" title="Every Arabic letter comes out as question marks: draw Arabic with Pillow instead."><b>03</b>No Arabic</li></ol><p class="filmcap" aria-live="polite">Their names start with cv2.FONT_HERSHEY_, then the word under each sample.</p>
-<aside class="notes" data-h="3c71fa6f1fc7"><div class="notes-en"><p>OpenCV brings eight simple fonts. Every name starts with cv2.FONT_HERSHEY_, and SIMPLEX is the one you will see most.</p>
-<p>Three settings change how the text looks. fontScale is the size: 0.5 is half, 2 is double. thickness is the width of the stroke in pixels. lineType decides the edge: LINE_8 draws hard steps, and LINE_AA mixes some gray into the edge, so the letter looks smooth. On a photo LINE_AA nearly always looks better.</p>
-<p>The last step matters for us. These fonts hold only Latin letters. We asked for the Arabic word for camel, three letters, and OpenCV drew six question marks, because each Arabic letter is stored as two bytes. To write Arabic on a photo, draw the text with Pillow and a real Arabic font.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ OpenCV بيجي معه ثماني خطوط بسيطة. كل اسم بيبلّش بـ cv2.FONT_HERSHEY_، و SIMPLEX هو اللي رح تشوفوه أكثر إشي.</p>
-<p>في ثلاث إعدادات بيغيّروا شكل النص. الـ fontScale هو الحجم: 0.5 نص، و 2 ضعف. الـ thickness هو عرض الخط بالـ pixels. والـ lineType بيقرّر شكل الحافة: LINE_8 بيرسم درجات قاسية، و LINE_AA بيخلط شوية رمادي بالحافة، فالحرف بيبيّن ناعم. على الصور تقريباً دايماً LINE_AA أحلى.</p>
-<p>الخطوة الأخيرة مهمة إلنا. هالخطوط فيها بس حروف لاتينية. طلبنا كلمة جمل، ثلاث حروف، و OpenCV رسم ست علامات سؤال، لأنه كل حرف عربي محفوظ بـ 2 bytes. إذا بدك تكتب عربي على صورة، ارسم النص بـ Pillow وبخط عربي حقيقي.</p></div></aside>
+<div class="frames"><div class="slot3d" style="--ar:700/376;--arn:1.86170"><video src="images/fonts.mp4" poster="images/fonts_poster.png" muted playsinline preload="auto" aria-label="Eight built-in fonts, three settings, and no Arabic"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.100" title="Their names start with cv2.FONT_HERSHEY_, then the word under each sample."><b>01</b>Eight fonts</li><li data-frame="1" data-t="3.100" title="fontScale is the size. thickness is how wide the lines are. LINE_AA makes the edges smooth."><b>02</b>Three settings</li><li data-frame="2" data-t="5.100" title="Every Arabic letter comes out as question marks: draw Arabic with Pillow instead."><b>03</b>No Arabic</li></ol><p class="filmcap" aria-live="polite">Their names start with cv2.FONT_HERSHEY_, then the word under each sample.</p>
+  <p class="say">Pillow: another Python library for images.</p>
+<aside class="notes" data-h="500000917fc4"><div class="notes-en"><p>We know where the text stands. Now we choose how it looks, and we find something that these fonts cannot do.</p>
+<p>First look at the eight fonts of OpenCV. The most common one is SIMPLEX. Then look at the three settings. fontScale is the size of the letters, and thickness is how thick their lines are. lineType is about the edge. Compare the two Qa pictures: LINE_8 has hard steps, and LINE_AA has soft edges, so on a photo it looks better.</p>
+<p>Now the problem. We asked OpenCV to write the Arabic word for camel, and it drew six question marks. Why? These fonts have only Latin letters. And why six, when the word has three letters? Because each Arabic letter is stored as two bytes, and OpenCV draws one question mark for each byte.</p>
+<p>So for Arabic on a photo, use another library, Pillow, with a real Arabic font.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بنعرف وين النص بيوقف. هسا بنختار كيف شكله، وبنكتشف إشي هالخطوط ما بتقدر تعمله.</p>
+<p>أول إشي شوفوا الثمان خطوط اللي بتيجي مع OpenCV. أكثر واحد بنستخدمه هو SIMPLEX. بعدين شوفوا الثلاث إعدادات. الـ fontScale هو حجم الحروف، والـ thickness هو قديش خطوطها سميكة. والـ lineType عن الحافة. قارنوا بين صورتين الـ Qa: الـ LINE_8 فيها درجات واضحة، والـ LINE_AA حافتها ناعمة، فعلى الصورة بتطلع أحلى.</p>
+<p>هسا المشكلة. طلبنا من OpenCV يكتب كلمة جمل، ورسم ست علامات سؤال. ليش؟ هالخطوط فيها بس حروف لاتينية. وليش ستة، والكلمة ثلاث حروف؟ لأنه كل حرف عربي محفوظ بـ 2 bytes، و OpenCV بيرسم علامة سؤال لكل byte.</p>
+<p>يعني عشان تكتبوا عربي على صورة، استخدموا مكتبة ثانية، Pillow، مع خط عربي حقيقي.</p></div></aside>
 </section>
 
 <section class="slide check" data-part="3">
@@ -832,14 +884,14 @@ body.big.dark .slide.film .frames video{border-radius:6px}
   <h2>Check: what will this call draw?</h2>
   <p class="sub">Say your answer before the arrow.</p>
   <ol class="steps">
-    <li><span class="n">?</span><div><h3>cv2.rectangle(img, (10, 20), (60, 80), (0, 255, 0), -1)?</h3><p data-click="1">A filled green box from (10, 20) to (60, 80).</p></div></li>
-    <li><span class="n">?</span><div><h3>putText at (5, 0): where is the text?</h3><p data-click="2">Above the photo: the point is its bottom-left.</p></div></li>
+    <li><span class="n">?</span><div><h3>What does cv2.rectangle(img, (10, 20), (60, 80), (0, 255, 0), -1) draw?</h3><p data-click="1">A green box with corners (10, 20) and (60, 80). The -1 fills it.</p></div></li>
+    <li><span class="n">?</span><div><h3>You write a word with cv2.putText at the point (5, 0). Why can you not see it?</h3><p data-click="2">The point is the text's bottom-left corner. At y = 0 the letters stand above the photo.</p></div></li>
   </ol>
 <aside class="notes" data-h="5800170949ca"><div class="notes-en"><p>Two questions about drawing.</p>
 <p>The first call has four parts to read. (10, 20) and (60, 80) are two opposite corners, x first. (0, 255, 0) is green, because the order is blue, green, red. And -1 in the place of the thickness means: fill the shape. So we get a filled green box, 50 pixels wide and 60 high.</p>
 <p>The second one is the text trap. The point of putText is the bottom-left corner of the text. With y = 0 the letters stand on the top edge of the photo and grow up, out of the picture, so we see almost nothing. Give y at least the height of the letters.</p>
 <p>The coin counter in chapter 4 and the detector in chapter 6 both end with these calls.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سؤالين عن الرسم.</p>
-<p>الدالة الأولى فيها أربع أجزاء نقرأهم. (10, 20) و (60, 80) زاويتين متقابلتين، الـ x أول. (0, 255, 0) أخضر، لأنه الترتيب أزرق، أخضر، أحمر. و -1 مكان السماكة معناها: عبّي الشكل. يعني بيطلع box أخضر معبّى، عرضه 50 pixel وطوله 60.</p>
+<p>الدالة الأولى فيها أربع أجزاء نقرأهم. <bdi dir="ltr">(10, 20)</bdi> و <bdi dir="ltr">(60, 80)</bdi> زاويتين متقابلتين، الـ x أول. <bdi dir="ltr">(0, 255, 0)</bdi> أخضر، لأنه الترتيب أزرق، أخضر، أحمر. و -1 مكان السماكة معناها: عبّي الشكل. يعني بيطلع box أخضر معبّى، عرضه 50 pixel وطوله 60.</p>
 <p>الثاني هو فخ النص. نقطة الـ putText هي الزاوية تحت عاليسار للنص. مع y = 0 الحروف بتوقف على حافة الصورة اللي فوق وبتطلع لفوق، برّا الصورة، فتقريباً ما بنشوف إشي. أعطوا الـ y على الأقل قد طول الحروف.</p>
 <p>عدّاد القطع بالفصل 4 والـ detector بالفصل 6 الثنين بيخلصوا بهالدوال.</p></div></aside>
 </section>
@@ -860,86 +912,133 @@ body.big.dark .slide.film .frames video{border-radius:6px}
 <section class="slide fig" data-part="4">
   <h2>One coin moved five ways gives six pictures to learn from</h2>
   <div class="figbox"><img src="images/augment.png" alt="One coin moved five ways gives six pictures to learn from"></div>
-  <p class="say" data-click="1">Chapter 5 calls this <b>data augmentation</b>.</p>
+  <p class="say" data-click="1"><b>Data augmentation</b>: more training pictures from one photo. Chapter 5 uses it.<br>Translated: moved. Scaled: made smaller or larger.</p>
 <aside class="notes" data-h="a3f61d4776b3"><div class="notes-en"><p>Why do we want to flip or turn a photo at all? One reason is learning. In chapter 5 a program learns from examples, and more examples help it.</p>
 <p>On the left is one coin cut from our coins photo. The other five are the same coin: mirrored, upside down, rotated, translated (moved) and scaled. For us they are clearly one coin. For the computer they are six different grids of numbers. A program that learns from all six sees that a coin is still a coin at another angle, in another place, or at another size.</p>
 <p>Nobody took a new photo; each picture is one or two lines of code, so the examples are free. This trick is called data augmentation, and chapter 5 uses it. Now we learn the calls one by one.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>ليش أصلاً بدنا نقلب صورة أو نلفّها؟ في سبب مهم وهو التعلّم. بالفصل 5 البرنامج بيتعلّم من أمثلة، والأمثلة الأكثر بتساعده.</p>
 <p>عاليسار قطعة وحدة قصّيناها من صورة القطع. والخمسة الثانية هم نفس القطعة: معكوسة، مقلوبة، ملفوفة، مزاحة، وأصغر. إلنا واضح إنها قطعة وحدة. أما للكمبيوتر فهم ست جداول أرقام مختلفة. والبرنامج اللي بيتعلّم من الستة بيشوف إنه القطعة بتضل قطعة بزاوية ثانية، أو بمكان ثاني، أو بحجم ثاني.</p>
-<p>ما حدا صوّر صورة جديدة؛ كل وحدة سطر أو سطرين كود، يعني الأمثلة ببلاش. هالحيلة اسمها data augmentation، والفصل 5 بيستخدمها. وهلأ بنتعلّم الدوال وحدة وحدة.</p></div></aside>
+<p>ما حدا صوّر صورة جديدة؛ كل وحدة سطر أو سطرين كود، يعني الأمثلة ببلاش. هالحيلة اسمها data augmentation، والفصل 5 بيستخدمها. وهسا بنتعلّم الدوال وحدة وحدة.</p></div></aside>
 </section>
 
 <section class="slide sequence film" data-part="4">
   <h2>cv2.flip's number names the axis the picture turns over</h2>
 <div class="frames"><div class="slot3d" style="--ar:700/376;--arn:1.86170"><video src="images/flip.mp4" poster="images/flip_poster.png" muted playsinline preload="auto" aria-label="cv2.flip&#x27;s number names the axis the picture turns over"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.100" title="The OpenCV logo, the picture of 05_flip.py. Watch the letters."><b>01</b>The picture</li><li data-frame="1" data-t="4.033" title="0 turns it over the x-axis: top and bottom change places."><b>02</b>0: upside down</li><li data-frame="2" data-t="7.467" title="1 turns it over the y-axis: the word now reads from right to left."><b>03</b>1: a mirror</li><li data-frame="3" data-t="9.467" title="-1 does both. It is the same picture as a half turn, 180 degrees."><b>04</b>-1: both at once</li></ol><p class="filmcap" aria-live="polite">The OpenCV logo, the picture of 05_flip.py. Watch the letters.</p>
-<aside class="notes" data-h="7f9b787cad9d"><div class="notes-en"><p>cv2.flip takes the picture and one number, and the number says which axis the picture turns over. We use the OpenCV logo from the session script, because its letters show a mirror at once.</p>
-<p>With 0 the picture turns over the x-axis, the flat line, so top and bottom change places and the word is upside down. With 1 it turns over the y-axis, the standing line, so left and right change places: a mirror, and the word reads from right to left. With -1 both happen together, and the result is the same as a half turn, 180 degrees. We compared the two pixel by pixel and they are equal.</p>
-<p>A flip only moves pixels to new places. It mixes nothing and loses nothing, so if you flip twice you get the original back. One warning: a mirrored letter is a wrong letter, so do not flip pictures of text for training. The session script is 05_flip.py.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ cv2.flip بياخذ الصورة ورقم واحد، والرقم بيحكي حوالين أي محور بتنقلب الصورة. استخدمنا شعار OpenCV من سكربت الـ session، لأنه الأحرف بتورجينا المراية على طول.</p>
-<p>مع 0 الصورة بتنقلب حوالين محور الـ x، الخط النايم، فالفوق والتحت بيبدّلوا والكلمة بتصير بالمقلوب. مع 1 بتنقلب حوالين محور الـ y، الخط الواقف، فاليمين واليسار بيبدّلوا: مراية، والكلمة بتنقرا من اليمين لليسار. ومع -1 الثنتين مع بعض، والنتيجة نفس نص لفّة، 180 درجة. قارنّاهم pixel بـ pixel وطلعوا متساويين.</p>
-<p>الـ flip بس بينقل الـ pixels لأماكن جديدة. ما بيخلط إشي وما بيضيّع إشي، فإذا قلبت مرتين بترجع للأصل. بس انتبهوا: الحرف المعكوس حرف غلط، فما تقلبوا صور فيها كتابة لما تدرّبوا model. وسكربت الـ session هو 05_flip.py.</p></div></aside>
+  <p class="say"><b>Axis</b> (<span dir='rtl'>محور</span>): the line that the picture turns over.</p>
+<aside class="notes" data-h="f963cd518140"><div class="notes-en"><p>The coin had two flipped copies: one mirrored and one upside down. One call makes both, cv2.flip. It takes the photo and one number, and the number says how to turn it over.</p>
+<p>We use a logo with a word in it, because on a word you see the change at once. Follow the dashed line, the axis. With 0 the picture turns over the flat line, so the top goes to the bottom. With 1 it turns over the standing line, so left becomes right, a mirror. With -1 both happen, and that is the same as half a turn.</p>
+<p>Does a flip damage the photo? No. Each pixel only moves to a new place. Flip it again, and you have the original.</p>
+<p>But be careful with pictures that have text. A mirrored letter is a wrong letter, so do not use it to train a model.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>القطعة كان إلها نسختين مقلوبات: وحدة مراية ووحدة راسها لتحت. دالة وحدة بتعمل الثنتين، cv2.flip. بتاخذ الصورة ورقم واحد، والرقم بيحكي كيف نقلبها.</p>
+<p>استخدمنا شعار فيه كلمة، لأنه على الكلمة بتشوفوا التغيير على طول. امشوا مع الخط المقطّع، هاد الـ axis، يعني المحور. مع 0 الصورة بتنقلب حوالين الخط النايم، فاللي فوق بيصير تحت. مع 1 بتنقلب حوالين الخط الواقف، فاليسار بيصير يمين، زي المراية. ومع -1 الثنتين مع بعض، وهاد نفس نص لفّة.</p>
+<p>الـ flip بيخرّب الصورة؟ لأ. كل pixel بس بينتقل لمكان جديد. اقلبوها كمان مرة، وبترجع الأصل.</p>
+<p>بس انتبهوا للصور اللي فيها كتابة. الحرف المعكوس حرف غلط، فما تستخدموه عشان تدرّبوا model.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="4">
   <h2>A fixed (width, height) distorts the photo; keeping the aspect ratio does not</h2>
   <div class="figbox"><img src="images/resize.png" alt="A fixed (width, height) distorts the photo; keeping the aspect ratio does not"></div>
-  <p class="say" data-click="1"><code>imutils.resize(image, width=200)</code> does this sum for you.</p>
-<aside class="notes" data-h="fb867135b1de"><div class="notes-en"><p>cv2.resize gives a photo a new size. The size is (width, height), width first, which is the opposite of image.shape.</p>
+  <p class="say" data-click="1"><b>Aspect ratio</b> (<span dir='rtl'>نسبة العرض إلى الارتفاع</span>): width divided by height, here 900 / 600 = 1.5.<br>The small library imutils keeps it: <code>imutils.resize(image, width=200)</code></p>
+<aside class="notes" data-h="732955e0e34b"><div class="notes-en"><p>cv2.resize gives a photo a new size. The size is (width, height), width first, which is the opposite of image.shape.</p>
 <p>Our photo is 900 wide and 600 high. If we ask for (200, 200), OpenCV obeys: it pushes a wide photo into a square, and the camel becomes thin. A person still sees a camel, but the shape is wrong, and a program that learned from normal camels may be confused.</p>
-<p>To keep the shape, choose one side and calculate the other. The new width is 200. Divide 200 by 900 and you get 0.222. Multiply the height, 600, by the same number: 133. So (200, 133) is a small camel with the right shape. imutils.resize(image, width=200) does this sum for you. If you need a true square, keep the shape first and then crop.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ cv2.resize بيعطي الصورة حجم جديد. الحجم هو (width, height)، العرض أول، وهاد عكس image.shape.</p>
-<p>صورتنا عرضها 900 وطولها 600. إذا طلبنا (200, 200)، OpenCV بينفّذ: بيحشر صورة عريضة بمربع، والجمل بيصير نحيف. الإنسان لسا بيشوف جمل، بس الشكل غلط، والبرنامج اللي تعلّم من جمال عادية ممكن يتلخبط.</p>
-<p>عشان نحافظ على الشكل، بنختار ضلع واحد وبنحسب الثاني. العرض الجديد 200. بنقسم 200 على 900 وبيطلع 0.222. وبنضرب الطول، 600، بنفس الرقم: 133. يعني (200, 133) هو جمل صغير بالشكل الصح. و imutils.resize(image, width=200) بتعمل هالحسبة عنك. وإذا لازمك مربع حقيقي، حافظ على الشكل أول وبعدين قصّ.</p></div></aside>
+<p>Width divided by height is the aspect ratio, here 1.5. To keep it, choose one side and calculate the other. The new width is 200. Divide 200 by 900 and you get 0.222. Multiply the height, 600, by the same number: 133. So (200, 133) is a small camel with the right shape. imutils.resize(image, width=200) does this sum for you. If you need a true square, keep the shape first and then crop.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ cv2.resize بيعطي الصورة حجم جديد. الحجم هو (width, height)، العرض أول، وهاد عكس image.shape.</p>
+<p>صورتنا عرضها 900 وطولها 600. إذا طلبنا <bdi dir="ltr">(200, 200)</bdi>، OpenCV بينفّذ: بيحشر صورة عريضة بمربع، والجمل بيصير نحيف. الإنسان لسا بيشوف جمل، بس الشكل غلط، والبرنامج اللي تعلّم من جمال عادية ممكن يتلخبط.</p>
+<p>العرض على الارتفاع اسمه aspect ratio، وهون 1.5. عشان نحافظ عليه، بنختار ضلع واحد وبنحسب الثاني. العرض الجديد 200. بنقسم 200 على 900 وبيطلع 0.222. وبنضرب الطول، 600، بنفس الرقم: 133. يعني <bdi dir="ltr">(200, 133)</bdi> هو جمل صغير بالشكل الصح. و <bdi dir="ltr">imutils.resize(image, width=200)</bdi> بتعمل هالحسبة عنك. وإذا لازمك مربع حقيقي، حافظ على الشكل أول وبعدين قصّ.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="4">
   <h2>Enlarging adds new pixels: interpolation decides their values</h2>
-  <p class="define"><b>Interpolation flag</b>: the rule that fills the new pixels.</p>
+  <p class="define"><b>Interpolation</b>: working out the new pixels. <b>Flag</b>: the option that picks the rule.</p>
   <div class="figbox"><img src="images/invent.png" alt="Enlarging adds new pixels: interpolation decides their values"></div>
-<aside class="notes" data-h="29b83aa49582"><div class="notes-en"><p>When a photo becomes larger, OpenCV needs numbers that nobody photographed. On the left are 9 real pixels from the camel photo, each in its own gray. We ask for twice the rows and twice the columns: the grid of question marks, 36 cells to fill from only 9 numbers.</p>
+<aside class="notes" data-h="fdca6a3c67bd"><div class="notes-en"><p>When a photo becomes larger, OpenCV needs numbers that nobody photographed. On the left are 9 pixels of a very small copy of the camel photo, each in its own gray. We ask for twice the rows and twice the columns: the grid of question marks, 36 cells to fill from only 9 numbers.</p>
 <p>The interpolation flag is the rule for filling them. NEAREST copies the closest real number, so each one appears four times, and you see square blocks. LINEAR mixes the close neighbours, so the gray changes slowly from cell to cell. Only its four corners are copies; the other 32 cells are mixes, numbers the camera never measured.</p>
-<p>Neither rule is wrong. Copying is safe when the numbers have an exact meaning, as in a mask. Mixing looks better on a photo. But no rule can bring back detail that was never in the photo.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>لما الصورة تكبر، OpenCV بيحتاج أرقام ما حدا صوّرها. عاليسار 9 pixels حقيقيين من صورة الجمل، كل واحد بدرجة الرمادي تبعته. وطلبنا ضعف الصفوف وضعف الأعمدة: الجدول اللي كله علامات سؤال، 36 خانة بدنا نعبّيهم من 9 أرقام بس.</p>
+<p>Neither rule is wrong. Copying is safe when the numbers have an exact meaning, as in a mask. Mixing looks better on a photo. But no rule can bring back detail that was never in the photo.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>لما الصورة تكبر، OpenCV بيحتاج أرقام ما حدا صوّرها. عاليسار 9 pixels من نسخة صغيرة كثير من صورة الجمل، كل واحد بدرجة الرمادي تبعته. وطلبنا ضعف الصفوف وضعف الأعمدة: الجدول اللي كله علامات سؤال، 36 خانة بدنا نعبّيهم من 9 أرقام بس.</p>
 <p>الـ interpolation flag هو القاعدة اللي بتعبّيهم. NEAREST بينسخ أقرب رقم حقيقي، فكل رقم بينعاد أربع مرات، وبتشوفوا مربعات. LINEAR بيخلط الجيران القريبين، فالرمادي بيتغيّر شوي شوي من خانة لخانة. بس الأربع زوايا عنده نسخ؛ والـ 32 خانة الثانية خلط، أرقام الكاميرا عمرها ما قاستها.</p>
 <p>ولا قاعدة فيهم غلط. النسخ آمن لما الأرقام إلها معنى محدّد، زي الـ mask. والخلط أحلى على الصور. بس ما في قاعدة بترجّع تفاصيل ما كانت أصلاً بالصورة.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="4">
+  <h2>One new pixel between <span style='white-space:nowrap'>130 and 95:</span> which number does it get?</h2>
+  <div class="figbox"><img src="images/between.png" alt="One new pixel between 130 and 95: which number does it get?"></div>
+  <p class="say" data-click="1">The new place is a quarter of the way from 130 to 95, so LINEAR takes 0.75 of one and 0.25 of the other.</p>
+<aside class="notes" data-h="54a0ea571c70"><div class="notes-en"><p>We saw that a larger photo has empty places. Now we fill one of them, and we ask: which number goes there?</p>
+<p>Look at the table on the left. It is the camel's head in a very small copy of the photo, only 6 by 6 pixels. We take four of them from one row: 210, 130, 95 and 108. On the right we pull them apart, and the orange question mark is the new pixel. It is nearer to 130 than to 95.</p>
+<p>Try three rules. NEAREST copies the closest pixel: 130. LINEAR takes a part of each neighbour: 0.75 times 130 plus 0.25 times 95 is 121. Why is 130 multiplied by the bigger number? Because it is closer. CUBIC puts a smooth curve through all four pixels and gets 113.</p>
+<p>So there is no true answer. Nobody photographed this pixel. The rule you choose decides its number.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>شفنا إنه الصورة لما تكبر بيصير فيها أماكن فاضية. هسا بنعبّي مكان واحد منهم، وبنسأل: أي رقم بنحط هون؟</p>
+<p>شوفوا الجدول عاليسار. هاد راس الجمل بنسخة صغيرة كثير من الصورة، بس 6 بـ 6 pixels. أخذنا أربعة من صف واحد: 210 و 130 و 95 و 108. عاليمين بعّدناهم عن بعض، وإشارة السؤال البرتقالية هي الـ pixel الجديد. وهو أقرب للـ 130 من الـ 95.</p>
+<p>جرّبوا ثلاث قواعد. الـ NEAREST بتنسخ أقرب pixel: 130. الـ LINEAR بتاخذ جزء من كل جار: 0.75 ضرب 130 زائد 0.25 ضرب 95 بيطلع 121. ليش الـ 130 مضروب بالرقم الأكبر؟ لأنه أقرب. والـ CUBIC بترسم منحنى ناعم على الأربعة وبيطلع معها 113.</p>
+<p>يعني ما في جواب صح واحد. ما حدا صوّر هالـ pixel. القاعدة اللي بتختاروها هي اللي بتحدد رقمه.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
   <h2>Nearest copies, linear draws a line, cubic draws a curve</h2>
   <div class="figbox"><img src="images/curves.png" alt="Nearest copies, linear draws a line, cubic draws a curve"></div>
-  <p class="say" data-click="1">Black dots are real pixels, and higher is brighter. Orange is the new pixel.</p>
-<aside class="notes" data-h="1162839fec52"><div class="notes-en"><p>These are four real pixels in one row of the camel photo: 210, 130, 95 and 108. A dot is a pixel, and a higher dot is a brighter pixel. We enlarge the photo, so we need a new pixel between 130 and 95, a quarter of the way along. That is the orange dot, and nobody photographed it.</p>
-<p>The three rules see the same pixels and give three answers. Nearest copies the closest pixel, so the new one is 130. Linear draws a straight line between the two neighbours and reads the height there: 121. Cubic draws a smooth curve using all four pixels and reads 113.</p>
-<p>How many real pixels does each rule use for one new pixel? Nearest uses 1, linear 2 and cubic 4. That is for one row. A photo has rows and columns, so there it becomes 1, 4 and 16 pixels. The next film does that sum with the numbers of the photo.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هدول أربع pixels حقيقيين من صف واحد بصورة الجمل: 210 و 130 و 95 و 108. كل نقطة هي pixel، وكل ما كانت النقطة أعلى الـ pixel أفتح. إحنا عم نكبّر الصورة، فبدنا pixel جديد بين الـ 130 والـ 95، على بعد ربع المسافة. هاي هي النقطة البرتقالية، وما حدا صوّرها.</p>
-<p>القواعد الثلاث بيشوفوا نفس الـ pixels وبيعطوا ثلاث أجوبة. الـ nearest بينسخ أقرب pixel، فالجديد 130. الـ linear بيرسم خط مستقيم بين الجارين وبيقرأ الارتفاع هناك: 121. والـ cubic بيرسم منحنى ناعم من الأربع pixels كلهم وبيقرأ 113.</p>
-<p>كم pixel حقيقي بتستخدم كل قاعدة عشان pixel واحد جديد؟ الـ nearest واحد، والـ linear اثنين، والـ cubic أربعة. هاد لصف واحد. بس الصورة صفوف وأعمدة، فبتصير 1 و 4 و 16 pixel. والفيلم الجاي بيعمل هالحسبة بأرقام الصورة.</p></div></aside>
+  <p class="say" data-click="1">The same four pixels as dots: higher is brighter. Orange: the new pixel.<br>Each rule draws a line through the dots. The height of the line there is the new number.</p>
+<aside class="notes" data-h="f0d347955790"><div class="notes-en"><p>We just worked out one new pixel in three ways. Here are the same three ways as drawings.</p>
+<p>Look at the black dots. They are the same four pixels, 210, 130, 95 and 108. A higher dot is a brighter pixel. The orange dot is the new pixel.</p>
+<p>Now follow each line. NEAREST goes in steps, because it copies, and at the new place the step is still at 130. LINEAR goes straight from 130 down to 95, and a quarter of the way it is at 121. CUBIC bends through all the dots and is at 113 there.</p>
+<p>Why does it matter? Steps give hard squares in the photo. A straight line gives a soft picture. The curve keeps edges a little sharper.</p>
+<p>So a rule is only a way to connect the dots. The height of its line is the new number.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>قبل شوي حسبنا pixel جديد واحد بثلاث طرق. هون نفس الثلاث طرق بس كرسم.</p>
+<p>شوفوا النقط السودا. هدول نفس الأربع pixels: 210 و 130 و 95 و 108. النقطة الأعلى يعني pixel أفتح. والنقطة البرتقالية هي الـ pixel الجديد.</p>
+<p>هسا الحقوا كل خط. الـ NEAREST ماشي درجات، لأنه بينسخ، وبالمكان الجديد الدرجة لسا على 130. الـ LINEAR نازل دغري من 130 لـ 95، وبعد ربع الطريق بيكون على 121. والـ CUBIC بيلف على كل النقط، وهناك بيكون على 113.</p>
+<p>ليش هاد مهم؟ الدرجات بتعطي مربعات واضحة بالصورة. الخط الدغري بيعطي صورة ناعمة. والمنحنى بيخلّي الحواف أوضح شوي.</p>
+<p>يعني القاعدة هي بس طريقة نوصّل فيها النقط. وارتفاع الخط هو الرقم الجديد.</p></div></aside>
 </section>
 
 <section class="slide sequence film" data-part="4">
   <h2>Each new pixel is a weighted sum of real pixels</h2>
   <p class="define"><b>Weight</b>: how much one pixel counts; all add up to 1.</p>
 <div class="frames"><div class="slot3d" style="--ar:700/376;--arn:1.86170"><video src="images/weights.mp4" poster="images/weights_poster.png" muted playsinline preload="auto" aria-label="Each new pixel is a weighted sum of real pixels"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.100" title="Copy the closest pixel. Nothing is mixed."><b>01</b>Nearest: 1 pixel</li><li data-frame="1" data-t="3.100" title="Mix the 4 pixels around the spot: the closer one counts more."><b>02</b>Linear: 4 pixels</li><li data-frame="2" data-t="5.100" title="Mix 16 pixels. Some weights are below zero, which makes edges sharper."><b>03</b>Cubic: 16 pixels</li><li data-frame="3" data-t="7.100" title="For shrinking: each new pixel is the plain average of the block it replaces."><b>04</b>Area: average a block</li></ol><p class="filmcap" aria-live="polite">Copy the closest pixel. Nothing is mixed.</p>
-<aside class="notes" data-h="2f89b41b12f6"><div class="notes-en"><p>Now we look inside the rule. Every new pixel is a weighted sum: take some real pixels, multiply each one by its weight, and add. The weight says how much a pixel counts, and the weights always add up to 1.</p>
-<p>NEAREST takes one pixel with weight 1, so 67 stays 67. LINEAR takes the four pixels around the spot. The closest one gets 9/16 and the farthest only 1/16: 9×67 + 3×163 + 3×95 + 1×108, divided by 16, is 92.8, and OpenCV rounds it to 93. CUBIC takes 16 pixels. Some of its weights are below zero, and that makes edges sharper. The weights on the slide are rounded to three digits; the sum is about 85.</p>
-<p>AREA is for making a photo smaller. It takes the plain average of the block that disappears: 70, 67, 130 and 95 give 90.5, stored as 91. We compared every result with cv2.resize, and they agree.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هلأ بنتطلّع جوّا القاعدة. كل pixel جديد هو weighted sum: بناخذ شوية pixels حقيقية، بنضرب كل واحد بالـ weight تبعه، وبنجمع. الـ weight بيحكي قديش هالـ pixel بيأثّر، والـ weights دايماً مجموعهم 1.</p>
-<p>الـ NEAREST بياخذ pixel واحد بـ weight 1، فالـ 67 بتضل 67. الـ LINEAR بياخذ الأربع pixels اللي حوالين النقطة. الأقرب بياخذ 9/16 والأبعد بس 1/16: يعني 9×67 + 3×163 + 3×95 + 1×108، على 16، بيطلع 92.8، و OpenCV بيقرّبها لـ 93. الـ CUBIC بياخذ 16 pixel. بعض الـ weights عنده تحت الصفر، وهاد بيخلّي الحواف أوضح. الـ weights عالسلايد مقرّبة لثلاث منازل؛ والمجموع حوالي 85.</p>
-<p>الـ AREA لتصغير الصورة. بياخذ المعدّل العادي للمربع اللي بيختفي: 70 و 67 و 130 و 95 بيعطوا 90.5، وبتنحفظ 91. قارنّا كل نتيجة مع cv2.resize، وطلعوا متفقين.</p></div></aside>
+<aside class="notes" data-h="6d58d54e076b"><div class="notes-en"><p>We worked on one row of pixels. A photo has rows and columns, so now the neighbours are on all sides. The idea is the same: a weighted sum. Take some real pixels, multiply each one by its weight, and add.</p>
+<p>Look at LINEAR. It takes four pixels: 67, 163, 95 and 108. The new place is closest to 67, so 67 gets the largest weight, 9 of 16. The pixel 108 is the farthest, so it gets only 1 of 16. Add everything, and you get 92.8, stored as 93.</p>
+<p>How are the others different? Only in how many pixels they take. NEAREST takes one, CUBIC takes sixteen. AREA is for making a photo smaller: it takes the plain average of the block, here 70, 67, 130 and 95, and gets 91.</p>
+<p>So a weight says how much a pixel counts. All the weights together are always 1.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>اشتغلنا على صف واحد من الـ pixels. بس الصورة فيها صفوف وأعمدة، فهسا الجيران من كل الجهات. والفكرة نفسها: weighted sum، يعني مجموع موزون. خذوا كم pixel حقيقي، اضربوا كل واحد بوزنه، واجمعوا.</p>
+<p>شوفوا الـ LINEAR. بياخذ أربع pixels: 67 و 163 و 95 و 108. المكان الجديد أقرب إشي للـ 67، فالـ 67 إلها أكبر وزن، 9 من 16. والـ 108 هي الأبعد، فإلها بس 1 من 16. اجمعوا الكل، وبيطلع 92.8، وبتنحفظ 93.</p>
+<p>شو الفرق بينه وبين الباقيين؟ بس كم pixel بياخذوا. الـ NEAREST بياخذ واحد، والـ CUBIC بياخذ ستة عشر. والـ AREA لتصغير الصورة: بياخذ المعدّل العادي للمربع، هون 70 و 67 و 130 و 95، وبيطلع 91.</p>
+<p>يعني الوزن بيحكي قديش الـ pixel بينحسب. وكل الأوزان مع بعض دايماً 1.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="4">
   <h2>The more you enlarge, the more the flag shows</h2>
   <div class="figbox"><img src="images/zoom.png" alt="The more you enlarge, the more the flag shows"></div>
-<aside class="notes" data-h="fd3eea68c893"><div class="notes-en"><p>Does the flag matter? It depends on how much larger we go. We made the camel's head small and then enlarged it again with three flags.</p>
-<p>In the top row the picture grows only 2 times. All three look almost the same, and for this you can keep the default. In the bottom row it grows 12 times, and now each rule shows. NEAREST gives large squares, because it copies one pixel many times. LINEAR gives a soft, blurred picture. CUBIC is also soft, but its edges are a little sharper.</p>
-<p>Two more facts. AREA looks exactly like NEAREST when we enlarge by a whole number, so it only helps when we make a photo smaller. And the detail does not come back: at 12 times, no flag can show you the camel's eye again, because the small picture did not keep it.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هل الـ flag بيفرق؟ بيعتمد قديش بنكبّر. صغّرنا راس الجمل وبعدين رجعنا كبّرناه بثلاث flags.</p>
-<p>بالصف اللي فوق الصورة بتكبر مرتين بس. الثلاث تقريباً نفس الشكل، وهون بتقدر تضل على الـ default. بالصف اللي تحت بتكبر 12 مرة، وهلأ كل قاعدة بتبيّن. الـ NEAREST بيعطي مربعات كبيرة، لأنه بينسخ الـ pixel الواحد مرات كثير. الـ LINEAR بيعطي صورة ناعمة ومغبّشة. والـ CUBIC كمان ناعم، بس حوافه أوضح شوي.</p>
-<p>وفي معلومتين كمان. الـ AREA بيطلع بالزبط زي الـ NEAREST لما نكبّر برقم صحيح، يعني بيفيد بس لما نصغّر الصورة. والتفاصيل ما بترجع: عند 12 مرة ما في flag بيرجّعلك عين الجمل، لأنه الصورة الصغيرة ما احتفظت فيها.</p></div></aside>
+  <p class="say" data-click="1">The same camel with three rules. Bottom row: NEAREST shows squares, LINEAR is soft, CUBIC is sharper.</p>
+<aside class="notes" data-h="09fe5f89f628"><div class="notes-en"><p>We have three rules for new pixels. Can you see the difference on a real photo? It depends on the size.</p>
+<p>We made the camel's head small, and then enlarged it again. Look at the top row, 2 times larger. The three pictures look almost the same. Now look at the bottom row, 12 times larger. NEAREST shows big squares, LINEAR is soft and blurred, and CUBIC is soft too, but its edges are a little clearer.</p>
+<p>Why only now? At 12 times, one real pixel becomes 144 pixels, 12 by 12. So nearly everything you see was made by the rule.</p>
+<p>Can any of them bring the eye back? No. The small picture did not keep it.</p>
+<p>So for a small change, do not worry about the flag. For a big one, choose it, and start from the largest photo you have.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>عنا ثلاث قواعد للـ pixels الجديدة. بيبيّن الفرق على صورة حقيقية؟ بيعتمد على الحجم.</p>
+<p>صغّرنا راس الجمل، وبعدين رجعنا كبّرناه. شوفوا الصف الفوقاني، أكبر مرتين. الثلاث صور تقريباً نفس الشكل. هسا شوفوا الصف التحتاني، أكبر 12 مرة. الـ NEAREST فيه مربعات كبيرة، والـ LINEAR ناعم ومغبّش، والـ CUBIC كمان ناعم، بس حوافه أوضح شوي.</p>
+<p>ليش بس هسا بيّن؟ عند 12 مرة، الـ pixel الحقيقي الواحد بيصير 144 pixel، 12 بـ 12. يعني تقريباً كل اللي بتشوفوه عملته القاعدة.</p>
+<p>في وحدة فيهم بترجّع العين؟ لأ. الصورة الصغيرة ما احتفظت فيها.</p>
+<p>يعني للتغيير الصغير ما تهتمّوا للـ flag. وللكبير اختاروه، وابدؤوا من أكبر صورة عندكم.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="4">
+  <h2>To make a photo smaller, average the pixels: AREA is clean, NEAREST is noisy</h2>
+  <div class="figbox"><img src="images/side_shrink.png" alt="To make a photo smaller, average the pixels: AREA is clean, NEAREST is noisy"></div>
+  <p class="say" data-click="1">12 times smaller, shown large. NEAREST keeps 1 pixel of every 144; AREA takes the average of all 144.<br>Mosaic: Carole Raddato, CC BY-SA 2.0, changed by us</p>
+<aside class="notes" data-h="e4437a9e07f9"><div class="notes-en"><p>Until now we enlarged photos. Now we go the other way and make one smaller. Again we must choose a flag.</p>
+<p>This is the bird from the mosaic at Mount Nebo, 12 times smaller in width and in height. We show the small pictures large, so you can see their pixels.</p>
+<p>Look at the back of the bird. With NEAREST it is full of black and white dots. With AREA the feathers are clean. Why? One new pixel stands for 12 times 12, so 144 old ones. NEAREST takes one of them and skips 143. That one may be a dark line between two stones, only by chance.</p>
+<p>AREA asks all 144 and takes their average, so no single stone decides.</p>
+<p>So when you make a photo smaller, write interpolation=cv2.INTER_AREA. The default, LINEAR, also skips pixels when the step is this big.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>لحد هسا كنّا نكبّر الصور. هسا بنمشي بالعكس وبنصغّر وحدة. وكمان لازم نختار flag.</p>
+<p>هاد الطير من فسيفساء جبل نيبو، أصغر 12 مرة بالعرض و 12 بالطول. بنعرض الصور الصغيرة كبيرة، عشان تشوفوا الـ pixels تبعتهم.</p>
+<p>شوفوا ظهر الطير. مع NEAREST مليان نقط سودا وبيضا. مع AREA الريش نظيف. ليش؟ كل pixel جديد بييجي بدل 12 ضرب 12، يعني 144 قديم. الـ NEAREST بياخذ واحد منهم وبينطّ عن 143. وهالواحد ممكن يكون خط غامق بين حجرين، بس بالصدفة.</p>
+<p>الـ AREA بيسأل الـ 144 كلهم وبياخذ المعدّل، فما في حجر واحد بيقرّر لحاله.</p>
+<p>يعني لما تصغّروا صورة، اكتبوا interpolation=cv2.INTER_AREA. الـ default، اللي هو LINEAR، كمان بينطّ عن pixels لما الخطوة تكون كبيرة هالقد.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="4">
   <h2>Pick the flag by the job: nearest, linear or area</h2>
   <div class="figbox"><img src="images/pick.png" alt="Pick the flag by the job: nearest, linear or area"></div>
-<aside class="notes" data-h="423b49b14cdf"><div class="notes-en"><p>Now the choice is simple: look at the job, then pick the flag.</p>
-<p>Enlarging a mask: use INTER_NEAREST. A mask may hold only 0 and 255. NEAREST copies, so nothing else appears. LINEAR made 73 different grays along the edge, and a gray pixel in a mask is neither yes nor no. Making a photo smaller: use INTER_AREA. It averages every pixel, so the mosaic bird stays clean. NEAREST keeps one pixel and skips the rest, so the stones turn into noise.</p>
-<p>For anything else the default, INTER_LINEAR, is fine. When you enlarge a photo and want sharper edges, use INTER_CUBIC. INTER_LANCZOS4 is a little sharper still, but it reads 64 pixels for each new one, so it is the slowest.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هلأ الاختيار سهل: شوف الشغلة، وبعدين اختار الـ flag.</p>
-<p>تكبير mask: استخدم INTER_NEAREST. الـ mask لازم يكون فيه بس 0 و 255. الـ NEAREST بينسخ، فما بيطلع إشي ثاني. الـ LINEAR عمل 73 رمادي مختلف على الحافة، والـ pixel الرمادي بالـ mask لا هو آه ولا هو لأ. تصغير صورة: استخدم INTER_AREA. بيعمل معدّل لكل الـ pixels، فطير الفسيفساء بيضل نظيف. الـ NEAREST بيخلّي pixel واحد وبينطّ عن الباقي، فالحجار بتصير تشويش.</p>
-<p>لأي إشي ثاني الـ default، يعني INTER_LINEAR، منيح. ولما تكبّر صورة وبدك حواف أوضح، استخدم INTER_CUBIC. والـ INTER_LANCZOS4 أوضح كمان شوي، بس بيقرأ 64 pixel لكل واحد جديد، فهو الأبطأ.</p></div></aside>
+  <p class="say" data-click="1">Green frame: use this flag. Red frame: the mistake it avoids.<br><b>Mask</b>: a picture of only black (0) and white (255) that marks a region.</p>
+<aside class="notes" data-h="fbf1b0356737"><div class="notes-en"><p>Which flag do we choose? Do not learn a list. Ask first: what is the job?</p>
+<p>Start on the left. The job is to enlarge a mask, a picture that has only 0 and 255. NEAREST copies, so we still have only 0 and 255. LINEAR mixes, and we got 73 grays at the edge. Why is that bad? Because in a mask white means yes and black means no. Gray means nothing.</p>
+<p>Now the middle, the mosaic we just saw. The job is to make a photo smaller, so we take AREA, the average of all the pixels. NEAREST skips most of them, and the small stones become noise.</p>
+<p>For any other job, use LINEAR, the default. If you enlarge a photo and want clearer edges, try CUBIC.</p>
+<p>So: a mask, NEAREST. Smaller, AREA. Anything else, LINEAR.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>أي flag بنختار؟ ما تحفظوا قائمة. اسألوا أول: شو الشغلة؟</p>
+<p>ابدؤوا من اليسار. الشغلة إنه نكبّر mask، يعني صورة فيها بس 0 و 255. الـ NEAREST بينسخ، فبيضل عنا بس 0 و 255. الـ LINEAR بيخلط، وطلع معنا 73 رمادي على الحافة. ليش هاد مش منيح؟ لأنه بالـ mask الأبيض يعني آه والأسود يعني لأ. والرمادي ما إله معنى.</p>
+<p>هسا النص، الفسيفساء اللي هسا شفناها. الشغلة إنه نصغّر صورة، فبناخذ AREA، يعني معدّل كل الـ pixels. الـ NEAREST بينطّ عن أغلبهم، فالحجار الصغيرة بتصير noise، يعني تشويش.</p>
+<p>لأي شغلة ثانية استخدموا LINEAR، هو الـ default. وإذا بتكبّروا صورة وبدكم حواف أوضح، جرّبوا CUBIC.</p>
+<p>يعني: mask، خذوا NEAREST. تصغير، AREA. أي إشي ثاني، LINEAR.</p></div></aside>
 </section>
 
 <section class="slide check" data-part="4">
@@ -947,8 +1046,8 @@ body.big.dark .slide.film .frames video{border-radius:6px}
   <h2>Check: which flag for which job?</h2>
   <p class="sub">Say your answer before the arrow.</p>
   <ol class="steps">
-    <li><span class="n">?</span><div><h3>Shrinking a photo to 224 x 224: which flag?</h3><p data-click="1">cv2.INTER_AREA: it averages the pixels it replaces.</p></div></li>
-    <li><span class="n">?</span><div><h3>You enlarge a mask (only 0 and 255) with LINEAR. What goes wrong?</h3><p data-click="2">Grays appear. NEAREST keeps exactly 0 and 255.</p></div></li>
+    <li><span class="n">?</span><div><h3>You make a large photo smaller, 224 x 224 pixels. Which interpolation flag do you choose?</h3><p data-click="1">cv2.INTER_AREA: each new pixel is the average of the pixels it replaces.</p></div></li>
+    <li><span class="n">?</span><div><h3>A mask holds only 0 and 255. You enlarge it with INTER_LINEAR. What goes wrong?</h3><p data-click="2">LINEAR mixes 0 and 255, so grays appear. INTER_NEAREST copies, so only 0 and 255 stay.</p></div></li>
   </ol>
 <aside class="notes" data-h="e3bdd732c44b"><div class="notes-en"><p>Two questions about resizing.</p>
 <p>Making a photo smaller means that many old pixels become one new pixel. INTER_AREA takes the average of exactly those pixels, so every one of them counts and nothing is skipped. That is the right flag for 224 by 224.</p>
@@ -969,79 +1068,125 @@ body.big.dark .slide.film .frames video{border-radius:6px}
 <p>Rotating a photo is the same idea. Every pixel gets a new place, and the centre stays. Translation is even simpler: every pixel moves by the same amount.</p>
 <p>OpenCV does both with one small tool, a matrix with 2 rows and 3 columns, so only six numbers. In this part we first translate, then follow one pixel through the matrix with pen and paper, and after that we turn. If you understand the six numbers for the translation, the rotation will not surprise you.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي وحدة من نواعير حماة القديمة بسوريا. لما الناعورة تلفّ، كل خشبة بتروح لمكان جديد، بس الناعورة بتضل نفس الناعورة. وفي إشي واحد ما بيتحرّك: المركز.</p>
 <p>لفّ الصورة، يعني الـ rotation، نفس الفكرة. كل pixel بياخذ مكان جديد، والمركز بيضل مكانه. والـ translation، يعني الإزاحة، أسهل كمان: كل الـ pixels بتتحرّك نفس المسافة.</p>
-<p>الـ OpenCV بيعمل الثنتين بأداة صغيرة وحدة، matrix فيها صفين وثلاث أعمدة، يعني بس ست أرقام. بهالجزء بنزيح أول، بعدين بنتبع pixel واحد جوّا الـ matrix بالورقة والقلم، وبعدها بنلفّ. إذا فهمتوا الست أرقام تبعون الـ translation، الـ rotation ما رح يفاجئكم.</p></div></aside>
+<p>الـ OpenCV بيعمل الثنتين بأداة صغيرة وحدة، matrix فيها صفين وثلاث أعمدة، يعني بس ست أرقام. بهالجزء بنزيح أول، بعدين بنتبع pixel واحد جوّا الـ matrix بالورقة والقلم، وبعدها بنلفّ. إذا فهمتوا الست أرقام تبعات الـ translation، الـ rotation ما رح يفاجئكم.</p></div></aside>
 </section>
 
 <section class="slide sequence film" data-part="5">
   <h2>Translation is a matrix: tx across, ty down</h2>
-<div class="frames"><div class="slot3d" style="--ar:700/376;--arn:1.86170"><video src="images/shift.mp4" poster="images/shift_poster.png" muted playsinline preload="auto" aria-label="Translation is a matrix: tx across, ty down"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.100" title="tx and ty are 0: every pixel stays where it is."><b>01</b>No translation</li><li data-frame="1" data-t="4.033" title="tx = 200: every pixel goes 200 columns to the right."><b>02</b>tx: across</li><li data-frame="2" data-t="6.967" title="ty = 100: and 100 rows down. The empty part turns black."><b>03</b>ty: down</li><li data-frame="3" data-t="9.900" title="Negative numbers go left and up. What leaves the frame is gone."><b>04</b>Minus: left and up</li></ol><p class="filmcap" aria-live="polite">tx and ty are 0: every pixel stays where it is.</p>
-<aside class="notes" data-h="ab81f17292aa"><div class="notes-en"><p>To slide a photo we give OpenCV a small table of six numbers, a 2 by 3 matrix. For a translation, only the last column changes: tx says how far across, ty says how far down.</p>
-<p>With 0 and 0 nothing moves. With tx = 200 every pixel goes 200 columns to the right. Then ty = 100 moves it 100 rows down as well. Minus numbers go the other way: −150 and −80 move the photo left and up.</p>
-<p>cv2.warpAffine applies the matrix to all the pixels at once. Look at the frame: it stays 900 by 600. The part of the photo that leaves the frame is lost, and the empty part becomes black. It is like moving a photo behind a window. imutils.translate(image, tx, ty) builds the same matrix for you, and the result is the same.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>عشان نزيح صورة بنعطي OpenCV جدول صغير فيه ست أرقام، يعني matrix 2 x 3. بالـ translation بس العمود الأخير بيتغيّر: tx بيحكي قديش بالعرض، و ty قديش لتحت.</p>
-<p>مع 0 و 0 ما بيتحرّك إشي. مع tx = 200 كل pixel بيروح 200 عمود لليمين. وبعدين ty = 100 بينزّلها كمان 100 صف لتحت. الأرقام السالبة بتروح بالعكس: −150 و −80 بيحرّكوا الصورة يسار ولفوق.</p>
-<p>الـ cv2.warpAffine بيطبّق الـ matrix على كل الـ pixels مرة وحدة. شوفوا الإطار: بيضل 900 بـ 600. الجزء من الصورة اللي بيطلع برّا الإطار بيضيع، والمكان الفاضي بيصير أسود. زي لما تحرّك صورة ورا شبّاك. و imutils.translate(image, tx, ty) بتبني نفس الـ matrix عنك، والنتيجة نفسها.</p></div></aside>
+<div class="frames"><div class="slot3d" style="--ar:700/376;--arn:1.86170"><video src="images/shift.mp4" poster="images/shift_poster.png" muted playsinline preload="auto" aria-label="Translation is a matrix: tx across, ty down"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.100" title="warpAffine moves every pixel by the numbers in M. tx and ty are 0: nothing moves."><b>01</b>No translation</li><li data-frame="1" data-t="4.033" title="tx = 200: every pixel goes 200 columns to the right."><b>02</b>tx: across</li><li data-frame="2" data-t="6.967" title="ty = 100: and 100 rows down. The empty part turns black."><b>03</b>ty: down</li><li data-frame="3" data-t="9.900" title="Negative numbers go left and up. What leaves the frame is gone."><b>04</b>Minus: left and up</li></ol><p class="filmcap" aria-live="polite">warpAffine moves every pixel by the numbers in M. tx and ty are 0: nothing moves.</p>
+  <p class="say"><b>Matrix</b> (<span dir='rtl'>مصفوفة</span>): a small table of numbers; ours is called M.<br><b>tx</b>: how many columns to move. <b>ty</b>: how many rows. Minus goes left, or up.</p>
+<aside class="notes" data-h="8a86e1008081"><div class="notes-en"><p>We want to move the whole photo to one side. That is a translation. We tell OpenCV how far with a small table of six numbers, a matrix. Here only the last column matters: tx on top, ty below.</p>
+<p>Watch the frames. With 0 and 0 nothing moves. Put 200 in tx, and the camel goes 200 columns to the right. Put 100 in ty too, and it also goes 100 rows down. Now try minus numbers, -150 and -80: it goes left and up.</p>
+<p>Why is there black at the side? Because the frame stays 900 by 600. The photo moved, and nothing came to fill the empty place. And what went outside the frame is lost.</p>
+<p>So to move a photo, change two numbers: tx for across and ty for down. cv2.warpAffine does the rest for every pixel.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بدنا نزيح الصورة كلها على جنب. هاد اسمه translation، يعني إزاحة. بنحكي لـ OpenCV قديش بجدول صغير فيه ست أرقام، اسمه matrix. هون بيهمنا بس العمود الأخير: الـ tx فوق، والـ ty تحت.</p>
+<p>راقبوا الصور. مع 0 و 0 ما بيتحرّك إشي. حطّوا 200 بالـ tx، والجمل بيروح 200 عمود لليمين. حطّوا كمان 100 بالـ ty، وبينزل كمان 100 صف. هسا جرّبوا أرقام سالبة، -150 و -80: بيروح يسار ولفوق.</p>
+<p>ليش في أسود على الجنب؟ لأنه الإطار بيضل 900 بـ 600. الصورة تحرّكت، وما إجا إشي يعبّي المكان الفاضي. واللي طلع برّا الإطار ضاع.</p>
+<p>يعني عشان تزيحوا صورة، غيّروا رقمين: tx بالعرض و ty لتحت. والـ cv2.warpAffine بيعمل الباقي لكل pixel.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="5">
   <h2>One pixel's journey: (350, 120) moves to (250, 80)</h2>
   <div class="figbox"><img src="images/journey.png" alt="One pixel&#x27;s journey: (350, 120) moves to (250, 80)"></div>
-<aside class="notes" data-h="207dccc07f9f"><div class="notes-en"><p>Let us follow one pixel by hand, the grass pixel from chapter 2. It starts at x = 350, y = 120. The matrix says: 100 to the left and 40 up.</p>
-<p>The first row makes the new x. Multiply 1 by the old x, multiply 0 by the old y, then add the last number: 350 + 0 − 100 = 250. The second row makes the new y in the same way: 0 + 120 − 40 = 80. So the 1 copies a number, the 0 ignores the other number, and the last column does the shift.</p>
-<p>On the right you see the dot before and after. It still marks the same piece of grass, because the pixel took its colour with it. Keep this calculation. When we turn a photo, the steps stay the same, and only the numbers in the first two columns change.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>خلّونا نتبع pixel واحد بإيدنا، pixel العشب من الفصل 2. بيبلّش من x = 350 و y = 120. والـ matrix بتحكي: 100 لليسار و 40 لفوق.</p>
-<p>الصف الأول بيعمل الـ x الجديد. بنضرب 1 بالـ x القديم، وبنضرب 0 بالـ y القديم، وبعدين بنجمع الرقم الأخير: 350 + 0 − 100 = 250. والصف الثاني بيعمل الـ y الجديد بنفس الطريقة: 0 + 120 − 40 = 80. يعني الـ 1 بينسخ الرقم، والـ 0 بيتجاهل الرقم الثاني، والعمود الأخير بيعمل الإزاحة.</p>
-<p>عاليمين بتشوفوا النقطة قبل وبعد. لسا بتعلّم نفس قطعة العشب، لأنه الـ pixel أخذ لونه معه. احفظوا هالحسبة. لما نلفّ صورة، الخطوات بتضل نفسها، وبس الأرقام اللي بأول عمودين بيتغيّروا.</p></div></aside>
+  <p class="say" data-click="1">The job: where does this pixel go? Multiply, add, and you get its new x and its new y.</p>
+<aside class="notes" data-h="2cf1171cceaf"><div class="notes-en"><p>Let us follow one pixel by hand, the grass pixel from chapter 2. It starts at x = 350, y = 120. The matrix says: 100 to the left and 40 up.</p>
+<p>The first row makes the new x. Multiply 1 by the old x, multiply 0 by the old y, then add the last number: 350 + 0 − 100 = 250. The second row makes the new y in the same way: 0 + 120 − 40 = 80. So the 1 copies a number, the 0 ignores the other number, and the last column does the translation.</p>
+<p>On the right you see the dot before and after. It still marks the same piece of grass, because the pixel took its colour with it. Keep this calculation. When we turn a photo, the steps stay the same, and only the numbers in the matrix change.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>خلّونا نتبع pixel واحد بإيدنا، pixel العشب من الفصل 2. بيبلّش من x = 350 و y = 120. والـ matrix بتحكي: 100 لليسار و 40 لفوق.</p>
+<p>الصف الأول بيعمل الـ x الجديد. بنضرب 1 بالـ x القديم، وبنضرب 0 بالـ y القديم، وبعدين بنجمع الرقم الأخير: <bdi dir="ltr">350 + 0 − 100 = 250</bdi>. والصف الثاني بيعمل الـ y الجديد بنفس الطريقة: <bdi dir="ltr">0 + 120 − 40 = 80</bdi>. يعني الـ 1 بينسخ الرقم، والـ 0 بيتجاهل الرقم الثاني، والعمود الأخير بيعمل الإزاحة.</p>
+<p>عاليمين بتشوفوا النقطة قبل وبعد. لسا بتعلّم نفس قطعة العشب، لأنه الـ pixel أخذ لونه معه. احفظوا هالحسبة. لما نلفّ صورة، الخطوات بتضل نفسها، وبس الأرقام اللي بالـ matrix بيتغيّروا.</p></div></aside>
 </section>
 
 <section class="slide sequence film" data-part="5">
   <h2>imutils.rotate keeps the frame and loses the corners; rotate_bound grows it</h2>
 <div class="frames"><div class="slot3d" style="--ar:700/376;--arn:1.86170"><video src="images/rotate.mp4" poster="images/rotate_poster.png" muted playsinline preload="auto" aria-label="imutils.rotate keeps the frame and loses the corners; rotate_bound grows it"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.100" title="Two copies of the photo, each in a frame of 900 by 600."><b>01</b>Not turned yet</li><li data-frame="1" data-t="3.600" title="Left: the frame stays and corners go. Right: the frame grows. They turn opposite ways."><b>02</b>20 degrees</li><li data-frame="2" data-t="6.267" title="rotate loses the corners. rotate_bound grows to 1060 by 1060 and loses nothing."><b>03</b>45 degrees</li></ol><p class="filmcap" aria-live="polite">Two copies of the photo, each in a frame of 900 by 600.</p>
-<aside class="notes" data-h="27774e1b1ddf"><div class="notes-en"><p>The library imutils gives two easy ways to turn a photo, and they differ in what they do with the frame.</p>
-<p>On the left, imutils.rotate keeps the frame at 900 by 600. The photo turns inside it, and the corners that go outside are cut off. On the right, imutils.rotate_bound makes the frame larger, so the whole photo fits. At 45 degrees the new frame is 1060 by 1060, and nothing is lost, but we get more black around it.</p>
-<p>Notice one strange thing: with the same number, 45, the two turn in opposite directions. rotate goes against the clock, rotate_bound goes with it. That is how the library was written, so always check the result. Choose rotate when all pictures must keep one size, and rotate_bound when you must not lose any part of the object.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>مكتبة imutils بتعطينا طريقتين سهلات عشان نلفّ صورة، والفرق بينهم شو بيعملوا بالإطار.</p>
-<p>عاليسار، imutils.rotate بيخلّي الإطار 900 بـ 600. الصورة بتلفّ جوّاته، والزوايا اللي بتطلع لبرّا بتنقصّ. وعاليمين، imutils.rotate_bound بيكبّر الإطار عشان الصورة كلها توسع. عند 45 درجة الإطار الجديد 1060 بـ 1060، وما ضاع إشي، بس صار في أسود أكثر حواليها.</p>
-<p>وانتبهوا على إشي غريب: بنفس الرقم، 45، الثنتين بيلفّوا باتجاهين عكس بعض. rotate عكس عقارب الساعة، و rotate_bound معها. هيك انكتبت المكتبة، فدايماً تأكدوا من النتيجة. اختاروا rotate لما كل الصور لازم تضل بنفس الحجم، و rotate_bound لما ممنوع تضيّعوا أي جزء من الإشي اللي بالصورة.</p></div></aside>
+<aside class="notes" data-h="efc6d2a8ddef"><div class="notes-en"><p>We moved the photo. Now we turn it. The library imutils has two calls for this, and they do one thing differently: the frame.</p>
+<p>Watch both pictures at 45 degrees. On the left is imutils.rotate. The frame stays 900 by 600, the photo turns inside it, and the corners are cut off. On the right is imutils.rotate_bound. The frame grows to 1060 by 1060, and the whole photo fits.</p>
+<p>Why does it need to grow? Take a book and turn it on the table. Now it needs more space than before, to the sides and up and down. A turned photo is the same.</p>
+<p>Be careful: with the same 45, the two calls turn in opposite directions. The library was written like that, so look at your result.</p>
+<p>So if all pictures must keep one size, use rotate. If you must not lose any part, use rotate_bound.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>حرّكنا الصورة. هسا بنلفّها. مكتبة imutils فيها دالتين لهالشغلة، والفرق بينهم إشي واحد: الإطار.</p>
+<p>راقبوا الصورتين عند 45 درجة. عاليسار imutils.rotate. الإطار بيضل 900 بـ 600، والصورة بتلفّ جوّاته، والزوايا بتنقصّ. عاليمين imutils.rotate_bound. الإطار بيكبر لـ 1060 بـ 1060، والصورة كلها بتوسع.</p>
+<p>ليش لازم يكبر؟ خذوا كتاب ولفّوه على الطاولة. هسا بدّه مكان أكثر من قبل، بالعرض وبالطول. والصورة لما تلفّ نفس الإشي.</p>
+<p>انتبهوا: مع نفس الـ 45، الدالتين بيلفّوا باتجاهين عكس بعض. هيك انكتبت المكتبة، فشوفوا النتيجة تبعتكم.</p>
+<p>يعني إذا كل الصور لازم تضل بنفس الحجم، استخدموا rotate. وإذا ممنوع يضيع أي جزء، استخدموا rotate_bound.</p></div></aside>
 </section>
 
 <section class="slide sequence film" data-part="5">
   <h2>Rotation is the same matrix: cos for the 1s, sin for the 0s</h2>
 <div class="frames"><div class="slot3d" style="--ar:700/376;--arn:1.86170"><video src="images/turn.mp4" poster="images/turn_poster.png" muted playsinline preload="auto" aria-label="Rotation is the same matrix: cos for the 1s, sin for the 0s"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.100" title="At 0 degrees we get the 1s and 0s of the translation matrix."><b>01</b>0 degrees</li><li data-frame="1" data-t="4.167" title="cos and sin turn every point; the last column keeps the centre still."><b>02</b>45 degrees</li><li data-frame="2" data-t="6.967" title="The third number is the scale. At 0.5 the turned photo fits."><b>03</b>Half the size</li></ol><p class="filmcap" aria-live="polite">At 0 degrees we get the 1s and 0s of the translation matrix.</p>
-<aside class="notes" data-h="60c8c7cf9440"><div class="notes-en"><p>This is what imutils.rotate does inside. cv2.getRotationMatrix2D takes the centre, the angle and a scale, and gives back a 2 by 3 matrix, the same shape as for the translation.</p>
-<p>At 0 degrees the matrix holds the 1s and 0s we already know, because the cosine of 0 is 1 and the sine of 0 is 0. At 45 degrees both are 0.71, so now each new x uses the old x and the old y together. That mixing is the turn. The last column, −80 and 406, moves the photo back so the orange centre stays in its place.</p>
-<p>In the same frame 22% of the photo is cut off, and the same percentage of the frame, 22%, stays black. With a scale of 0.5 the photo is half as wide and half as high, so nothing is cut, but 75% of the frame is black.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاد اللي بيعمله imutils.rotate من جوّا. الـ cv2.getRotationMatrix2D بياخذ المركز والزاوية والـ scale، وبيرجّع matrix 2 x 3، نفس شكل الـ translation matrix.</p>
-<p>عند 0 درجة الـ matrix فيها الـ 1 والـ 0 اللي بنعرفهم، لأنه cos الصفر 1 و sin الصفر 0. عند 45 درجة الثنين 0.71، فهلأ كل x جديد بيستخدم الـ x القديم والـ y القديم مع بعض. وهالخلط هو اللفّ. والعمود الأخير، −80 و 406، بيرجّع الصورة عشان المركز البرتقالي يضل مكانه.</p>
-<p>بنفس الإطار 22% من الصورة بينقصّ، ونفس النسبة من الإطار، 22%، بتضل سودا. ومع scale 0.5 الصورة بتصير نص العرض ونص الطول، فما بينقصّ إشي، بس 75% من الإطار أسود.</p></div></aside>
+  <p class="say">cos and sin: two functions from school. They turn an angle into two numbers, from −1 to 1.</p>
+<aside class="notes" data-h="123e205b7e3d"><div class="notes-en"><p>imutils.rotate turned the photo for us. Now we look inside it. It is the same matrix as before, with other numbers in it.</p>
+<p>cv2.getRotationMatrix2D makes these numbers. We give it the centre, the angle and the scale. Start with 0 degrees: we see the 1s and 0s that we know, and nothing moves. Now 45 degrees: the first four numbers are all 0.71, one of them with a minus. These are cos and sin of 45, and they turn the photo. The last column keeps the orange centre in its place.</p>
+<p>What is wrong with the picture at 45? The corners are cut: 22% of the photo is lost. So change the third number, the scale, to 0.5. Now all of the photo fits, but 75% of the frame is black.</p>
+<p>So a rotation is an angle, a centre and a scale. OpenCV works out the six numbers.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ imutils.rotate لفّ الصورة عنّا. هسا بنشوف شو في جوّاته. هي نفس الـ matrix اللي قبل، بس فيها أرقام ثانية.</p>
+<p>الـ cv2.getRotationMatrix2D بيعمل هالأرقام. بنعطيه المركز والزاوية والـ scale. ابدؤوا بـ 0 درجة: بنشوف الـ 1 والـ 0 اللي بنعرفهم، وما بيتحرّك إشي. هسا 45 درجة: أول أربع أرقام كلهم 0.71، وواحد منهم بالناقص. هدول الـ cos والـ sin تبعات 45، وهم اللي بيلفّوا الصورة. والعمود الأخير بيخلّي المركز البرتقالي مكانه.</p>
+<p>شو المشكلة بالصورة عند 45؟ الزوايا انقصّت: 22% من الصورة ضاع. فغيّروا الرقم الثالث، الـ scale، لـ 0.5. هسا الصورة كلها وسعت، بس 75% من الإطار أسود.</p>
+<p>يعني الـ rotation هو زاوية ومركز و scale. والـ OpenCV بيحسب الست أرقام.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="5">
+  <h2>One pixel turned by hand: (225, 190) moves to (213, 381)</h2>
+  <div class="figbox"><img src="images/turned.png" alt="One pixel turned by hand: (225, 190) moves to (213, 381)"></div>
+  <p class="say" data-click="1">The same sum as before, with the matrix for 45 degrees: cos and sin of 45 are both 0.707.</p>
+<aside class="notes" data-h="afcf8d398f34"><div class="notes-en"><p>We moved one pixel by hand before. Now we turn one, with the matrix for 45 degrees. The sum is the same, only the numbers are new.</p>
+<p>Look at the orange dot on the camel's head. It starts at x = 225, y = 190. Row 1 of the matrix gives the new x: 0.707 times 225, plus 0.707 times 190, minus 80. That is 213. Row 2 gives the new y in the same way: 381.</p>
+<p>Where does 0.707 come from? It is cos 45, and sin 45 is the same number. And why does the photo turn now? When we only moved it, the new x used only the old x. Here the new x also uses the old y.</p>
+<p>So OpenCV does this small sum for every pixel. When you see a matrix, try it on one point first.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>قبل هيك حرّكنا pixel واحد بإيدنا. هسا بنلفّ واحد، بالـ matrix تبعت 45 درجة. نفس الحسبة، بس الأرقام جديدة.</p>
+<p>شوفوا النقطة البرتقالية على راس الجمل. بتبلّش عند x = 225 و y = 190. الصف الأول من الـ matrix بيعطينا الـ x الجديد: 0.707 ضرب 225، زائد 0.707 ضرب 190، ناقص 80. بيطلع 213. والصف الثاني بيعطينا الـ y الجديد بنفس الطريقة: 381.</p>
+<p>من وين إجى الـ 0.707؟ هو cos 45، والـ sin 45 نفس الرقم. وليش الصورة بتلفّ هسا؟ لما كنّا بس نحرّكها، الـ x الجديد كان بيستخدم الـ x القديم لحاله. هون بيستخدم كمان الـ y القديم.</p>
+<p>يعني OpenCV بيعمل هالحسبة الصغيرة لكل pixel. ولما تشوفوا matrix، جرّبوها أول على نقطة وحدة.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="5">
+  <h2>tx moves, scale resizes, &theta; turns, &phi; slants</h2>
+  <div class="figbox"><img src="images/one_number.png" alt="tx moves, scale resizes, &amp;theta; turns, &amp;phi; slants"></div>
+  <p class="say" data-click="1">Orange frame: the same photo in every row. &theta; and &phi; are angles, in degrees.<br>Scale = <span dir='rtl'>تكبير أو تصغير</span> &nbsp;·&nbsp; Rotate = <span dir='rtl'>تدوير</span> &nbsp;·&nbsp; Shear = <span dir='rtl'>إمالة</span></p>
+<aside class="notes" data-h="ae21c7dada9f"><div class="notes-en"><p>One matrix can do four different moves. Here we take them one at a time. The photo in the orange frame is the same in all four rows, and in each row we change only one number.</p>
+<p>First row, tx: how far the photo moves across. Minus goes left, plus goes right. Second row, scale: how big it is. 1 keeps the size, 0.5 makes it half, and at 2 only the middle fits.</p>
+<p>The last two are angles, written with Greek letters. θ, theta, is how much the photo turns. φ, phi, is how much it slants: the ground stays level, but the camel leans to one side. This move is called shear.</p>
+<p>How do we get four moves from one call? cv2.warpAffine stays the same, and only the numbers in the matrix change. So first choose the move, then write its matrix.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>نفس الـ matrix بتقدر تعمل أربع حركات مختلفات. هون بناخذهم وحدة وحدة. الصورة اللي بالإطار البرتقالي هي نفسها بالأربع صفوف، وبكل صف بنغيّر رقم واحد بس.</p>
+<p>الصف الأول، tx: قديش الصورة بتتحرّك بالعرض. الناقص لليسار، والزائد لليمين. الصف الثاني، scale: قديش الصورة كبيرة. الـ 1 بيخلّي الحجم زي ما هو، والـ 0.5 بيخلّيه النص، وعند 2 بيبيّن بس الوسط.</p>
+<p>آخر ثنتين زوايا، بينكتبوا بحروف يونانية. الـ θ، theta، هي قديش الصورة بتلفّ. والـ φ، phi، هي قديش الصورة بتميل: الأرض بتضل مستوية، بس الجمل بيميل على جنب. وهاي الحركة اسمها shear.</p>
+<p>كيف طلعوا أربع حركات من دالة وحدة؟ الـ cv2.warpAffine بتضل نفسها، وبس الأرقام اللي بالـ matrix بتتغيّر. يعني أول اختاروا الحركة، وبعدين اكتبوا الـ matrix تبعتها.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="5">
   <h2>One affine matrix translates, scales, rotates and shears</h2>
   <div class="figbox"><img src="images/affine.png" alt="One affine matrix translates, scales, rotates and shears"></div>
-  <p class="say" data-click="1">&theta; and &phi; are angles. OpenCV leaves out the gray row. Diagrams: Cmglee, CC BY-SA 3.0, cropped.</p>
-<aside class="notes" data-h="88936331be35"><div class="notes-en"><p>This is the well-known Wikipedia picture of affine transformations: moves where straight lines stay straight and parallel lines stay parallel. The pale F is before, the dark F is after, and the matrix that did it stands above.</p>
-<p>The first tile is our translation: the last column holds X and Y. In the second, W and H stand where the 1s were, and they resize. In the third, cos and sin of the angle θ (theta) turn the F. The fourth is new: a number in place of one 0 makes the F lean by the angle φ (phi), and this is called shear. A shear can straighten slanted handwriting.</p>
-<p>Two small differences from OpenCV. The gray row 0 0 1 never changes, so OpenCV leaves it out, and M is 2 by 3. And here y goes up, as in school. In a picture y goes down, so in our turning matrix the minus sign is in the other sin. The call never changes: cv2.warpAffine.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي صورة Wikipedia المعروفة عن الـ affine transformations: حركات الخط المستقيم فيها بيضل مستقيم، والخطوط المتوازية بتضل متوازية. الـ F الفاتحة هي قبل، والـ F الغامقة بعد، والـ matrix اللي عملت الحركة مكتوبة فوق.</p>
-<p>أول مربع هو الـ translation تبعتنا: العمود الأخير فيه X و Y. بالثاني، W و H صاروا مكان الـ 1، وهدول بيغيّروا الحجم. بالثالث، الـ cos والـ sin تبعون الزاوية θ (theta) بيلفّوا الـ F. والرابع جديد: رقم مكان واحد من الأصفار بيخلّي الـ F تميل بزاوية φ (phi)، وهاد اسمه shear. والـ shear بيقدر يعدّل خط يد مايل.</p>
-<p>في فرقين صغار عن OpenCV. الصف الرمادي 0 0 1 ما بيتغيّر أبداً، فـ OpenCV بيشيله، والـ M بتصير 2 بـ 3. وهون الـ y بيطلع لفوق زي المدرسة. بالصورة الـ y بينزل لتحت، عشان هيك إشارة الناقص عنا موجودة عند الـ sin الثاني. والدالة نفسها دايماً: cv2.warpAffine.</p></div></aside>
+  <p class="say" data-click="1">Pale F: before. Dark F: after the matrix above it. X, Y are our tx, ty; W, H are the scale; origin is (0, 0).<br><b>Affine</b>: straight and parallel lines stay so. Diagrams: Cmglee, CC BY-SA 3.0, cropped.</p>
+<aside class="notes" data-h="a890eb8b8034"><div class="notes-en"><p>We changed one number at a time on the camel. This well-known picture from Wikipedia shows the matrix for each move.</p>
+<p>Look at the letter F. The pale F is before, the dark F is after, and the matrix that did it stands above.</p>
+<p>Start with the first one. X and Y in the last column are our tx and ty, so the F only moves. In the second, W and H stand in place of the 1s, and the F gets bigger or smaller. In the third, cos and sin turn it. In the fourth, one 0 becomes another number, and the F leans.</p>
+<p>Why is there a gray row, 0 0 1? It never changes, so OpenCV leaves it out. And here y goes up, as in school, so one minus sign is in another place.</p>
+<p>So all four moves are one call, cv2.warpAffine. Only the matrix changes.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>على الجمل غيّرنا رقم واحد كل مرة. هاي الصورة المعروفة من Wikipedia بتفرجينا الـ matrix تبعت كل حركة.</p>
+<p>شوفوا حرف الـ F. الـ F الباهت هو قبل، والغامق هو بعد، والـ matrix اللي عملت الحركة فوقه.</p>
+<p>ابدؤوا بالأولى. الـ X والـ Y بآخر عمود هم الـ tx والـ ty تبعاتنا، فالحرف بس بيتحرّك. بالثانية الـ W والـ H محل الواحدات، فالحرف بيكبر أو بيصغر. بالثالثة الـ cos والـ sin بيلفّوه. وبالرابعة واحد من الأصفار صار رقم ثاني، فالحرف بيميل.</p>
+<p>ليش في صف رمادي، 0 0 1؟ لأنه ما بيتغيّر أبداً، فـ OpenCV ما بيكتبه. وهون الـ y طالع لفوق زي المدرسة، عشان هيك إشارة ناقص وحدة مكانها غير.</p>
+<p>يعني الأربع حركات هم نفس الـ call، cv2.warpAffine. بس الـ matrix بتتغيّر.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="5">
   <h2>For a quarter turn, cv2.rotate moves whole pixels and loses nothing</h2>
   <div class="figbox"><img src="images/quarter.png" alt="For a quarter turn, cv2.rotate moves whole pixels and loses nothing"></div>
   <p class="say" data-click="1"><code>cv2.rotate(image, cv2.ROTATE_90_CLOCKWISE)</code></p>
-<aside class="notes" data-h="44ba8be24c0b"><div class="notes-en"><p>When the angle is exactly 90, 180 or 270 degrees, use cv2.rotate instead of a matrix. The picture shows its three choices on the logo: a quarter turn to the right, a half turn, and a quarter turn to the left. Read the word OpenCV to see which way the picture turned.</p>
-<p>Now look at the sizes. The logo is 428 wide and 378 high. After a quarter turn it is 378 by 428: width and height change places, and the frame changes with them, so no corner is cut. After a half turn the size stays the same.</p>
-<p>In all three, every pixel lands exactly on another pixel's place. OpenCV only moves numbers and calculates nothing, so nothing is lost. The names in the code are cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_180 and cv2.ROTATE_90_COUNTERCLOCKWISE. This is the call for a phone photo that arrives on its side.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>لما الزاوية بالزبط 90 أو 180 أو 270 درجة، استخدموا cv2.rotate بدل الـ matrix. الصورة بتورجي خياراتها الثلاث على الشعار: ربع لفّة لليمين، نص لفّة، وربع لفّة لليسار. اقرأوا كلمة OpenCV عشان تعرفوا لوين لفّت الصورة.</p>
-<p>هلأ شوفوا الأحجام. الشعار عرضه 428 وطوله 378. بعد ربع لفّة بيصير 378 بـ 428: العرض والطول بيبدّلوا، والإطار بيتغيّر معهم، فما بتنقصّ ولا زاوية. وبعد نص لفّة الحجم بيضل نفسه.</p>
-<p>بالثلاث حالات كل pixel بيوقع بالزبط مكان pixel ثاني. الـ OpenCV بس بينقل أرقام وما بيحسب إشي، فما بيضيع إشي. الأسماء بالكود هم cv2.ROTATE_90_CLOCKWISE و cv2.ROTATE_180 و cv2.ROTATE_90_COUNTERCLOCKWISE. هاي هي الدالة لما توصلك صورة من التلفون نايمة على جنبها.</p></div></aside>
+<aside class="notes" data-h="0b3d171f9b87"><div class="notes-en"><p>A rotation cuts corners, or makes black places. But one kind of turn has no such problem: a turn by exactly 90, 180 or 270 degrees. For these we use cv2.rotate, with no matrix.</p>
+<p>Look at the word OpenCV in each picture, and you see which way it turned. Now read the sizes below. The logo is 428 wide and 378 high. After a quarter turn it is 378 by 428. The two numbers changed places, so the frame turned with the picture, and no corner is cut. After a half turn the size is the same.</p>
+<p>Why is nothing lost? Because each pixel lands exactly on the place of another pixel. OpenCV only moves the numbers and mixes nothing.</p>
+<p>Think of a phone photo that arrives lying on its side. One quarter turn with cv2.rotate, and it stands again.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ rotation بيقصّ زوايا، أو بيعمل أماكن سودا. بس في نوع لفّ ما عنده هالمشكلة: لفّة بالزبط 90 أو 180 أو 270 درجة. لهدول بنستخدم cv2.rotate، بدون matrix.</p>
+<p>شوفوا كلمة OpenCV بكل صورة، وبتعرفوا لوين لفّت. هسا اقرؤوا الأحجام تحت. الشعار عرضه 428 وارتفاعه 378. بعد ربع لفّة صار 378 بـ 428. الرقمين بدّلوا مكان بعض، يعني الإطار لفّ مع الصورة، وما انقصّت ولا زاوية. وبعد نص لفّة الحجم نفسه.</p>
+<p>ليش ما بيضيع إشي؟ لأنه كل pixel بيوقع بالزبط مكان pixel ثاني. الـ OpenCV بس بينقل الأرقام، وما بيخلط إشي.</p>
+<p>تخيّلوا صورة من التلفون وصلت نايمة على جنبها. ربع لفّة بـ cv2.rotate، وبترجع واقفة.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="5">
   <h2>Many small rotations blur the photo; quarter turns do not</h2>
   <div class="figbox"><img src="images/small_turns.png" alt="Many small rotations blur the photo; quarter turns do not"></div>
-<aside class="notes" data-h="4336b508f3f9"><div class="notes-en"><p>Here is the proof that a quarter turn loses nothing, on the camel's head. All three pictures end at the same angle, because each one made a full circle or did not move.</p>
-<p>In the middle, four quarter turns with cv2.rotate bring the picture back to the start, and 0 pixels changed. On the right we also made a full circle, but in 24 small turns of 15 degrees with warpAffine. At such angles a pixel lands between the others, so OpenCV must mix neighbours each time. After 24 mixes 99% of the pixels are different, and the picture is blurred.</p>
-<p>This is the interpolation from part 4 again: a turn also invents pixels. So turn once, from the original photo, with the full angle, and not many times with small ones.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هون الإثبات إنه ربع اللفّة ما بتضيّع إشي، على راس الجمل. الثلاث صور بتخلّص بنفس الزاوية، لأنه كل وحدة يا لفّت دائرة كاملة يا ما تحرّكت.</p>
-<p>بالنص، أربع أرباع لفّة بـ cv2.rotate رجّعوا الصورة زي ما كانت، وتغيّر 0 pixel. وعاليمين كمان عملنا لفّة كاملة، بس بـ 24 لفّة صغيرة، كل وحدة 15 درجة، بـ warpAffine. بهيك زوايا الـ pixel بيوقع بين الثانيين، فـ OpenCV لازم يخلط الجيران كل مرة. بعد 24 خلطة 99% من الـ pixels تغيّروا، والصورة صارت مغبّشة.</p>
-<p>هاي نفسها الـ interpolation من الجزء 4: اللفّ كمان بيخترع pixels. يعني لفّوا مرة وحدة، من الصورة الأصلية، بالزاوية الكاملة، مش مرات كثير بزوايا صغيرة.</p></div></aside>
+  <p class="say" data-click="1">Both turned photos made a full circle. Every small turn mixes pixels again, so the photo gets softer.</p>
+<aside class="notes" data-h="ffa874ff9c9f"><div class="notes-en"><p>We said that a quarter turn loses nothing, and other turns must mix pixels. Here we test it on the camel's head.</p>
+<p>Look at the middle picture. We gave it four quarter turns with cv2.rotate, a full circle, so it is back at the start. How many pixels changed? 0. Now look on the right. It also made a full circle, but in 24 small turns of 15 degrees. 99% of its pixels changed, and it is blurred.</p>
+<p>Why? After a turn of 15 degrees, a pixel lands between the others. So OpenCV must mix neighbours to get a number, as it did when we made a photo larger. We did that 24 times, and each time the photo got a little softer.</p>
+<p>So turn the photo once, from the original, with the full angle. Do not add many small turns.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>حكينا إنه ربع اللفّة ما بتضيّع إشي، وإنه باقي اللفّات لازم تخلط pixels. هون بنجرّب هالإشي على راس الجمل.</p>
+<p>شوفوا الصورة اللي بالنص. لفّيناها أربع أرباع لفّة بـ cv2.rotate، يعني دائرة كاملة، فرجعت للبداية. كم pixel تغيّر؟ 0. هسا شوفوا عاليمين. هاي كمان لفّت دائرة كاملة، بس بـ 24 لفّة صغيرة، كل وحدة 15 درجة. تغيّر 99% من الـ pixels تبعتها، وصارت مغبّشة.</p>
+<p>ليش؟ بعد لفّة 15 درجة، الـ pixel بيوقع بين الباقيين. فالـ OpenCV لازم يخلط الجيران عشان يطلع رقم، زي ما عمل لما كبّرنا الصورة. عملنا هيك 24 مرة، وكل مرة الصورة نعمت كمان شوي.</p>
+<p>يعني لفّوا الصورة مرة وحدة، من الأصل، بالزاوية الكاملة. وما تجمعوا لفّات صغيرة كثير.</p></div></aside>
 </section>
 
 <section class="slide check" data-part="5">
@@ -1049,17 +1194,23 @@ body.big.dark .slide.film .frames video{border-radius:6px}
   <h2>Check: where does the pixel go?</h2>
   <p class="sub">Say your answer before the arrow.</p>
   <ol class="steps">
-    <li><span class="n">?</span><div><h3>M = [[1, 0, 10], [0, 1, -5]]: where does (50, 50) go?</h3><p data-click="1">(60, 45): 10 right, 5 up.</p></div></li>
-    <li><span class="n">?</span><div><h3>imutils.rotate(img, 45) lost the corners. Which call keeps them?</h3><p data-click="2">imutils.rotate_bound: the frame grows.</p></div></li>
+    <li><span class="n">?</span><div><h3>The matrix M is [[1, 0, 10], [0, 1, -5]]. Where does the pixel at x = 50, y = 50 go?</h3><p data-click="1">To x = 60, y = 45. tx = 10 moves it 10 right, and ty = -5 moves it 5 up.</p></div></li>
+    <li><span class="n">?</span><div><h3>imutils.rotate(img, 45) cuts off the corners of the photo. Which call keeps them?</h3><p data-click="2">imutils.rotate_bound: it makes the frame larger, so the whole photo fits.</p></div></li>
   </ol>
-<aside class="notes" data-h="50dcf69478fe"><div class="notes-en"><p>Two checks on the matrix.</p> <ol><li><b>M = [[1, 0, 10], [0, 1, -5]]: where does (50, 50) go?</b> (60, 45): 10 right, 5 up. The new x is 1 x 50 + 0 x 50 + 10 = 60; the new y is 0 x 50 + 1 x 50 + (-5) = 45. The 1s copy, the last column shifts, and a negative ty moves up.</li> <li><b>imutils.rotate(img, 45) lost the corners. Which call keeps them?</b> imutils.rotate_bound: it grows the canvas so the whole turned picture fits, instead of keeping the frame.</li></ol> <p>With both done in your head, the matrix is no longer a mystery, and chapter 5's augmentation will look familiar.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سؤالين check على الـ matrix.</p> <ol><li><b>M = [[1, 0, 10], [0, 1, -5]]: لوين بتروح (50, 50)؟</b> لـ (60, 45): يعني 10 يمين و 5 لفوق. الـ x الجديد 1 x 50 + 0 x 50 + 10 = 60؛ والـ y الجديد 0 x 50 + 1 x 50 + (-5) = 45. الـ 1 بينسخ، العمود الأخير بيزيح، والـ ty السالب بيطلّع لفوق.</li> <li><b>imutils.rotate(img, 45) ضيّع الزوايا. أي دالة بتحفظها؟</b> imutils.rotate_bound: بيكبّر اللوحة عشان الصورة الملفوفة كلها توسع، بدل ما يحافظ على الإطار.</li></ol> <p>إذا بتقدر تعمل الثنتين براسك، الـ matrix ما عادت لغز، والـ augmentation تبع الفصل 5 رح يبيّن مألوف.</p></div></aside>
+<aside class="notes" data-h="ee3d0563ebcc"><div class="notes-en"><p>We learned that a matrix moves every pixel. Here you do it for one pixel, without a computer.</p>
+<p>Look at the matrix in the first question. The last column holds 10 and -5. These are tx and ty. Start with x: 1 times 50, plus 0 times 50, plus 10, is 60. Then y: 0 times 50, plus 1 times 50, minus 5, is 45. Why does -5 move the pixel up and not down? Because y grows downwards in a picture, so a smaller y is higher.</p>
+<p>In the second question a rotation cuts the corners off. imutils.rotate keeps the old frame, and a turned photo needs more space. imutils.rotate_bound makes the frame larger, so nothing is lost.</p>
+<p>So read the last column first: it tells you how far, and in which direction.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>تعلّمنا إنه الـ matrix بتحرّك كل pixel. هون إنتوا بتعملوها لـ pixel واحد، بدون كمبيوتر.</p>
+<p>شوفوا الـ matrix بالسؤال الأول. آخر عمود فيه 10 و -5. هدول الـ tx والـ ty. ابدؤوا بالـ x: واحد ضرب 50، زائد 0 ضرب 50، زائد 10، بيطلع 60. بعدين الـ y: صفر ضرب 50، زائد 1 ضرب 50، ناقص 5، بيطلع 45. ليش الـ -5 بترفع الـ pixel ومش بتنزّله؟ لأنه الـ y بالصورة بيكبر لتحت، فالـ y الأصغر يعني أعلى.</p>
+<p>بالسؤال الثاني الدوران قصّ الزوايا. imutils.rotate بتخلّي الإطار القديم، والصورة لما تلفّ بدها مكان أكبر. imutils.rotate_bound بتكبّر الإطار، فما بيضيع إشي.</p>
+<p>يعني اقرؤوا آخر عمود أول: بيحكيلكم قديش وبأي اتجاه.</p></div></aside>
 </section>
 
 <section class="slide haspic divider" data-part="6">
   <figure class="ph side"><img data-photo="1" src="photos/eclipse.jpg" alt="the Moon covering the Sun" style="object-position:26% center"></figure><small class="cr">Solar eclipse, 2026: NASA, public domain</small>
   <p class="n">PART 6</p>
   <h2>Adding can overflow a byte; a mask keeps part of a photo</h2>
-  <p class="lead" data-click="1">Session 3: sums first, then masks.</p>
+  <p class="lead" data-click="1">Session 3. <b>Byte</b>: the space for one number, 0 to 255. <b>Overflow</b>: the sum is too big for it.</p>
   <div class="chips" data-click="2"><span>Add</span><span>and, or, xor, not</span><span>Mask</span></div>
 <aside class="notes" data-h="bb2104a1ee2f"><div class="notes-en"><p>In this photo the Moon stands in front of the Sun. It hides the bright disc, and only then we can see the soft light around it. The Moon works as a mask: it hides one part so that we can look at another.</p>
 <p>Part 6 is session 3, and it has two ideas. The first is adding a number to every pixel to make a photo lighter. This sounds easy, but a pixel cannot hold more than 255, and OpenCV and NumPy do different things at that limit.</p>
@@ -1071,39 +1222,48 @@ body.big.dark .slide.film .frames video{border-radius:6px}
 <section class="slide fig" data-part="6">
   <h2>Brightening is adding: cv2.add stops at 255, NumPy starts again at 0</h2>
   <div class="figbox"><img src="images/brighten.png" alt="Brightening is adding: cv2.add stops at 255, NumPy starts again at 0"></div>
-<aside class="notes" data-h="11eb8f6fd71f"><div class="notes-en"><p>To make a photo lighter we add a number to every pixel, here 100. But a pixel is one byte, and a byte ends at 255. So what happens to 200 + 100?</p>
+  <p class="say" data-click="1">The job: make the photo lighter by adding 100 to every number. Below: what a pixel of 200 becomes.<br><b>uint8</b>: the number type of a photo. One byte, so only 0 to 255.</p>
+<aside class="notes" data-h="45620337b389"><div class="notes-en"><p>To make a photo lighter we add a number to every pixel, here 100. But the type of a pixel is uint8, one byte, and a byte ends at 255. So what happens to 200 + 100?</p>
 <p>cv2.add stops at 255. In the middle photo the capybaras are lighter and the brightest parts are simply white. That is what we expect. NumPy does something else: after 255 it starts again from 0. So 200 + 100 becomes 44, a dark number, and that is why the bright grass turns dark and gets strange colours on the right.</p>
-<p>On this photo about a third of the numbers go past 255, so the damage is large. The rule is easy: to change the brightness of a photo, use cv2.add and cv2.subtract, not plus and minus. The session script 01_image_arithmetic.py adds the same 100.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>عشان نفتّح صورة بنجمع رقم على كل pixel، هون 100. بس الـ pixel هو byte واحد، والـ byte آخره 255. فشو بيصير بـ 200 + 100؟</p>
-<p>الـ cv2.add بيوقف عند 255. بالصورة اللي بالنص الـ capybaras أفتح، وأكثر الأماكن إضاءة صارت بيضا وبس. وهاد اللي بنتوقّعه. الـ NumPy بيعمل إشي ثاني: بعد الـ 255 بيرجع يبلّش من 0. يعني 200 + 100 بيصير 44، رقم غامق، وعشان هيك العشب الفاتح عاليمين صار غامق وألوانه غريبة.</p>
+<p>On this photo about a third of the numbers go past 255, so the damage is large. The rule is easy: to change the brightness of a photo, use cv2.add and cv2.subtract, not plus and minus. The session script 01_image_arithmetic.py adds the same 100.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>عشان نفتّح صورة بنجمع رقم على كل pixel، هون 100. بس نوع الـ pixel هو uint8، يعني byte واحد، والـ byte آخره 255. فشو بيصير بـ <bdi dir="ltr">200 + 100</bdi>؟</p>
+<p>الـ cv2.add بيوقف عند 255. بالصورة اللي بالنص الـ capybaras أفتح، وأكثر الأماكن إضاءة صارت بيضا وبس. وهاد اللي بنتوقّعه. الـ NumPy بيعمل إشي ثاني: بعد الـ 255 بيرجع يبلّش من 0. يعني <bdi dir="ltr">200 + 100</bdi> بيصير 44، رقم غامق، وعشان هيك العشب الفاتح عاليمين صار غامق وألوانه غريبة.</p>
 <p>بهالصورة تقريباً ثلث الأرقام بيعدّوا الـ 255، فالخراب كبير. القاعدة سهلة: عشان تغيّر إضاءة صورة، استخدم cv2.add و cv2.subtract، مش زائد وناقص. وسكربت الـ session، 01_image_arithmetic.py، بيجمع نفس الـ 100.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="6">
   <h2>The same sums typed: 255, 44 and 0</h2>
   <div class="figbox"><img src="images/sums.png" alt="The same sums typed: 255, 44 and 0"></div>
-  <p class="say" data-click="1"><b>Saturate</b>: stop at the end. <b>Wrap</b>: start again.</p>
-<aside class="notes" data-h="ce0550b73b09"><div class="notes-en"><p>Here are the same sums on a line from 0 to 255, the only numbers one byte can hold.</p>
-<p>In the first row we start at 200 and add 100. cv2.add walks to 255 and stops there. We say it saturates. In the second row NumPy walks past 255, comes in again at 0 and goes on: 300 − 256 = 44. We say it wraps around, like a car's distance counter that goes back to zero. In the third row cv2.subtract starts at 50, takes away 100 and stops at 0. NumPy would give 206 there, almost white.</p>
-<p>One detail for your own tests: write np.uint8([[200]]) with two pairs of brackets, as the session script does. With one pair, OpenCV reads it as a plain number and gives back 300.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي نفس الحسبات على خط من 0 لـ 255، وهدول الأرقام الوحيدة اللي بيوسعهم الـ byte.</p>
-<p>بالصف الأول بنبلّش من 200 وبنجمع 100. الـ cv2.add بيمشي لحد 255 وبيوقف هناك. بنحكي إنه بيعمل saturate. بالصف الثاني الـ NumPy بيعدّي الـ 255، وبيرجع يفوت من 0 وبيكمّل: 300 − 256 = 44. بنحكي إنه بيعمل wrap around، زي عدّاد الكيلومترات بالسيارة لما يرجع للصفر. بالصف الثالث cv2.subtract بيبلّش من 50، بيطرح 100، وبيوقف عند 0. الـ NumPy هناك كان بيعطي 206، تقريباً أبيض.</p>
-<p>تفصيل صغير لتجاربكم: اكتبوا np.uint8([[200]]) بقوسين جوّا قوسين، زي سكربت الـ session. بقوس واحد، OpenCV بيعتبره رقم عادي وبيرجّع 300.</p></div></aside>
+  <p class="say" data-click="1"><b>Saturate</b>: stop at the end. It is not the saturation of a colour. <b>Wrap</b>: start again.</p>
+<aside class="notes" data-h="86c4c6e1469d"><div class="notes-en"><p>On the photo we saw strange colours. Now we take single numbers and see where they come from. The line is all that one byte can hold: from 0 to 255.</p>
+<p>Look at the first row. cv2.add starts at 200 and wants to go 100 further. At 255 the line ends, so it stops there. This is called saturate. Second row, the same sum with NumPy. It also reaches the end, but it comes in again at 0 and goes on: 300 minus 256 is 44. This is called wrap around.</p>
+<p>Third row: what about taking away? cv2.subtract starts at 50 and takes away 100. It stops at the other end, at 0.</p>
+<p>Why is 44 so bad? Because 200 was a bright pixel, we wanted it brighter, and it became dark.</p>
+<p>So with photos use cv2.add and cv2.subtract. They stop at the end of the line.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>على الصورة شفنا ألوان غريبة. هسا بناخذ أرقام لحالها ونشوف من وين إجت. الخط هو كل اللي بيوسعه byte واحد: من 0 لـ 255.</p>
+<p>شوفوا الصف الأول. الـ cv2.add بيبلّش من 200 وبدّه يمشي كمان 100. عند 255 الخط بيخلص، فبيوقف هناك. هاد اسمه saturate، يعني وصل للحد ووقف. الصف الثاني، نفس الجمع بس مع NumPy. هو كمان بيوصل للآخر، بس بيرجع يفوت من 0 وبيكمّل: 300 ناقص 256 بيطلع 44. هاد اسمه wrap around، يعني لفّ ورجع من الأول.</p>
+<p>الصف الثالث: طيب والطرح؟ الـ cv2.subtract بيبلّش من 50 وبيطرح 100. بيوقف عند الطرف الثاني، عند 0.</p>
+<p>ليش الـ 44 مشكلة؟ لأنه الـ 200 كان pixel فاتح، وبدنا إياه أفتح، فصار غامق.</p>
+<p>يعني مع الصور استخدموا cv2.add و cv2.subtract. هدول بيوقفوا عند آخر الخط.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="6">
   <h2>Past 255, cv2.add stays white; NumPy starts again, like a car's counter</h2>
   <div class="figbox"><img src="images/wrap.png" alt="Past 255, cv2.add stays white; NumPy starts again, like a car&#x27;s counter"></div>
-  <p class="say" data-click="1">From 156 up, the two answers differ. Photo: Hellbus, public domain.</p>
-<aside class="notes" data-h="48ebdc78774a"><div class="notes-en"><p>The chart shows every possible pixel at once. Along the bottom is the value before, from 0 to 255. The height is the value after we add 100.</p>
-<p>Up to 155 there is one dark line: both tools give the same answer, because 155 + 100 = 255 still fits in a byte. After that they split. The green line, cv2.add, stays at 255: a bright pixel becomes white and stays white. The red line, NumPy, falls to 0 at 156 and climbs again, up to 99. So the brightest parts of a photo become the darkest.</p>
-<p>The photo shows the same thing in an old car. All the wheels stand at 9, the car goes one step more, and every wheel turns to 0. The counter has no place for a larger number, and neither has a byte. When you see strange dark or coloured spots in a bright sky, look for a + on a uint8 array.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الرسمة بتورجي كل الـ pixels الممكنة مرة وحدة. على الخط اللي تحت القيمة قبل، من 0 لـ 255. والارتفاع هو القيمة بعد ما جمعنا 100.</p>
-<p>لحد 155 في خط غامق واحد: الثنين بيعطوا نفس الجواب، لأنه 155 + 100 = 255 لسا بيوسعها الـ byte. بعدها بيفترقوا. الخط الأخضر، cv2.add، بيضل عند 255: الـ pixel الفاتح بيصير أبيض وبيضل أبيض. والخط الأحمر، NumPy، بيوقع لـ 0 عند 156 وبيرجع يطلع لحد 99. يعني أفتح مناطق بالصورة بتصير أغمق مناطق.</p>
-<p>والصورة الحقيقية بتورجي نفس الإشي بسيارة قديمة. كل العجلات واقفة على 9، السيارة بتمشي كمان خطوة، وكل العجلات بترجع لـ 0. العدّاد ما عنده مكان لرقم أكبر، ولا الـ byte. إذا شفتوا بقع غامقة أو ملوّنة غريبة بسما فاتحة، دوّروا على + فوق array نوعها uint8.</p></div></aside>
+  <p class="say" data-click="1">We add 100 to every possible pixel. Orange: a pixel of 200 becomes 255 with cv2.add, and 44 with NumPy.<br>Up to 155 the two answers are the same; from 156 they differ. Photo: Hellbus, public domain.</p>
+<aside class="notes" data-h="1b7d97578bf9"><div class="notes-en"><p>We added 100 to one pixel, 200. This chart does it for every possible pixel, from 0 to 255.</p>
+<p>Look at the orange line first. Go to 200 at the bottom, the pixel before. Now go up. The green line says 255: that is cv2.add. The red line says 44: that is NumPy.</p>
+<p>Now try 100. There is only one line, and both give 200. So where does the trouble start? At 156. Why there? Because 156 plus 100 is 256, and a byte has no place for it. cv2.add stops at 255, and NumPy starts again at 0.</p>
+<p>The photo shows the same in an old car. All the wheels stand at 9, the car goes a bit more, and they all turn to 0.</p>
+<p>So if a bright sky gets strange dark spots, look for a plus on a uint8 photo.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>قبل شوي جمعنا 100 على pixel واحد، 200. هالرسم بيعمل نفس الإشي لكل pixel ممكن، من 0 لـ 255.</p>
+<p>شوفوا أول الخط البرتقالي. روحوا تحت على 200، هاد الـ pixel قبل. هسا اطلعوا لفوق. الخط الأخضر عند 255: هاد cv2.add. والخط الأحمر عند 44: هاد NumPy.</p>
+<p>هسا جرّبوا 100. في خط واحد بس، والثنين بيعطوا 200. طيب وين بتبلّش المشكلة؟ عند 156. ليش هناك؟ لأنه 156 زائد 100 بيطلع 256، والـ byte ما فيه مكان إله. cv2.add بيوقف عند 255، و NumPy بيرجع يبلّش من 0.</p>
+<p>الصورة بتفرجينا نفس الإشي بسيارة قديمة. كل الأرقام 9، السيارة بتمشي كمان شوي، وكلهم بيصيروا 0.</p>
+<p>يعني إذا طلع بسما فاتحة بقع غامقة غريبة، دوّروا على إشارة زائد على صورة uint8.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="6">
   <h2>and, or, xor, not: four ways to combine two regions</h2>
   <div class="figbox"><img src="images/venn.png" alt="and, or, xor, not: four ways to combine two regions"></div>
-  <p class="say" data-click="1">Red is the answer. Diagrams: Wikimedia Commons, public domain.</p>
+  <p class="say" data-click="1">a and b are two regions. Red is what we keep. Diagrams: Wikimedia Commons, public domain.</p>
 <aside class="notes" data-h="9883ead7055e"><div class="notes-en"><p>Before we use these four words on pictures, here is what they mean. You may know these circles from school: they are Venn diagrams. a and b are two regions, and red is the answer.</p>
 <p>a and b is only the middle, the part that is in both circles. a or b is everything that is in at least one of them. a xor b is in exactly one: the two sides without the middle. xor is short for exclusive or, as in tea or coffee, but not both. not a needs only one region: it is everything outside a, and that includes a part of b.</p>
 <p>In OpenCV a region is a black-and-white picture: white means inside, black means outside. So each of the four calls asks one small question at every pixel, and the answer is again white or black. Any two shapes will do, for example a square and a circle.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>قبل ما نستخدم هالأربع كلمات على الصور، خلّونا نشوف شو معناهم. يمكن بتعرفوا هالدوائر من المدرسة: اسمهم Venn diagrams. الـ a والـ b منطقتين، والأحمر هو الجواب.</p>
@@ -1112,34 +1272,59 @@ body.big.dark .slide.film .frames video{border-radius:6px}
 </section>
 
 <section class="slide fig" data-part="6">
-  <h2>and, or, xor, not combine black-and-white pictures one pixel at a time</h2>
+  <h2>and, or, xor, not combine <span style='white-space:nowrap'>black-and-white</span> pictures one pixel at a time</h2>
   <div class="figbox"><img src="images/bitwise.png" alt="and, or, xor, not combine black-and-white pictures one pixel at a time"></div>
-<aside class="notes" data-h="7baf3d05c1ec"><div class="notes-en"><p>Now we work with pictures that are only black and white. On the left are two of them: a is a rectangle, b is a circle. Each call looks at the same pixel in both pictures and decides: white or black.</p>
-<p>and gives white only where both are white, so we keep the part they share. or gives white where at least one is white, so we join the two shapes. xor gives white where exactly one of them is white; here only thin corners stay. not takes one picture and swaps black and white.</p>
-<p>The names in OpenCV are cv2.bitwise_and, bitwise_or, bitwise_xor and bitwise_not. The word bitwise means that the computer decides for every pixel alone, without looking at its neighbours. The shapes come from the script 02_bitwise_masking.py. Soon they will decide which part of a photo we keep.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هلأ بنشتغل على صور فيها بس أبيض وأسود. عاليسار في ثنتين: a مستطيل، و b دائرة. كل دالة بتتطلّع على نفس الـ pixel بالصورتين وبتقرّر: أبيض ولا أسود.</p>
-<p>الـ and بيعطي أبيض بس وين الثنين أبيض، يعني بنخلّي الجزء المشترك. الـ or بيعطي أبيض وين على الأقل واحد أبيض، يعني بنجمع الشكلين. الـ xor بيعطي أبيض وين واحد منهم بالزبط أبيض؛ هون بس زوايا رفيعة بتضل. والـ not بياخذ صورة وحدة وبيبدّل الأسود بالأبيض.</p>
-<p>أساميهم بـ OpenCV: cv2.bitwise_and و bitwise_or و bitwise_xor و bitwise_not. كلمة bitwise معناها إنه الكمبيوتر بيقرّر لكل pixel لحاله، بدون ما يتطلّع على جيرانه. الأشكال من السكربت 02_bitwise_masking.py. وبعد شوي هم اللي رح يقرّروا أي جزء من الصورة بنخلّي.</p></div></aside>
+  <p class="say" data-click="1">Orange ring: the same pixel in every picture. It is white in a and black in b.<br><code>cv2.bitwise_and</code>, <code>bitwise_or</code>, <code>bitwise_xor</code>, <code>bitwise_not</code></p>
+<aside class="notes" data-h="989013ffab03"><div class="notes-en"><p>We know what and, or, xor and not mean for two circles. Now we do the same with two black and white pictures: a, a rectangle, and b, a circle.</p>
+<p>Look at the orange ring. It marks the same pixel in all six pictures. In a this pixel is white. In b it is black.</p>
+<p>Now ask each call about this one pixel. and wants both to be white. One is black, so the answer is black. or wants at least one white: the answer is white. xor wants exactly one white: white again. not b looks only at b and turns black into white.</p>
+<p>What happens to the other pixels? The same question, one pixel after another, and nobody looks at the neighbours.</p>
+<p>So and keeps the shared part, or joins, xor drops the shared part, and not turns it around.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بنعرف شو معنى and و or و xor و not على دائرتين. هسا بنعمل نفس الإشي مع صورتين أبيض وأسود: a مستطيل، و b دائرة.</p>
+<p>شوفوا الحلقة البرتقالية. هي على نفس الـ pixel بالست صور. بـ a هالـ pixel أبيض، وبـ b أسود.</p>
+<p>هسا اسألوا كل call عن هالـ pixel. الـ and بدها الثنين بيض. في واحد أسود، فالجواب أسود. الـ or بدها على الأقل واحد أبيض: الجواب أبيض. الـ xor بدها واحد بس أبيض: كمان أبيض. والـ not b بتطّلع بس على b وبتقلب الأسود أبيض.</p>
+<p>وشو بيصير بباقي الـ pixels؟ نفس السؤال، pixel ورا pixel، وما حدا بيطّلع على الجيران.</p>
+<p>يعني الـ and بتخلّي المشترك، والـ or بتجمع، والـ xor بتشيل المشترك، والـ not بتقلب.</p></div></aside>
+</section>
+
+<section class="slide fig" data-part="6">
+  <h2>A mask moves a camel from the desert to a lake</h2>
+  <div class="figbox"><img src="images/side_camel_moves.png" alt="A mask moves a camel from the desert to a lake"></div>
+  <p class="say" data-click="1">White: take the camel's pixels. Black: take the lake's. This mask is given; chapter 4 makes one.<br>Camel: V. Argenberg, CC BY 4.0, changed by us. Lake: GlacierNPS, public domain</p>
+<aside class="notes" data-h="3394837811a9"><div class="notes-en"><p>We combined black and white pictures. What can we do with a real photo? We can take the camel out of the desert.</p>
+<p>Start with the mask in the middle. It is as big as the photo. White says keep this pixel, black says do not. Here the white is exactly the camel, 13% of the picture.</p>
+<p>Now three calls. bitwise_and with the mask keeps the camel and makes the rest black. bitwise_and with bitwise_not of the mask keeps the lake, with a black hole where the camel will stand. Then cv2.add puts the two together. Why does adding work? Because in each place one of the two pictures is 0.</p>
+<p>Look at the feet: the camel stands on the water, and it has no shadow. The mask moves only the pixels we marked.</p>
+<p>This mask was made before the lesson. In chapter 4 the photo makes its own.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>ركّبنا صور أبيض وأسود مع بعض. شو بنقدر نعمل مع صورة حقيقية؟ بنقدر نطلّع الجمل من الصحرا.</p>
+<p>ابدؤوا بالـ mask اللي بالنص. حجمها قد الصورة. الأبيض بيحكي خلّي هالـ pixel، والأسود بيحكي لأ. هون الأبيض هو بالزبط الجمل، 13% من الصورة.</p>
+<p>هسا ثلاث دوال. bitwise_and مع الـ mask بتخلّي الجمل وبتعمل الباقي أسود. و bitwise_and مع bitwise_not للـ mask بتخلّي البحيرة، وفيها فراغ أسود مكان الجمل. وبعدين cv2.add بتجمع الثنتين. ليش الجمع بيزبط؟ لأنه بكل مكان وحدة من الصورتين 0.</p>
+<p>شوفوا الرجلين: الجمل واقف على المي، وما إله ظل. الـ mask بتنقل بس الـ pixels اللي علّمنا عليها.</p>
+<p>هالـ mask انعملت قبل الدرس. بالفصل 4 الصورة بتعمل الـ mask لحالها.</p></div></aside>
 </section>
 
 <section class="slide sequence film" data-part="6">
   <h2>A mask is a stencil: white keeps, black hides</h2>
 <div class="frames"><div class="slot3d" style="--ar:700/376;--arn:1.86170"><video src="images/mask.mp4" poster="images/mask_poster.png" muted playsinline preload="auto" aria-label="A mask is a stencil: white keeps, black hides"></video></div></div><ol class="filmsteps"><li data-frame="0" data-t="1.100" title="The mask has the photo&#x27;s height and width. Black hides, so nothing is kept yet."><b>01</b>Start all black</li><li data-frame="1" data-t="3.100" title="A white circle where we want to keep the photo."><b>02</b>Draw it white</li><li data-frame="2" data-t="5.100" title="bitwise_and with a mask keeps the photo under the white and blackens the rest."><b>03</b>Keep under the white</li><li data-frame="3" data-t="8.433" title="The kept part follows the white. This circle keeps 1 coin of 24."><b>04</b>Move the circle</li></ol><p class="filmcap" aria-live="polite">The mask has the photo's height and width. Black hides, so nothing is kept yet.</p>
-<aside class="notes" data-h="4f60129c4b82"><div class="notes-en"><p>A mask is a second picture, as big as the photo, that says which pixels we keep. White means keep, black means hide.</p>
+  <p class="say"><b>Mask</b> (<span dir='rtl'>قناع</span>): a black-and-white picture. <b>Stencil</b>: a sheet with a hole; paint passes only there.</p>
+<aside class="notes" data-h="78759eb5d414"><div class="notes-en"><p>The mask of the camel was given to us. Now we draw one ourselves. The rule is the same: white means keep, black means hide.</p>
 <p>We start with a picture that is all black, made with np.zeros. Then we draw a white circle on it with cv2.circle; the -1 fills the circle. Then cv2.bitwise_and(image, image, mask=mask) does the work: under the white we see the photo, and everything else turns black. When the circle moves to another coin, the kept part moves with it.</p>
-<p>Why do we write image twice? The call combines two pictures, and here both are the same photo, so nothing changes except where the mask hides it. A stencil on a wall works in the same way: the paint passes only through the holes. The session script uses a rectangle as its mask.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ mask هو صورة ثانية، بنفس حجم الصورة، بتحكي أي pixels بنخلّي. الأبيض يعني خلّي، والأسود يعني خبّي.</p>
-<p>بنبلّش بصورة كلها سودا، معمولة بـ np.zeros. بعدين بنرسم عليها دائرة بيضا بـ cv2.circle؛ والـ -1 بيعبّي الدائرة. وبعدين cv2.bitwise_and(image, image, mask=mask) بتعمل الشغل: تحت الأبيض بنشوف الصورة، وكل إشي ثاني بيصير أسود. ولما الدائرة تتحرّك لقطعة ثانية، الجزء اللي بيضل بيتحرّك معها.</p>
+<p>Why do we write image twice? The call combines two pictures, and here both are the same photo, so nothing changes except where the mask hides it. A stencil on a wall works in the same way: the paint passes only through the holes. The session script uses a rectangle as its mask.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>الـ mask تبعت الجمل أخذناها جاهزة. هسا بنرسم وحدة بإيدنا. والقاعدة نفسها: الأبيض يعني خلّي، والأسود يعني خبّي.</p>
+<p>بنبلّش بصورة كلها سودا، معمولة بـ np.zeros. بعدين بنرسم عليها دائرة بيضا بـ cv2.circle؛ والـ -1 بيعبّي الدائرة. وبعدين <bdi dir="ltr">cv2.bitwise_and(image, image, mask=mask)</bdi> بتعمل الشغل: تحت الأبيض بنشوف الصورة، وكل إشي ثاني بيصير أسود. ولما الدائرة تتحرّك لقطعة ثانية، الجزء اللي بيضل بيتحرّك معها.</p>
 <p>ليش بنكتب image مرتين؟ لأنه الدالة بتركّب صورتين، وهون الثنتين نفس الصورة، فما بيتغيّر إشي إلا وين الـ mask بيخبّي. الاستنسل عالحيط بيشتغل نفس الإشي: الدهان بيمرق بس من الفتحات. وسكربت الـ session بيستخدم مستطيل كـ mask.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="6">
-  <h2>One use each: keep a region, join two, drop the overlap, keep the rest</h2>
+  <h2>One use each: keep a region, <span style='white-space:nowrap'>join two,</span> drop the overlap, keep the rest</h2>
   <div class="figbox"><img src="images/uses.png" alt="One use each: keep a region, join two, drop the overlap, keep the rest"></div>
-  <p class="say" data-click="1">c is the circle, r the rectangle.</p>
-<aside class="notes" data-h="1025318dd447"><div class="notes-en"><p>Now the four calls get a job. The mask is on top, and what it keeps from the photo is below. c is a circle around the camel's head, and r is a rectangle around its body.</p>
-<p>With c alone we keep one region, the head. or joins the two regions, so we keep head and body together. This is useful when a program finds one object in two pieces. xor drops the part that both masks share, so the overlap turns black; it shows where two masks do not agree. not turns the mask around and keeps everything except the head, for example to work on the background.</p>
-<p>In every column the last step is the same call, cv2.bitwise_and(image, image, mask=...). Only the mask changes. Chapter 4 makes masks from the photo itself and then combines them with these same calls.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هلأ الأربع دوال صار إلهم شغل. الـ mask فوق، واللي بيخلّيه من الصورة تحت. c هي دائرة حوالين راس الجمل، و r مستطيل حوالين جسمه.</p>
-<p>مع c لحالها بنخلّي منطقة وحدة، الراس. الـ or بيجمع المنطقتين، فبنخلّي الراس والجسم مع بعض. وهاد بيفيد لما البرنامج يلاقي نفس الإشي على قطعتين. الـ xor بيشيل الجزء المشترك بين الـ masks، فالتقاطع بيصير أسود؛ وبيورجي وين الـ masks مش متفقين. والـ not بيقلب الـ mask وبيخلّي كل إشي إلا الراس، مثلاً عشان نشتغل على الخلفية.</p>
-<p>بكل عمود آخر خطوة هي نفس الدالة، cv2.bitwise_and(image, image, mask=...). بس الـ mask بيتغيّر. والفصل 4 بيعمل masks من الصورة نفسها وبعدين بيركّبهم بنفس هالدوال.</p></div></aside>
+  <p class="say" data-click="1">Top: the mask. Below: what it keeps from the photo. c is the circle, r the rectangle.</p>
+<aside class="notes" data-h="a462073350d7"><div class="notes-en"><p>We have a mask, and we have or, xor and not. What are they good for? Here each one gets a small job on the camel.</p>
+<p>Look at the masks on top. c is a circle on the head, and r is a rectangle on the body. Below each mask is what it keeps. With c alone we keep the head. With or we join c and r, so head and body stay together.</p>
+<p>Now xor. Why is there a black piece on the neck? Because the circle and the rectangle both cover it, and xor drops what they share. And not turns the mask around: everything stays, and only the head goes.</p>
+<p>In all four pictures the last call is the same, cv2.bitwise_and with mask=. Only the mask is different.</p>
+<p>So first build the mask that you need, then put it on the photo.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>معنا mask، ومعنا or و xor و not. طيب لشو بنستخدمهم؟ هون كل وحدة إلها شغلة صغيرة على الجمل.</p>
+<p>شوفوا الـ masks اللي فوق. الـ c دائرة على الراس، والـ r مستطيل على الجسم. وتحت كل mask اللي بتخلّيه من الصورة. مع c لحالها بيضل الراس. مع or بنجمع c و r، فبيضل الراس والجسم مع بعض.</p>
+<p>هسا الـ xor. ليش في بقعة سودا عند الرقبة؟ لأنه الدائرة والمستطيل الثنين بيغطّوها، والـ xor بتشيل المشترك. والـ not بتقلب الـ mask: كل إشي بيضل، وبس الراس بيروح.</p>
+<p>بالأربع صور آخر دالة هي نفسها، cv2.bitwise_and مع mask=. بس الـ mask بتختلف.</p>
+<p>يعني أول ابنوا الـ mask اللي بدكم إياها، وبعدين حطّوها على الصورة.</p></div></aside>
 </section>
 
 <section class="slide check" data-part="6">
@@ -1147,26 +1332,31 @@ body.big.dark .slide.film .frames video{border-radius:6px}
   <h2>Check: saturate or wrap, keep or hide?</h2>
   <p class="sub">Say your answer before the arrow.</p>
   <ol class="steps">
-    <li><span class="n">?</span><div><h3>250 + 10 in cv2.add? And in NumPy's uint8?</h3><p data-click="1">255 and 4: OpenCV stops, NumPy wraps.</p></div></li>
-    <li><span class="n">?</span><div><h3>A white circle as the mask: what is a pixel outside it?</h3><p data-click="2">0, black: the mask hides it.</p></div></li>
+    <li><span class="n">?</span><div><h3>A pixel is 250 and we add 10. What does cv2.add give, and what does NumPy give?</h3><p data-click="1">cv2.add gives 255: it stops there. NumPy gives 4: after 255 it starts again at 0.</p></div></li>
+    <li><span class="n">?</span><div><h3>The mask is black with one white circle. What happens to the photo outside the circle?</h3><p data-click="2">It turns black, 0. The mask keeps the photo only under the white.</p></div></li>
   </ol>
-<aside class="notes" data-h="3a2fe48d9e3b"><div class="notes-en"><p>Two questions about session 3.</p>
-<p>250 + 10 is 260, and that is more than one byte can hold. cv2.add stops at the top, so it gives 255. NumPy starts again from 0: 260 − 256 = 4, almost black. This is why we use cv2.add when we make a photo lighter.</p>
-<p>The second question is about the mask. Outside the white circle the mask is 0, so bitwise_and keeps nothing there, and the pixel becomes 0, black. Inside the circle the photo stays exactly as it was.</p>
-<p>Session 3 has one more script, 03_splitting_merging_channels.py. It splits a photo into blue, green and red and joins them again. Chapter 2 already taught that, so here it is only practice.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سؤالين عن الـ session 3.</p>
-<p>250 + 10 بيساوي 260، وهاد أكثر من اللي بيوسعه byte واحد. الـ cv2.add بيوقف عند السقف، فبيعطي 255. والـ NumPy بيرجع يبلّش من 0: يعني 260 − 256 = 4، تقريباً أسود. عشان هيك بنستخدم cv2.add لما نفتّح صورة.</p>
-<p>السؤال الثاني عن الـ mask. برّا الدائرة البيضا الـ mask قيمته 0، فـ bitwise_and ما بتخلّي إشي هناك، والـ pixel بيصير 0، أسود. وجوّا الدائرة الصورة بتضل زي ما كانت بالزبط.</p>
-<p>بالـ session 3 في كمان سكربت، 03_splitting_merging_channels.py. بيفصل الصورة لأزرق وأخضر وأحمر وبيرجّع يجمعهم. الفصل 2 علّمنا هالإشي، فهون هو بس تدريب.</p></div></aside>
+<aside class="notes" data-h="04de4a7708a0"><div class="notes-en"><p>Two questions about part 6, one about adding and one about the mask.</p>
+<p>The first one: a pixel is 250 and we add 10. The sum is 260, but a byte ends at 255. What does cv2.add give? 255, because it stops there: white. And NumPy? It starts again at 0: 260 minus 256 is 4, almost black. So the same sum gives white or black, and it depends only on which one you use.</p>
+<p>The second one: the mask is black, with one white circle. What happens to the photo outside the circle? It becomes black, 0, because there the mask says hide. Inside the circle the photo stays as it was.</p>
+<p>So remember: cv2.add stops at 255, and a mask keeps only what is under the white.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>سؤالين عن الجزء 6، واحد عن الجمع وواحد عن الـ mask.</p>
+<p>الأول: pixel قيمته 250 وبنجمع عليه 10. المجموع 260، بس الـ byte بيخلص عند 255. شو بيعطي cv2.add؟ 255، لأنه بيوقف هناك: أبيض. والـ NumPy؟ بيرجع يبلّش من 0: 260 ناقص 256 بيطلع 4، تقريباً أسود. يعني نفس الجمع بيعطي أبيض أو أسود، وبيعتمد بس أي واحد استخدمتوا.</p>
+<p>الثاني: الـ mask سودا، وفيها دائرة بيضا وحدة. شو بيصير بالصورة برّا الدائرة؟ بتصير سودا، 0، لأنه هناك الـ mask بتحكي خبّي. وجوّا الدائرة الصورة بتضل زي ما كانت.</p>
+<p>يعني تذكّروا: cv2.add بيوقف عند 255، والـ mask بتخلّي بس اللي تحت الأبيض.</p></div></aside>
 </section>
 
 <section class="slide fig" data-part="6">
   <h2>A typed circle keeps 1 coin of 24; chapter 4 lets the picture draw the mask</h2>
   <div class="figbox"><img src="images/hand.png" alt="A typed circle keeps 1 coin of 24; chapter 4 lets the picture draw the mask"></div>
-<aside class="notes" data-h="fef0b05e7530"><div class="notes-en"><p>This is the problem that chapter 3 leaves open. On the left is the photo with its 24 coins. In the middle is what our typed mask keeps: one circle, with its centre at (44, 54) and a radius of 27, so 1 coin of 24. For the others we would need 23 more circles, and new ones for every new photo.</p>
-<p>On the right is a mask that nobody drew. Chapter 4 makes it from the photo: it blurs the photo a little and then asks every pixel one question, are you brighter than the area around you? Yes becomes white and no becomes black. All 24 coins appear.</p>
-<p>But it is not perfect. The 5 orange spots are white areas that are not coins, so a count now gives 29. Chapter 4 cleans the mask, and 4 small ones go. The fifth is table beside the photo's black corner: next to black it looks bright. It stays, and a rule about size leaves it out: 24.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هاي المشكلة اللي بيتركها الفصل 3 مفتوحة. عاليسار الصورة وفيها 24 قطعة. وبالنص اللي بيخلّيه الـ mask اللي كتبناه: دائرة وحدة، مركزها (44, 54) ونص قطرها 27، يعني قطعة 1 من 24. وللباقي بدنا كمان 23 دائرة، ودوائر جديدة لكل صورة جديدة.</p>
-<p>وعاليمين mask ما حدا رسمه. الفصل 4 بيعمله من الصورة: بيعمل blur خفيف وبعدين بيسأل كل pixel سؤال واحد، إنت أفتح من المنطقة اللي حواليك؟ آه بيصير أبيض، ولأ بيصير أسود. والـ 24 قطعة كلهم بيبيّنوا.</p>
-<p>بس مش كامل. الـ 5 بقع البرتقالية هم مناطق بيضا مش قطع، فإذا عدّينا هلأ بيطلع 29. الفصل 4 بينظّف الـ mask، والـ 4 الصغار بيروحوا. الخامسة حتّة طاولة جنب الزاوية السودا تبعت الصورة: جنب الأسود، الطاولة العادية بتبيّن فاتحة. هاي بتضل، وقاعدة عن الحجم بتطلّعها من العدّ: 24.</p></div></aside>
+  <p class="say" data-click="1">The job: a mask that is white on every coin. Orange: white spots that are not coins.</p>
+<aside class="notes" data-h="30abc63076d8"><div class="notes-en"><p>We can keep one coin with a circle that we typed. But there are 24. Do we type 24 circles, and new ones for every photo?</p>
+<p>Look at the picture in the middle: our circle keeps 1 coin of 24. Now look on the right. Nobody drew this mask. It comes from the photo itself, and all 24 coins are white.</p>
+<p>How? Chapter 4 asks every pixel one question: are you brighter than the area around you? A coin is brighter than the table, so it becomes white.</p>
+<p>Is it perfect? Not yet. The orange spots are white too, but they are not coins. There are 5 of them, so if we count now, we get 29. Chapter 4 cleans the mask and leaves out what is too small, and then the count is 24.</p>
+<p>So a typed mask fits one photo. This way works for the next photo too.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>بنقدر نخلّي قطعة وحدة بدائرة كتبناها بإيدنا. بس في 24 قطعة. بنكتب 24 دائرة، وغيرهم لكل صورة جديدة؟</p>
+<p>شوفوا الصورة اللي بالنص: الدائرة تبعتنا بتخلّي قطعة وحدة من 24. هسا شوفوا عاليمين. هالـ mask ما حدا رسمها. طلعت من الصورة نفسها، والـ 24 قطعة كلهم بيض.</p>
+<p>كيف؟ الفصل 4 بيسأل كل pixel سؤال واحد: إنت أفتح من المنطقة اللي حواليك؟ القطعة أفتح من الطاولة، فبتصير بيضا.</p>
+<p>كاملة؟ لسا لأ. البقع البرتقالية كمان بيضا، بس هي مش قطع. عددها 5، فإذا عدّينا هسا بيطلع 29. الفصل 4 بينظّف الـ mask وبيترك برّا اللي أصغر من اللازم، وبعدها العدد 24.</p>
+<p>يعني الـ mask اللي بنكتبها بإيدنا بتزبط لصورة وحدة. وهالطريقة بتزبط كمان للصورة الجاي.</p></div></aside>
 </section>
 
 <section class="slide" data-part="6">
@@ -1180,11 +1370,11 @@ body.big.dark .slide.film .frames video{border-radius:6px}
     </ol>
     <figure class="apic"><img src="images/closing.png" alt=""></figure>
   </div>
-<aside class="notes" data-h="430b5a66d207"><div class="notes-en"><p>We can now change a photo in every basic way: read it, draw on it, cut it, move it, and keep one part of it. Each of these is one OpenCV call, and you have seen every one run on a real photo.</p>
+<aside class="notes" data-h="f891b7ad1b45"><div class="notes-en"><p>We can now change a photo in every basic way: read it, draw on it, cut it, move it, and keep one part of it. Each of these is one OpenCV call, and you have seen every one run on a real photo.</p>
 <p>One thing is still missing. The computer does not know where the coins are. We typed the circle, and it lit only 1 coin of 24, as the picture shows.</p>
-<p>Chapter 4 fixes that. Blur, threshold and opening let the photo make its own mask, and then we count. To practise, open tasks/chapter_3. Task 1 goes through the calls in the session order, task 2 is about masks and a watermark, task 3 draws a labelled scene, and task 4 makes the swapped x and y mistake on purpose. The notebook has every step of today with its output.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هلأ بنقدر نغيّر الصورة بكل الطرق الأساسية: نقرأها، نرسم عليها، نقصّها، نحرّكها، ونخلّي جزء واحد منها. كل وحدة من هدول دالة وحدة بـ OpenCV، وشفتوهم كلهم شغّالين على صورة حقيقية.</p>
+<p>Chapter 4 fixes that. Blur, threshold and opening let the photo make its own mask, and then we count. To practise, open tasks/chapter_3. Task 1 goes through the calls in the session order. Task 2 is about masks and a watermark. Task 3 draws a scene with names on it. Task 4 makes the swapped x and y mistake on purpose. The notebook runs the main calls of today, with their output.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>هسا بنقدر نغيّر الصورة بكل الطرق الأساسية: نقرأها، نرسم عليها، نقصّها، نحرّكها، ونخلّي جزء واحد منها. كل وحدة من هدول دالة وحدة بـ OpenCV، وشفتوهم كلهم شغّالين على صورة حقيقية.</p>
 <p>بس في إشي لسا ناقص. الكمبيوتر ما بيعرف وين القطع. إحنا كتبنا الدائرة، وضوّت بس قطعة 1 من 24، زي ما بتورجي الصورة.</p>
-<p>الفصل 4 بيحلّ هالإشي. الـ blur والـ threshold والـ opening بيخلّوا الصورة تعمل الـ mask لحالها، وبعدين بنعدّ. للتدريب افتحوا tasks/chapter_3. الـ task 1 بيمشي على الدوال بترتيب الـ sessions، والـ task 2 عن الـ masks والـ watermark، والـ task 3 بيرسم مشهد عليه أسامي، والـ task 4 بيعمل غلطة قلب الـ x والـ y بالقصد. والـ notebook فيه كل خطوات اليوم مع نتائجها.</p></div></aside>
+<p>الفصل 4 بيحلّ هالإشي. الـ blur والـ threshold والـ opening بيخلّوا الصورة تعمل الـ mask لحالها، وبعدين بنعدّ. للتدريب افتحوا tasks/chapter_3. الـ task 1 بيمشي على الدوال بترتيب الـ sessions. الـ task 2 عن الـ masks والـ watermark. الـ task 3 بيرسم مشهد عليه أسامي. والـ task 4 بيعمل غلطة قلب الـ x والـ y بالقصد. والـ notebook بيشغّل أهم دوال اليوم مع نتائجها.</p></div></aside>
 </section>
 
 <section class="slide cheatsheet" data-part="6">
@@ -1231,8 +1421,6 @@ body.big.dark .slide.film .frames video{border-radius:6px}
 <tr><td>g</td><td>see every slide at once</td></tr>
 <tr><td>f</td><td>fullscreen</td></tr>
 <tr><td>p</td><td>print, one slide per page</td></tr>
-<tr class="gap"><td>m</td><td>stop / start the motion (or the button, bottom left)</td></tr>
-<tr><td>r</td><td>replay this slide's animation</td></tr>
 <tr class="gap"><td>d</td><td>draw on the slide (again, or Esc, to stop)</td></tr>
 <tr><td>b</td><td>blank whiteboard over this slide</td></tr>
 <tr><td>1 &ndash; 5</td><td>while drawing: pick a colour</td></tr>
@@ -1496,6 +1684,17 @@ function fit() {
 addEventListener('resize', fit);
 fit();
 
+/* print: a page cannot play, so each film has a still of its last picture, and prints its last caption with it */
+document.querySelectorAll('.film video[poster]').forEach(v => {
+  const p = new Image(); p.className = 'still'; p.alt = ''; p.src = v.poster; v.after(p);
+});
+addEventListener('beforeprint', () => slides.forEach(s => {
+  s.classList.add('on');
+  const cap = s.querySelector('.filmcap'), chips = s.querySelectorAll('.filmsteps [data-frame]');
+  if (cap && chips.length) cap.textContent = chips[chips.length - 1].title;
+}));
+addEventListener('afterprint', () => { slides.forEach((s, k) => s.classList.toggle('on', k === i)); reveal(); });
+
 show(parseInt(location.hash.slice(1)) - 1 || 0);
 </script>
 <!-- deck_extras.html: added by deck.build() only to decks that use speaker notes or big type (the GenAI decks).
@@ -1653,71 +1852,5 @@ body.dark:not(.paper) .filmsteps li.current{color:#101010;font-weight:600}   /* 
                                                   '<tr><td>s</td><td>speaker window: notes, next slide, timer</td></tr>');
 })();
 </script>
-<!-- deck-runtime -->
-<!-- written by slides_kit/motion.py: re-run it instead of editing this block -->
-<style>
-@media screen { html body:not(.grid) .slide { transform: scale(var(--fit, 1)); transform-origin: center } }
-#motion { position: fixed; left: 14px; bottom: 8px; z-index: 25; font: 12px/1 "DejaVu Sans Mono", ui-monospace, monospace;
-  color: #c9d4da; background: rgba(13, 21, 25, .8); border: 1px solid #3a4a53; border-radius: 14px;
-  padding: 6px 12px; cursor: pointer }
-#motion:hover, #motion:focus-visible { color: #fff; border-color: #6d8795; outline: none }
-body.grid #motion { display: none }
-@media print { #motion { display: none } }
-</style>
-<button id="motion" type="button"></button>
-<script>
-(() => {
-  // the slide is laid out at 1120 x 630 and scaled to fill the screen, up as well as down
-  const fit = () => document.documentElement.style.setProperty('--fit', Math.min(innerWidth / 1120, innerHeight / 630) * .96);
-  addEventListener('resize', fit); fit();
-
-  const btn = document.getElementById('motion');
-  let on = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  try { const saved = localStorage.getItem('deck-motion'); if (saved) on = saved === 'on'; } catch (e) {}
-  const here = () => document.querySelector('.slide.on');
-  const vids = s => s ? [...s.querySelectorAll('video')] : [];
-  const play = v => { const p = v.play(); if (p) p.catch(() => {}); };
-
-  // arriving: an animation starts from its first step; with motion stopped, show the finished picture
-  function arrive(slide) {
-    document.querySelectorAll('video').forEach(v => { if (!slide.contains(v)) v.pause(); });
-    // a figure with data-play belongs to the deck's own arrow. Touching it here would undo
-    // what reveal() just did, because this observer fires after show() has already run.
-    vids(slide).forEach(v => {
-      if (v.dataset.play) return;
-      if (on) { v.currentTime = 0; play(v); } else { v.pause(); v.load(); }
-    });
-  }
-  function label() {
-    btn.textContent = on ? '\u275a\u275a  stop motion  (m)' : '\u25b6  start motion  (m)';
-    btn.setAttribute('aria-pressed', String(!on));
-  }
-  function toggle() {                       // stops where it is, and starts again from there
-    on = !on;
-    try { localStorage.setItem('deck-motion', on ? 'on' : 'off'); } catch (e) {}
-    vids(here()).forEach(v => on ? play(v) : v.pause());
-    label();
-  }
-  function replay() { vids(here()).forEach(v => { v.currentTime = 0; play(v); }); }
-
-  new MutationObserver(list => list.forEach(m => {
-    const t = m.target;
-    if (t.classList.contains('slide') && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) arrive(t);
-  })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
-
-  addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || /^(input|textarea)$/i.test(e.target.tagName)) return;
-    const k = e.key.toLowerCase();
-    if (k !== 'm' && k !== 'r') return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    k === 'm' ? toggle() : replay();
-  }, true);
-  btn.addEventListener('click', e => { e.stopPropagation(); toggle(); btn.blur(); });
-
-  label();
-  if (here()) arrive(here());
-})();
-</script>
-<!-- /deck-runtime -->
 </body>
 </html>

@@ -36,3 +36,9 @@ with their family tree (OpenCV contour hierarchy tutorial).
 Changed on the slides: `diwan.jpg` cropped, with a shadow we added; `tray.jpg` cropped, outlines drawn; `camel.jpg` its edges drawn; `table.jpg` a price
 tag placed on it. Changed CC BY-SA pictures stay under the same licence. From other folders: `coins.jpg` (skimage.data.coins(), no known copyright
 restrictions), chapter 4's `session 1/images/nature.jpg`, chapter 2's `stop.jpg` (Dickelbers, CC BY-SA 3.0).
+
+Comparison pictures, added on 2026-12-28 (licence read on the file's own Wikimedia Commons page data):
+
+- `cat_face.jpg` - Cat face day.jpg by Abelard - CC BY-SA 3.0 <https://creativecommons.org/licenses/by-sa/3.0> - via wikimedia commons (https://commons.wikimedia.org/wiki/File:Cat_face_day.jpg); made smaller, cropped, noise added
+  and filtered by us: `images/side_two_noises.png` and `images/side_gauss_bilateral.png` are shared under the same licence
+- `images/side_same_number.png` is made from `sudoku.png`, `images/side_sobel_canny.png` from `treasury.jpg`, `images/side_tag_flat.png` from `price_rack.jpg` (the tag made flat by us)
