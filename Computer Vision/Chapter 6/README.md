@@ -19,7 +19,7 @@ We take a *segmentation* dataset — masks and nothing else — and derive the r
 
 Nothing is annotated twice.
 
-**Slides:** `slides/chapter_6.html` (50 slides, speaker notes on every one: `n` shows them; `d` opens the whiteboard). Five
+**Slides:** `slides/chapter_6.html` (58 slides, speaker notes on every one: `n` shows them; `d` opens the whiteboard). Five
 parts - one dataset; is there a person; where and how many; which pixels; serving - around one running photo, VOC val
 `2007_000129` (the same photo notebooks 02-04 use for their demos), with how a classifier head, YOLO, Faster R-CNN and
 an encoder-decoder work, precision/recall and mAP worked on that photo, and every result against its
@@ -106,7 +106,7 @@ score deceptively well and a model that cannot beat them has learned nothing.
 
 "YOLO26n counts better" is true only at the threshold 0.5. Notebook 02 chooses each detector's threshold on 120 other photos
 (121 to 240) and tests it on the first 120: there Faster R-CNN counts better. The segmentation scores leave out VOC's
-unsure border (pixels marked 255), as VOC's own rule says.
+void border (pixels marked 255), as VOC's own rule says.
 
 The ResNet18 head trains 1,026 of 11.2 million weights: it is chapter 5's transfer learning step 1 (feature
 extraction), not fine-tuning. Its misses are small people: the median person covers 2.3% of a missed photo

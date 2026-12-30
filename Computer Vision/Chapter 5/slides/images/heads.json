@@ -23,6 +23,10 @@
   "title": "A filter is chapter 4's kernel; a CNN learns its numbers",
   "sub": ""
  },
+ "side_two_filters.png": {
+  "title": "One filter finds the columns, another finds the flat ledges",
+  "sub": ""
+ },
  "k_stop.png": {
   "title": "One output is nine multiplies and one add",
   "sub": ""
@@ -71,6 +75,18 @@
   "title": "Augmentation: six training pictures from one photo",
   "sub": ""
  },
+ "side_flip.png": {
+  "title": "Flip a camel and it is still a camel; flip a stop sign and it is not",
+  "sub": ""
+ },
+ "k_top5.png": {
+  "title": "What counts as an error? Top-1 and top-5, on three photos",
+  "sub": ""
+ },
+ "side_network_gets.png": {
+  "title": "Why bighorn? The network gets only 224 × 224 pixels",
+  "sub": ""
+ },
  "k_ilsvrc.png": {
   "title": "These layers cut ImageNet's error 11-fold by 2017",
   "sub": ""
@@ -101,6 +117,10 @@
  },
  "k_ladder_old.png": {
   "title": "The same hierarchy on our photo: VGG16, block by block",
+  "sub": ""
+ },
+ "k_onebyone.png": {
+  "title": "A 1 × 1 convolution mixes the maps, one pixel at a time",
   "sub": ""
  },
  "k_signal.png": {

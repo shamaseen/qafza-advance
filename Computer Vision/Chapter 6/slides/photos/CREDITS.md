@@ -17,5 +17,13 @@ Every photograph in this folder that came from outside the course, with the lice
 The row of four tasks (`images/four_tasks.png`) is our own drawing on a VOC photo, after the well-known row in Stanford's course CS231n; nothing was copied.
 
 Licences read on each file's own Wikimedia Commons page on 2026-12-23. All photographs are shown cropped by the slide.
-The photographs with boxes and masks are PASCAL VOC 2012 validation images (2007_000129, 2007_002643, 2010_004697, 2008_001013),
+The photographs with boxes and masks are PASCAL VOC 2012 validation images (2007_000129, 2007_002643, 2010_004697, 2008_001013, 2010_004042, 2007_000925, 2007_003022),
 the dataset the chapter trains on; the credit is on the slides that show them large, in the picture or in the line under it.
+
+Comparison pictures, added on 2026-12-28 (licence read on the file's own Wikimedia Commons page data):
+
+- `mannequin.jpg` - Mannequin in the shop window. Paris, France.jpg by Ввласенко - CC BY-SA 3.0 <https://creativecommons.org/licenses/by-sa/3.0> - via wikimedia commons (https://commons.wikimedia.org/wiki/File:Mannequin_in_the_shop_window._Paris,_France.jpg);
+  cropped, the box of Faster R-CNN (torchvision, COCO) drawn: `images/side_false_positive.png` is shared under the same licence
+- `images/side_iou_three.png` - from chapter 3's `camel.jpg` (Jordan, Wadi Rum Desert, Camel.jpg by Vyacheslav Argenberg, CC BY 4.0), boxes drawn by us
+- `images/side_semantic_instance.png` - from `sheep.jpg`, coloured with the masks of Mask R-CNN (torchvision, COCO)
+- `images/side_pixel_accuracy.png` - from chapter 5's `camels.jpg` (Camels - Wadi Rum (12465183844).jpg by Jorge Láscar, CC BY 2.0), cropped; the mask was drawn by hand by us

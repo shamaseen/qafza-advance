@@ -317,5 +317,73 @@
     ]
    ]
   ]
+ },
+ "top5": {
+  "camel_petra.jpg": [
+   [
+    "Arabian camel",
+    0.4854
+   ],
+   [
+    "horse cart",
+    0.1081
+   ],
+   [
+    "ox",
+    0.0588
+   ],
+   [
+    "fur coat",
+    0.0387
+   ],
+   [
+    "cliff",
+    0.0336
+   ]
+  ],
+  "camels.jpg": [
+   [
+    "bighorn",
+    0.7746
+   ],
+   [
+    "Arabian camel",
+    0.0895
+   ],
+   [
+    "ibex",
+    0.0648
+   ],
+   [
+    "dingo",
+    0.0259
+   ],
+   [
+    "ram",
+    0.0142
+   ]
+  ],
+  "nature.jpg": [
+   [
+    "wallaby",
+    0.2919
+   ],
+   [
+    "otter",
+    0.2163
+   ],
+   [
+    "brown bear",
+    0.1124
+   ],
+   [
+    "cougar",
+    0.1059
+   ],
+   [
+    "sea lion",
+    0.0486
+   ]
+  ]
  }
 }

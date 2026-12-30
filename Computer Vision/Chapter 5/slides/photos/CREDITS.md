@@ -34,3 +34,10 @@ Famous drawings added on 2026-12-23:
 - `dropout_net.png` (dropout2.svg) - Dive into Deep Learning by Zhang, Aston and Lipton, Zachary C. and Li, Mu and Smola, Alexander J. - CC BY-SA 4.0 <https://creativecommons.org/licenses/by-sa/4.0> - https://github.com/d2l-ai/d2l-en/tree/master/img
 - `vgg_structure.jpg` - VGG structure.jpg by Nshafiei - CC BY-SA 4.0 <https://creativecommons.org/licenses/by-sa/4.0> - https://commons.wikimedia.org/wiki/File:VGG_structure.jpg (in `k_vgg16.png`: words written again larger, map and weight counts added; same licence)
 - `distill_features.png` - first figure of Feature Visualization by Chris Olah, Alexander Mordvintsev, Ludwig Schubert, Distill 2017 - CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/> - https://distill.pub/2017/feature-visualization/ (in `k_distill.png`: 10 of its 30 tiles, cropped, words written again)
+
+Comparison pictures, added on 2026-12-28:
+
+- `images/side_two_filters.png` - from chapter 4's `treasury.jpg` (Al Khazneh 2025.jpg by ほっきー, CC0), filtered by us
+- `images/side_network_gets.png` - from `camels.jpg`, made smaller by us
+- `images/side_flip.png` - from chapter 3's `camel.jpg` (Jordan, Wadi Rum Desert, Camel.jpg by Vyacheslav Argenberg, CC BY 4.0) and chapter 2's `stop.jpg` (Stopsign Jordan 01.jpg by Dickelbers, CC BY-SA 3.0), cropped and
+  flipped by us; shared under CC BY-SA 3.0

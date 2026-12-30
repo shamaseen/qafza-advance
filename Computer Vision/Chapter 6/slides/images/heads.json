@@ -19,6 +19,14 @@
   "title": "Both classifiers beat the majority-class baseline by 19 to 20 points",
   "sub": ""
  },
+ "outcomes.png": {
+  "title": "Four photos, four outcomes: true or false, positive or negative",
+  "sub": ""
+ },
+ "side_false_positive.png": {
+  "title": "A strong detector makes false positives too: this mannequin is a “person”, 99.8%",
+  "sub": ""
+ },
  "confusion.png": {
   "title": "Precision: how many positive predictions are right? Recall: how many person photos are found?",
   "sub": ""
@@ -39,8 +47,16 @@
   "title": "IoU, intersection over union: the shared area over the covered area",
   "sub": ""
  },
+ "side_iou_three.png": {
+  "title": "An IoU of 0.5 looks worse than you expect, and it still counts",
+  "sub": ""
+ },
  "two_families.png": {
   "title": "Two families of detectors: one-stage and two-stage",
+  "sub": ""
+ },
+ "anchors.png": {
+  "title": "An anchor box is a starting box; the network learns how to correct it",
   "sub": ""
  },
  "faster_rcnn_map.png": {
@@ -67,12 +83,20 @@
   "title": "Downsample, score every place, upsample: the fully convolutional network",
   "sub": ""
  },
+ "side_semantic_instance.png": {
+  "title": "Semantic paints the class “sheep”; instance separates one sheep from the next",
+  "sub": ""
+ },
  "sem_inst.png": {
   "title": "Counting blobs in a semantic mask gives 6 for 3 riders",
   "sub": ""
  },
  "dice.png": {
   "title": "Dice is never lower than IoU: Dice = 2 IoU / (1 + IoU)",
+  "sub": ""
+ },
+ "side_pixel_accuracy.png": {
+  "title": "A model that finds no camel still gets 97% pixel accuracy",
   "sub": ""
  },
  "seg_results.png": {
