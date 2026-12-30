@@ -27,3 +27,9 @@ Diagrams added on 2026-12-23, licence read from the file's own page data; only t
 `images/eye.png` is drawn by us from the CIE 1924 table of the eye's sensitivity (public numbers).
 `images/uv.png` is computed by us from the YUV formula, in the form of YUV UV plane.svg by Tonyle (CC BY-SA 3.0,
 https://commons.wikimedia.org/wiki/File:YUV_UV_plane.svg), whose own numbers are too small for a slide.
+
+The comparison pictures (`images/side_*.png`), 2026-12-28:
+- `peppers.jpg` - Three bell peppers 2017 A.jpg by Fructibus - CC0 <http://creativecommons.org/publicdomain/zero/1.0/deed.en> - https://commons.wikimedia.org/wiki/File:Three_bell_peppers_2017_A.jpg ; made gray by us (`images/side_peppers.png`)
+- `images/side_levels.png` is made from chapter 4's `camel.jpg` - Camel shadow in desert.jpg by AMA BAYA - CC BY-SA 4.0 <https://creativecommons.org/licenses/by-sa/4.0> - https://commons.wikimedia.org/wiki/File:Camel_shadow_in_desert.jpg ; cropped, made gray, reduced to 4 levels by us; shared under the same licence
+- `images/side_red_blue.png` is made from `stop.jpg` above (its channels); shared under the same licence, CC BY-SA 3.0
+- `images/side_yuv.png` is made from `samarkand.jpg` above (its colour or its brightness blurred)
