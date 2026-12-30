@@ -4,7 +4,7 @@
 
 - **Photographs.** `Chapter 1/slides/photos/` holds pictures from Wikimedia Commons, each read before use and credited on its slide. Authors and licences are in `photos/CREDITS.md`.
 - **Charts and diagrams.** Ours. The charts are drawn from real runs or computed numbers; the diagrams are drawn by our own scripts.
-- **The coins photo** on the opening slide is `skimage.data.coins()`, with no known copyright restrictions; see `Computer Vision/CREDITS.md`.
+- **The coins photo** on the closing slide is `skimage.data.coins()`, with no known copyright restrictions; see `Computer Vision/CREDITS.md`.
 
 ## Data
 

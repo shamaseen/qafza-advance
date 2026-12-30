@@ -6,10 +6,9 @@ What a neuron is, how a network learns from its error, and how to train one on r
 
 **CV 1-4 → deep learning → CV 5-6 → NLP 1-6 → GenAI 1-2 → Final Project.**
 
-In CV 1-4 a person chose every kernel and threshold. Here a network learns its own features from examples. A rule we
-wrote reads 52.9% of new handwritten letters; the notebook's network reads 86.8% of the same letters (and 86.5% of the
-test letters, opened once). CV chapter 5 then replaces the dense layer, which cannot afford a photograph, with a small learned
-window. NLP 4-6 use the same pieces: dense layers, softmax, cross-entropy, backpropagation and dropout.
+In CV 1-4 a person chose every kernel and threshold. Here a network learns its own features from examples. A hand-written
+rule reads 52.1% of the test letters; the notebook's network reads 86.5% of them. CV chapter 5 then replaces the dense
+layer, which cannot afford a photograph, with small learned kernels. NLP 4-6 use the same pieces: dense layers, softmax, cross-entropy, backpropagation and dropout.
 
 ## What is here
 
@@ -37,7 +36,7 @@ About 6 minutes of computing on the course laptop's processor, and one download 
 ## The deck, part by part
 
 1. **What deep learning is:** the network learns the features and the rule, and more letters keep helping it
-2. **One neuron, then a network:** weights, bias, the bend, softmax, and the notebook's network 784 → 512 → 256 → 47
+2. **One neuron, then a network:** weights, bias, the activation function, softmax, and the notebook's network 784 → 512 → 256 → 47
 3. **Learning from the error:** forward, loss, backward, update, on one small network that you can check by hand; then gradient descent, the learning rate, and cross-entropy, the loss of every network in the course that chooses a class
 4. **When the gradient misbehaves:** why it vanishes or explodes in a deep network, and what keeps it alive
 5. **Training one well:** mini-batches, Adam, overfitting, early stopping, dropout, and what the network still misreads
@@ -47,12 +46,12 @@ About 6 minutes of computing on the course laptop's processor, and one download 
 | | |
 |---|---|
 | 1, 2 | Look at the letters, turn them upright, scale them, keep 10,000 aside |
-| 3 | A rule that a person writes: 52.9% |
-| 4, 5 | Build the network, count its 545,327 weights, take one training step by hand |
-| 6 | Train it: lowest validation loss at epoch 5; after 20 epochs 94.8% on the training letters, 83.2% on new ones |
-| 7 | Dropout at five rates, both scores with every neuron on: 0.1 is best |
-| 8 | Dropout, batch norm and callbacks together: 86.8% on the validation letters |
-| 9 | The test set, once: 86.5%, and the letters it still misreads |
+| 3 | Build the network and count its 545,327 weights |
+| 4 | One training step by hand: the loss falls from 3.99 to 3.77 |
+| 5 | Train it: lowest validation loss at epoch 5; after 20 epochs 94.8% on the training letters, 83.2% on new ones. A network of 8 neurons underfits |
+| 6 | Dropout at five rates, both scores with every neuron on: 0.1 is best |
+| 7 | Dropout, batch norm and callbacks together: 86.8% on the validation letters |
+| 8 | The test set, once: 86.5%, and the letters it still misreads |
 
 These numbers come from the run saved in `Chapter 1/notebooks/runs.json`.
 

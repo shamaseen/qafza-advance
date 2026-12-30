@@ -14,7 +14,7 @@ import tensorflow_datasets as tfds            # ready-made datasets
 from tensorflow import keras                  # layers, models, training
 
 N_VAL = 10_000                                # letters kept aside, never trained on
-BEST_RATE = 0.1                               # the best dropout rate in the notebook's section 7
+BEST_RATE = 0.1                               # the best dropout rate in the notebook's section 6
 
 # the 47 classes in EMNIST's order
 LABELS = list("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabdefghnqrt")

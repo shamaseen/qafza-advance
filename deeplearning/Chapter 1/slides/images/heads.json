@@ -15,8 +15,16 @@
   "title": "A neuron copies one idea from the brain: add the signals, then fire",
   "sub": ""
  },
+ "a_neuronwords.png": {
+  "title": "Weight: how much an input counts. Bias: how easily the neuron fires",
+  "sub": ""
+ },
+ "a_switches.png": {
+  "title": "Two switches, one light: a straight line is not enough",
+  "sub": ""
+ },
  "a_bend.png": {
-  "title": "Without an activation function, stacking layers adds nothing",
+  "title": "Three common activation functions: sigmoid, tanh, ReLU",
   "sub": ""
  },
  "a_relu.png": {
@@ -59,6 +67,10 @@
   "title": "Cross-entropy loss: minus the log of the correct class's probability",
   "sub": ""
  },
+ "a_sets.png": {
+  "title": "Training, validation, test: learn, check, final exam",
+  "sub": ""
+ },
  "a_run.png": {
   "title": "The notebook's EMNIST run: the loss falls, epoch by epoch",
   "sub": ""
@@ -73,6 +85,10 @@
  },
  "f_twenty.png": {
   "title": "With He initialization, the gradient survives 20 ReLU layers",
+  "sub": ""
+ },
+ "a_bnwords.png": {
+  "title": "Batch norm: move the average to 0 and the spread to 1",
   "sub": ""
  },
  "f_batchnorm.png": {
@@ -121,6 +137,46 @@
  },
  "f_leaky.png": {
   "title": "Appendix: ReLU and three variants, and their slopes",
+  "sub": ""
+ },
+ "side_rule.png": {
+  "title": "The rule knows one blurry average A; the network learns from 2,184 real ones",
+  "sub": ""
+ },
+ "side_numbers.png": {
+  "title": "You see an A; the network gets 784 numbers",
+  "sub": ""
+ },
+ "side_relu.png": {
+  "title": "ReLU at work: for this A, 360 of 512 neurons become 0",
+  "sub": ""
+ },
+ "side_sure.png": {
+  "title": "The same softmax: confident on one letter, split on the next",
+  "sub": ""
+ },
+ "side_epochs.png": {
+  "title": "The same A: wrong at the start, wrong after epoch 1, right after epoch 15",
+  "sub": ""
+ },
+ "side_vanish.png": {
+  "title": "After nine layers, × 0.25 turns the photo black and × 1.5 turns it white",
+  "sub": ""
+ },
+ "side_batch.png": {
+  "title": "A mini-batch: enough letters for a good step, enough steps to learn fast",
+  "sub": ""
+ },
+ "side_seen.png": {
+  "title": "Overfitting on real letters: 7 mistakes in 100 seen ones, 17 in 100 new ones",
+  "sub": ""
+ },
+ "side_zero.png": {
+  "title": "Which one is the zero? Here you cannot tell either",
+  "sub": ""
+ },
+ "side_shift.png": {
+  "title": "Move an 8 by 4 pixels, and our network reads B",
   "sub": ""
  }
 }

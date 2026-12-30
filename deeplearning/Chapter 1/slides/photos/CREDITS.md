@@ -16,5 +16,6 @@ Photographs from Wikimedia Commons, each with the licence that lets it be here.
 - `xray.jpg` - Arco medio convexo.JPG by SCiardullo - CC BY-SA 3.0 <https://creativecommons.org/licenses/by-sa/3.0> - https://commons.wikimedia.org/wiki/File:Arco_medio_convexo.JPG
 - `petra.jpg` - 20100925 petra239.JPG by Jean Housen - CC BY-SA 3.0 <https://creativecommons.org/licenses/by-sa/3.0> - https://commons.wikimedia.org/wiki/File:20100925_petra239.JPG - cropped to the two titles
 - `speaker.jpg` - Alexa Amazon Echo Smart Speaker - Flashing Blue Ring (Creative Commons) (51048329823).jpg by Smart Home Perfected - CC BY 2.0 <https://creativecommons.org/licenses/by/2.0> - https://commons.wikimedia.org/wiki/File:Alexa_Amazon_Echo_Smart_Speaker_-_Flashing_Blue_Ring_(Creative_Commons)_(51048329823).jpg
+- `treasury.jpg` - Al Khazneh 2025.jpg by ほっきー - CC0 <http://creativecommons.org/publicdomain/zero/1.0/deed.en> - https://commons.wikimedia.org/wiki/File:Al_Khazneh_2025.jpg - CV chapter 4's copy; in `images/side_vanish.png` its pixels are multiplied by us
 
 Changed by us: labels removed (`brain.png`); number plates blurred and boxes drawn (`street.jpg`); cropped (`petra.jpg`); features computed (`stop_red.jpg`, `stop_corners.jpg`). Changed CC BY-SA pictures stay under the same licence.
