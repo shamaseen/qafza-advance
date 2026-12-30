@@ -14,10 +14,8 @@
 # It needs a desktop window (cv2.imshow): run it on your laptop, not in Colab.
 # TODOs 3-4 use coordinates of the default coins photo; with --image they cut wherever those numbers fall.
 # Every TODO is followed by an assert that checks it.
-
-import sys as _sys  # a TODO left undone prints its name, not a traceback
-_sys.excepthook = lambda t, e, tb: (print("\n%s - fill it in and run again" % e) if t is NotImplementedError
-                                    else _sys.__excepthook__(t, e, tb))
+# Write your code where you see YOUR_CODE, and your sentences, between quotes, where you see YOUR_TEXT.
+# Run the script again after each step: it goes on until the next gap.
 
 import argparse
 from pathlib import Path
@@ -47,7 +45,9 @@ def show(title, picture):
 # >>> TODO 1: an option -i / --image, not required (default None), with a help text; store the answers in `args`
 # hint: ap = argparse.ArgumentParser(), then ap.add_argument("-i", "--image", default=None, help="...")
 # hint: args = vars(ap.parse_args()) turns what was typed into a dictionary
-raise NotImplementedError("TODO 1 is not done yet")
+ap = YOUR_CODE
+ap.add_argument(YOUR_CODE)
+args = YOUR_CODE   # {"image": None} when nothing was typed
 assert "image" in args, "the option must be called --image"
 path = args["image"] or course_file("Computer Vision/Chapter 4/coins.jpg")
 image = cv2.imread(path)                              # rows x columns x 3, in B, G, R order
@@ -60,7 +60,10 @@ print("using", path)
 #             paint the top-left 30 x 30 corner of a COPY, called `corner`, red
 # hint: reading is rows first: image[y, x]
 # hint: corner = image.copy(); corner[0:30, 0:30] = (0, 0, 255)   (B, G, R)
-raise NotImplementedError("TODO 2 is not done yet")
+(h, w, c) = YOUR_CODE   # height (rows), width (columns), channels
+(b, g, r) = YOUR_CODE   # row 50, column 40
+corner = image.copy()   # never paint the original
+corner[0:30, 0:30] = YOUR_CODE   # red is the LAST number in B, G, R
 print("height=%d, width=%d, channels=%d | pixel (x=40, y=50): B=%d G=%d R=%d" % (h, w, c, b, g, r))
 assert corner[10, 10].tolist() == [0, 0, 255], "the corner should be pure red: (0, 0, 255)"
 assert not np.array_equal(corner, image), "paint the copy, not the photo"
@@ -69,7 +72,7 @@ show("2. a red corner", corner)
 # ------------------- 3. Crop one coin ("A crop is a slice, rows first: image[y0:y1, x0:x1]") -------------------
 # >>> TODO 3: cut out the first coin into `coin`: rows 32 up to (not including) 76, columns 20 up to 70
 # hint: a crop is a slice, rows first: image[y1:y2, x1:x2]; the end of a slice is not included
-raise NotImplementedError("TODO 3 is not done yet")
+coin = YOUR_CODE   # rows 32..75, columns 20..69
 assert coin.shape[:2] == (44, 50), "44 rows tall, 50 columns wide"
 show("3. one coin", cv2.resize(coin, None, fx=4, fy=4, interpolation=cv2.INTER_NEAREST))
 
@@ -77,14 +80,16 @@ show("3. one coin", cv2.resize(coin, None, fx=4, fy=4, interpolation=cv2.INTER_N
 # >>> TODO 4: on a copy called `annotated`: a green 2-px rectangle from (20, 32) to (70, 76), and "coin 1" above it
 # hint: cv2.rectangle(picture, (x1, y1), (x2, y2), (0, 255, 0), 2) takes (x, y) points
 # hint: cv2.putText(picture, text, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 0.5, colour, 1); (x, y) is the bottom-left of the text
-raise NotImplementedError("TODO 4 is not done yet")
+annotated = image.copy()
+cv2.rectangle(YOUR_CODE)   # drawing takes (x, y)
+cv2.putText(YOUR_CODE)
 assert annotated[32, 45].tolist() == [0, 255, 0], "the top edge (y=32) is green when read back as [y, x]"
 show("4. annotated", annotated)
 
 # ------------------- 5. Resize without distorting ("A fixed (width, height) distorts the photo; keeping the aspect ratio does not") -------------------
 # >>> TODO 5: `resized`: the photo 200 px wide, keeping its height-to-width ratio
 # hint: new height = int(h * 200 / w) (int, not round); cv2.resize takes (width, height)
-raise NotImplementedError("TODO 5 is not done yet")
+resized = YOUR_CODE   # INTER_AREA for shrinking
 assert resized.shape[1] == 200 and abs(resized.shape[0] - h * 200 / w) <= 1, "200 wide, height from the ratio"
 squashed = cv2.resize(image, (200, 200))              # both sides forced: the coins turn into ovals
 padded = np.vstack([resized, np.full((200 - resized.shape[0], 200, 3), 255, "uint8")])[:200]   # white strip below
@@ -95,7 +100,11 @@ show("5. kept ratio | squashed", np.hstack([padded, squashed]))      # side by s
 # hint: cv2.flip(image, 1); R = cv2.getRotationMatrix2D((w // 2, h // 2), 45, 1.0); cv2.warpAffine(image, R, (w, h))
 #       (the last argument is the output size, width first)
 # hint: moving is a matrix too: M = np.float32([[1, 0, tx], [0, 1, ty]]) ("Translation is a matrix: tx across, ty down")
-raise NotImplementedError("TODO 6 is not done yet")
+flipped = YOUR_CODE   # 1 = around the vertical axis
+R = YOUR_CODE   # positive angle = counter-clockwise
+rotated = YOUR_CODE
+M = YOUR_CODE   # tx = 50 across, ty = 30 down
+moved = YOUR_CODE
 assert np.array_equal(flipped, image[:, ::-1]), "a left-right flip reverses the columns"
 assert np.array_equal(moved[50 + 30, 40 + 50], image[50, 40]), "pixel (x=40, y=50) lands on (x=90, y=80)"
 show("6. flipped | rotated 45 | moved (50, 30)", np.hstack([flipped, rotated, moved]))
@@ -103,11 +112,12 @@ show("6. flipped | rotated 45 | moved (50, 30)", np.hstack([flipped, rotated, mo
 # ------------------- 7. Save (imwrite) -------------------
 # >>> TODO 7: save the annotated picture as output/task1_annotated.png
 # hint: OUT.mkdir(exist_ok=True), then cv2.imwrite(str(OUT / "task1_annotated.png"), annotated)
-raise NotImplementedError("TODO 7 is not done yet")
+OUT.mkdir(YOUR_CODE)   # the folder must exist first
+cv2.imwrite(YOUR_CODE)   # PNG keeps every number
 assert np.array_equal(cv2.imread(str(OUT / "task1_annotated.png")), annotated), "PNG reads back identical"
 print("saved", OUT / "task1_annotated.png")
 
 # ------------------- 8. Explain -------------------
 # >>> TODO 8: in `answer`, two sentences: why do the coins turn into ovals when squashed but stay round in the other?
-raise NotImplementedError("TODO 8 is not done yet")
+answer = YOUR_TEXT
 print(answer)

@@ -8,6 +8,8 @@
 # "putText places the text's bottom-left corner, not its top-left", "Eight built-in fonts, three settings, and no Arabic".
 # Course order: CV 1-4 -> deep learning -> CV 5-6 -> NLP -> GenAI -> Final Project. You are in CV chapter 3.
 # Needs no image. One window at the end; the picture is also saved to output/ch3_scene.png.
+# Write your code where you see YOUR_CODE, and your sentences, between quotes, where you see YOUR_TEXT.
+# Run the script again after each step: it goes on until the next gap.
 
 from pathlib import Path
 

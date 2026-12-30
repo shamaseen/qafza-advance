@@ -8,12 +8,14 @@
 # "A contour is the list of points around one white region",
 # "Four corners flatten a tilted price tag: the final project's first step", "Three calls flatten any page: corners, the perspective matrix, the warp";
 # deck *The picture draws its own mask* (sessions_1_2.html), slide "adaptiveThreshold gives every pixel its own T, from its own neighbourhood".
-# NEW here: cv2.approxPolyDP (an outline with fewer corners), cv2.getPerspectiveTransform and
+# You saw these calls on the slides; here you write them: cv2.approxPolyDP (from many points to a few corners), cv2.getPerspectiveTransform and
 # cv2.warpPerspective (a picture of a plane, seen straight on). Chapter 4's practice/document_scanner.py does the
 # same with imutils' four_point_transform; here you write that function yourself.
 # Course order: CV 1-4 -> deep learning -> CV 5-6 -> NLP -> GenAI -> Final Project. You are in CV chapter 4.
 # Final Project, part A1: the price-tag scanner finds the tag, warps it flat and reads it. This is that first half.
 # Kept as a script on purpose: it is a tool you run on your own photos. Press any key to close each window.
+# Write your code where you see YOUR_CODE, and your sentences, between quotes, where you see YOUR_TEXT.
+# Run the script again after each step: it goes on until the next gap.
 
 import argparse
 from pathlib import Path

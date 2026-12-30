@@ -12,10 +12,8 @@
 # (Splitting channels is chapter 2, task 3; blurring and thresholds come in chapter 4, so this task uses neither.)
 # One window per step: press any key to go on. Every TODO is followed by an assert that checks it.
 # It needs a desktop window (cv2.imshow): run it on your laptop, not in Colab. TODO 2 uses the default photo's coordinates.
-
-import sys as _sys  # a TODO left undone prints its name, not a traceback
-_sys.excepthook = lambda t, e, tb: (print("\n%s - fill it in and run again" % e) if t is NotImplementedError
-                                    else _sys.__excepthook__(t, e, tb))
+# Write your code where you see YOUR_CODE, and your sentences, between quotes, where you see YOUR_TEXT.
+# Run the script again after each step: it goes on until the next gap.
 
 import argparse
 from pathlib import Path
@@ -53,7 +51,9 @@ if image is None or logo is None:
 # >>> TODO 1: add 60 to every number: `cv_sum` with cv2.add, `np_sum` with NumPy's +
 # hint: cv2.add(image, np.full(image.shape, 60, dtype="uint8")) stops at 255
 # hint: image + np.uint8(60) wraps around past 255 (250 + 60 becomes 54)
-raise NotImplementedError("TODO 1 is not done yet")
+added = YOUR_CODE   # a picture of 60s, same size
+cv_sum = YOUR_CODE   # saturates: 250 + 60 -> 255
+np_sum = YOUR_CODE   # wraps: 250 + 60 -> 54
 bright = image.astype(int) + 60 > 255                 # the pixels that overflow
 assert bright.any(), "some coin pixels are above 195"
 assert (cv_sum[bright] == 255).all(), "cv2.add stops at 255"
@@ -66,18 +66,23 @@ show("1. original | cv2.add | numpy +", np.hstack([image, cv_sum, np_sum]))
 #             radius 33), then `spotlight`, the photo kept only inside it
 # hint: mask = np.zeros((h, w), dtype="uint8"); cv2.circle(mask, centre, radius, 255, -1)
 # hint: cv2.bitwise_and(image, image, mask=mask) keeps the pixels where the mask is white
-raise NotImplementedError("TODO 2 is not done yet")
+mask = YOUR_CODE   # one number per pixel, all black
+cv2.circle(YOUR_CODE)   # thickness -1 fills the circle
+spotlight = YOUR_CODE   # outside the circle becomes 0
 assert mask[44, 335] == 255 and mask[0, 0] == 0, "white in the circle, black outside"
 assert (spotlight[mask == 0] == 0).all() and np.array_equal(spotlight[mask > 0], image[mask > 0])
 show("2. mask | spotlight", np.hstack([cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR), spotlight]))
 
 # ------------------- 3. Pixelate everything but the coin ("Pick the flag by the job: nearest, linear or area", "One use each: keep a region, join two, drop the overlap, keep the rest") -------------------
 # >>> TODO 3: `blocky`, a pixelated copy (shrink to a tenth, grow back with INTER_NEAREST); `inverse`, the
-#             mask flipped; `focus`, the sharp coin inside the mask on top of the blocky photo outside it
+#             mask with black and white swapped; `focus`, the sharp coin inside the mask on top of the blocky photo outside it
 # hint: small = cv2.resize(image, (w // 10, h // 10), interpolation=cv2.INTER_AREA)
 # hint: blocky = cv2.resize(small, (w, h), interpolation=cv2.INTER_NEAREST)
 # hint: inverse = cv2.bitwise_not(mask); add the two bitwise_and pieces with cv2.add
-raise NotImplementedError("TODO 3 is not done yet")
+small = YOUR_CODE   # one pixel per 10 x 10 block
+blocky = YOUR_CODE   # copies, no smoothing
+inverse = YOUR_CODE   # white outside the circle
+focus = YOUR_CODE
 assert np.array_equal(focus[mask > 0], image[mask > 0]), "the coin stays sharp"
 assert np.array_equal(focus[inverse > 0], blocky[inverse > 0]), "everything else is blocky"
 show("3. blocky | focus", np.hstack([blocky, focus]))
@@ -89,7 +94,15 @@ show("3. blocky | focus", np.hstack([blocky, focus]))
 # hint: logo_mask = np.where(cv2.cvtColor(small_logo, cv2.COLOR_BGR2GRAY) < 240, 255, 0).astype("uint8")
 #       (a hand-made cut; chapter 4 calls it a threshold)
 # hint: in the corner: keep the photo where the mask is black, the logo where it is white, add the two
-raise NotImplementedError("TODO 4 is not done yet")
+lw = YOUR_CODE
+lh = YOUR_CODE   # same ratio as the file
+small_logo = YOUR_CODE
+logo_mask = YOUR_CODE
+marked = image.copy()
+corner = YOUR_CODE   # a view into the copy
+hole = YOUR_CODE   # photo, logo-shaped hole
+piece = YOUR_CODE   # logo, no paper
+marked[h - lh:h, w - lw:w] = YOUR_CODE
 paper = logo_mask == 0
 assert np.array_equal(marked[h - lh:h, w - lw:w][paper], image[h - lh:h, w - lw:w][paper]), "paper stays photo"
 assert np.array_equal(marked[:h - lh], image[:h - lh]), "nothing above the corner changes"
@@ -97,5 +110,5 @@ show("4. watermarked", marked)
 
 # ------------------- 5. Explain -------------------
 # >>> TODO 5: in `answer`, two sentences: why does the NumPy picture show dark spots on the brightest coins?
-raise NotImplementedError("TODO 5 is not done yet")
+answer = YOUR_TEXT
 print(answer)

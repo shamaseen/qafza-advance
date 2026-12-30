@@ -12,6 +12,8 @@
 # (Splitting channels is chapter 2, task 3; blurring and thresholds come in chapter 4, so this task uses neither.)
 # One window per step: press any key to go on. Every TODO is followed by an assert that checks it.
 # It needs a desktop window (cv2.imshow): run it on your laptop, not in Colab. TODO 2 uses the default photo's coordinates.
+# Write your code where you see YOUR_CODE, and your sentences, between quotes, where you see YOUR_TEXT.
+# Run the script again after each step: it goes on until the next gap.
 
 import argparse
 from pathlib import Path
@@ -75,7 +77,7 @@ show("2. mask | spotlight", np.hstack([cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR), s
 
 # ------------------- 3. Pixelate everything but the coin ("Pick the flag by the job: nearest, linear or area", "One use each: keep a region, join two, drop the overlap, keep the rest") -------------------
 # >>> TODO 3: `blocky`, a pixelated copy (shrink to a tenth, grow back with INTER_NEAREST); `inverse`, the
-#             mask flipped; `focus`, the sharp coin inside the mask on top of the blocky photo outside it
+#             mask with black and white swapped; `focus`, the sharp coin inside the mask on top of the blocky photo outside it
 # hint: small = cv2.resize(image, (w // 10, h // 10), interpolation=cv2.INTER_AREA)
 # hint: blocky = cv2.resize(small, (w, h), interpolation=cv2.INTER_NEAREST)
 # hint: inverse = cv2.bitwise_not(mask); add the two bitwise_and pieces with cv2.add

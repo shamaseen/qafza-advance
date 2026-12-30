@@ -8,12 +8,10 @@
 # "putText places the text's bottom-left corner, not its top-left", "Eight built-in fonts, three settings, and no Arabic".
 # Course order: CV 1-4 -> deep learning -> CV 5-6 -> NLP -> GenAI -> Final Project. You are in CV chapter 3.
 # Needs no image. One window at the end; the picture is also saved to output/ch3_scene.png.
+# Write your code where you see YOUR_CODE, and your sentences, between quotes, where you see YOUR_TEXT.
+# Run the script again after each step: it goes on until the next gap.
 
 from pathlib import Path
-
-import sys as _sys  # a TODO left undone prints its name, not a traceback
-_sys.excepthook = lambda t, e, tb: (print("\n%s - fill it in and run again" % e) if t is NotImplementedError
-                                    else _sys.__excepthook__(t, e, tb))
 
 import cv2
 import numpy as np
@@ -26,21 +24,24 @@ OUT = Path(__file__).resolve().parent / "output"
 # ------------------- 1. A white canvas -------------------
 # >>> TODO 1: `canvas`, white, 400 rows x 600 columns x 3 channels of uint8
 # hint: np.full((H, W, 3), 255, dtype="uint8")
-raise NotImplementedError("TODO 1 is not done yet")
+canvas = YOUR_CODE   # 255 in all three channels = white
 assert canvas.shape == (H, W, 3) and canvas.min() == 255
 
 # ------------------- 2. Shapes ("Every drawing call takes points as (x, y) and colours as B, G, R") -------------------
 # >>> TODO 2: a green line from (40, 220) to (560, 220), 3 px; a filled blue rectangle from (40, 40) to (240, 160);
 #             a filled red circle at (450, 120), radius 70
 # hint: drawing calls take (x, y); thickness -1 fills; colours are (B, G, R)
-raise NotImplementedError("TODO 2 is not done yet")
+cv2.line(YOUR_CODE)
+cv2.rectangle(YOUR_CODE)
+cv2.circle(YOUR_CODE)
 assert canvas[100, 140].tolist() == [255, 0, 0], "rectangle centre: read back as [y=100, x=140]"
 assert canvas[120, 450].tolist() == [0, 0, 255], "circle centre: read back as [y=120, x=450]"
 
 # ------------------- 3. Labels ("putText places the text's bottom-left corner, not its top-left") -------------------
 # >>> TODO 3: write "rectangle" above the rectangle and "circle" above the circle, scale 0.7, thickness 2
 # hint: putText's (x, y) is the BOTTOM-left corner of the text, so y must sit above the shape's top edge
-raise NotImplementedError("TODO 3 is not done yet")
+cv2.putText(YOUR_CODE)
+cv2.putText(YOUR_CODE)
 assert (canvas[15:31, 40:160] == INK).all(axis=2).any(), "the label sits just above the rectangle"
 
 # ------------------- 4. A centred title -------------------
@@ -48,7 +49,10 @@ assert (canvas[15:31, 40:160] == INK).all(axis=2).any(), "the label sits just ab
 #             keep the text size from getTextSize in `(tw, th), baseline`
 # hint: (tw, th), baseline = cv2.getTextSize(text, FONT, scale, thickness) measures the text before drawing
 #       (getTextSize is new: it is not on a slide); then x = (W - tw) // 2
-raise NotImplementedError("TODO 4 is not done yet")
+(title, scale, thick) = YOUR_CODE
+((tw, th), baseline) = YOUR_CODE   # width and height in pixels
+org = YOUR_CODE   # bottom-left corner of the text
+cv2.putText(YOUR_CODE)
 rows = canvas[H - 40 - th - 5:H - 40 + baseline]
 cols = np.where(np.all(rows == INK, axis=2).any(axis=0))[0]          # columns that hold title ink
 middle = (cols.min() + cols.max()) / 2
@@ -58,7 +62,9 @@ assert abs(middle - W / 2) <= 6, "the title should be centred"
 # ------------------- 5. The y = 0 trap ("putText places the text's bottom-left corner, not its top-left") -------------------
 # >>> TODO 5: on a copy called `trap`, write "hidden" at (250, 0); count the pixels that changed in `changed`
 # hint: np.any(trap != canvas, axis=2).sum() counts pixels where any of the 3 numbers differs
-raise NotImplementedError("TODO 5 is not done yet")
+trap = canvas.copy()
+cv2.putText(YOUR_CODE)   # baseline at the very top
+changed = YOUR_CODE
 print("text at y=0 changed only %d pixels: almost all of it is above the picture" % changed)
 assert changed < 300, "the text is drawn above row 0, so only its tail shows"
 
@@ -70,5 +76,5 @@ cv2.destroyAllWindows()
 
 # ------------------- 6. Explain -------------------
 # >>> TODO 6: in `answer`, two sentences: why does drawing take (x, y) while reading a pixel takes [y, x]?
-raise NotImplementedError("TODO 6 is not done yet")
+answer = YOUR_TEXT
 print(answer)

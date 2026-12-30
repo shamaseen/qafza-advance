@@ -14,6 +14,8 @@
 # It needs a desktop window (cv2.imshow): run it on your laptop, not in Colab.
 # TODOs 3-4 use coordinates of the default coins photo; with --image they cut wherever those numbers fall.
 # Every TODO is followed by an assert that checks it.
+# Write your code where you see YOUR_CODE, and your sentences, between quotes, where you see YOUR_TEXT.
+# Run the script again after each step: it goes on until the next gap.
 
 import argparse
 from pathlib import Path

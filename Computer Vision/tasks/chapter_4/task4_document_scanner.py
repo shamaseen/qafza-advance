@@ -8,16 +8,14 @@
 # "A contour is the list of points around one white region",
 # "Four corners flatten a tilted price tag: the final project's first step", "Three calls flatten any page: corners, the perspective matrix, the warp";
 # deck *The picture draws its own mask* (sessions_1_2.html), slide "adaptiveThreshold gives every pixel its own T, from its own neighbourhood".
-# NEW here: cv2.approxPolyDP (an outline with fewer corners), cv2.getPerspectiveTransform and
+# You saw these calls on the slides; here you write them: cv2.approxPolyDP (from many points to a few corners), cv2.getPerspectiveTransform and
 # cv2.warpPerspective (a picture of a plane, seen straight on). Chapter 4's practice/document_scanner.py does the
 # same with imutils' four_point_transform; here you write that function yourself.
 # Course order: CV 1-4 -> deep learning -> CV 5-6 -> NLP -> GenAI -> Final Project. You are in CV chapter 4.
 # Final Project, part A1: the price-tag scanner finds the tag, warps it flat and reads it. This is that first half.
 # Kept as a script on purpose: it is a tool you run on your own photos. Press any key to close each window.
-
-import sys as _sys  # a TODO left undone prints its name, not a traceback
-_sys.excepthook = lambda t, e, tb: (print("\n%s - fill it in and run again" % e) if t is NotImplementedError
-                                    else _sys.__excepthook__(t, e, tb))
+# Write your code where you see YOUR_CODE, and your sentences, between quotes, where you see YOUR_TEXT.
+# Run the script again after each step: it goes on until the next gap.
 
 import argparse
 from pathlib import Path
@@ -68,7 +66,11 @@ print("using", path or "a drawn page (the course photo was not found)")
 # >>> TODO 1: `ratio` = original height / 500; `small`, a copy 500 px tall; `gray`; `page_mask`, a threshold at 190;
 #             `edged`, Canny 100 / 150 of the mask
 # hint: small = cv2.resize(doc, (int(doc.shape[1] / ratio), 500)); a white page on a dark table passes 190
-raise NotImplementedError("TODO 1 is not done yet")
+ratio = YOUR_CODE   # to scale the corners back up later
+small = YOUR_CODE
+gray = YOUR_CODE
+page_mask = YOUR_CODE   # the bright page, white
+edged = YOUR_CODE   # its outline
 assert edged.shape == (500, small.shape[1]) and edged.max() == 255, "a 500-px-tall edge picture"
 show("1. edges", edged)
 
@@ -76,7 +78,13 @@ show("1. edges", edged)
 # >>> TODO 2: `page`: among the five largest external contours, the first whose approxPolyDP outline has 4 corners
 # hint: outlines, _ = cv2.findContours(edged, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 # hint: approx = cv2.approxPolyDP(c, 0.02 * cv2.arcLength(c, True), True) keeps corners within 2% of the perimeter
-raise NotImplementedError("TODO 2 is not done yet")
+(outlines, _) = YOUR_CODE
+page = None
+for c in sorted(outlines, key=cv2.contourArea, reverse=True)[:5]:   # biggest first
+    approx = YOUR_CODE   # fewer corners, same shape
+    if YOUR_CODE:   # a page has four
+        page = YOUR_CODE
+        break
 if page is None:
     raise SystemExit("no four-cornered outline found: put the page on a darker background")
 outlined = small.copy()
@@ -88,7 +96,11 @@ show("2. the page", outlined)
 # >>> TODO 3: order_points(pts) returns top-left, top-right, bottom-right, bottom-left
 # hint: x + y is smallest at the top-left and largest at the bottom-right
 # hint: y - x is smallest at the top-right and largest at the bottom-left (np.diff(pts, axis=1))
-raise NotImplementedError("TODO 3 is not done yet")
+def order_points(pts):
+    pts = YOUR_CODE
+    total = YOUR_CODE   # x + y
+    diff = YOUR_CODE   # y - x
+    return YOUR_CODE
 
 
 corners = order_points(page.reshape(4, 2) * ratio)                  # back to the original's pixels
@@ -101,7 +113,11 @@ assert np.array_equal(order_points(corners[[2, 0, 3, 1]]), corners), "the order 
 #             rectangle), `M` (the perspective matrix) and `warped` (the ORIGINAL photo, flattened)
 # hint: np.linalg.norm(br - bl) is the bottom edge's length
 # hint: cv2.getPerspectiveTransform(corners, target), then cv2.warpPerspective(doc, M, (width, height))
-raise NotImplementedError("TODO 4 is not done yet")
+width = YOUR_CODE
+height = YOUR_CODE
+target = YOUR_CODE
+M = YOUR_CODE   # 3 x 3: four points to four points
+warped = YOUR_CODE   # the page, straight on
 print("page corners (tl, tr, br, bl):", corners.astype(int).tolist(), "| flattened: %d x %d px" % (width, height))
 assert warped.shape[:2] == (height, width)
 assert np.allclose(cv2.perspectiveTransform(corners[None], M)[0], target, atol=1e-3), "each corner lands on its target"
@@ -109,7 +125,9 @@ assert np.allclose(cv2.perspectiveTransform(corners[None], M)[0], target, atol=1
 # ------------------- 5. Make it look scanned -------------------
 # >>> TODO 5: `scanned`, an adaptive threshold of the flattened page (Gaussian, blockSize 21, C 10), saved as output/scanned.png
 # hint: cv2.adaptiveThreshold(gray_page, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 21, 10)
-raise NotImplementedError("TODO 5 is not done yet")
+scanned = YOUR_CODE   # ink black, paper white
+OUT.mkdir(YOUR_CODE)
+cv2.imwrite(YOUR_CODE)
 assert (scanned > 0).mean() > 0.5, "a scanned page is mostly white paper"
 show("3. flattened", warped)
 show("4. scanned", scanned)
@@ -117,5 +135,5 @@ print("saved", OUT / "scanned.png")
 
 # ------------------- 6. Explain -------------------
 # >>> TODO 6: in `answer`, two sentences: why must the corners be sorted before getPerspectiveTransform?
-raise NotImplementedError("TODO 6 is not done yet")
+answer = YOUR_TEXT
 print(answer)
