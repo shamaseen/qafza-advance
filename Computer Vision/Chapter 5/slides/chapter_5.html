@@ -1411,15 +1411,15 @@ Dense(10, "softmax")</pre><p class="n" style="margin-top:14px">A 28 × 28 pictur
 <section class="slide fig" data-part="4">
   <h2>A 1 × 1 convolution mixes the maps, one pixel at a time</h2>
   <div class="figbox" data-click="1"><img src="images/k_onebyone.png" alt="A 1 × 1 convolution mixes the maps, one pixel at a time"></div>
-  <p class="say" data-click="2"><b>1 × 1 convolution</b>: at every pixel, one weighted sum across the maps. The picture keeps its size.<br>It is used to make many maps into fewer. Here: 3 maps in, 1 map out.</p>
-<aside class="notes" data-h="76dae0572ffc"><div class="notes-en"><p>A filter of 1 × 1 covers only one pixel. How can that be useful? You have already used one: it turned a colour photo into a grey one in chapter 2.</p>
+  <p class="say" data-click="2"><b>1 × 1 convolution</b>: at every pixel, one weighted sum across the maps. The picture keeps its size.<br>Fewer maps make the next, bigger filter much cheaper. Here: 3 maps in, 1 map out.</p>
+<aside class="notes" data-h="993392540d86"><div class="notes-en"><p>A filter of 1 × 1 covers only one pixel. How can that be useful? You have already used one: it turned a colour photo into a grey one in chapter 2.</p>
 <p>Look at the pixel in the orange frame. The photo is three maps, so this one pixel has three numbers: red 193, green 178 and blue 173. Multiply each by its weight, 0.299, 0.587 and 0.114, and add. You get 182, the grey pixel. Do the same at every pixel, and three maps have become one. The picture keeps its size.</p>
 <p>What can it not do? It never looks at a neighbour, so it cannot find an edge. It only mixes the maps.</p>
-<p>In a CNN training chooses these weights, and a bias is added. With 16 such filters, 192 maps become 16.</p>
+<p>In a CNN training chooses these weights, and a bias is added. With 16 such filters, 192 maps become 16. Why do we want fewer? A 5 × 5 filter that comes after them then needs about ten times fewer weights.</p>
 <p>So we use a <b>1 × 1 convolution</b> to turn many maps into fewer.</p></div><div class="notes-ar" dir="rtl" lang="ar" style="direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif"><p>filter حجمه <bdi dir="ltr">1 × 1</bdi> بيغطّي بس pixel واحد. كيف ممكن يفيد؟ إنتو أصلاً استخدمتوا واحد: هو اللي حوّل الصورة الملوّنة لرمادية بالفصل 2.</p>
 <p>شوفوا الـ pixel اللي بالإطار البرتقالي. الصورة ثلاث maps، فهالـ pixel إله ثلاث أرقام: أحمر 193، أخضر 178، وأزرق 173. اضربوا كل واحد بالـ weight تبعه، 0.299 و 0.587 و 0.114، واجمعوا. بيطلع 182، الـ pixel الرمادي. واعملوا نفس الإشي عند كل pixel، والثلاث maps بيصيروا وحدة. وحجم الصورة ما بيتغيّر.</p>
 <p>وشو ما بيقدر يعمل؟ هو ما بيطلّع على الجيران أبداً، فما بيقدر يلاقي حافة. بس بيخلط الـ maps.</p>
-<p>بالـ CNN التدريب هو اللي بيختار هالـ weights، وبنزيد bias. مع 16 filter زيه، 192 map بيصيروا 16.</p>
+<p>بالـ CNN التدريب هو اللي بيختار هالـ weights، وبنزيد bias. مع 16 filter زيه، 192 map بيصيروا 16. ليش بدنا أقل؟ لأنه filter <bdi dir="ltr">5 × 5</bdi> اللي بيجي بعدهم بيحتاج weights أقل بحوالي عشر مرات.</p>
 <p>يعني بنستخدم <b><bdi dir="ltr">1 × 1</bdi> convolution</b> عشان نحوّل maps كثير لـ maps أقل.</p></div></aside>
 </section>
 
